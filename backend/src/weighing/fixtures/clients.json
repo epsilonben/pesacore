@@ -1,0 +1,44 @@
+[
+  {
+    "model": "weighing.client",
+    "pk": 1,
+    "fields": {
+      "nom": "Nestlé Côte d'Ivoire",
+      "code": "NESTLE",
+      "adresse": "Zone 4, Marcory, Abidjan",
+      "telephone": "+225 27 22 44 55 66",
+      "email": "contact@nestle.ci",
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "weighing.client",
+    "pk": 2,
+    "fields": {
+      "nom": "Unilever Côte d'Ivoire",
+      "code": "UNILEVER",
+      "adresse": "Boulevard de la Paix, Yamoussoukro",
+      "telephone": "+225 30 64 44 55 66",
+      "email": "info@unilever.ci",
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "weighing.client",
+    "pk": 3,
+    "fields": {
+      "nom": "Coca-Cola Côte d'Ivoire",
+      "code": "COCACOLA",
+      "adresse": "Zone Industrielle, Abidjan",
+      "telephone": "+225 27 22 55 66 77",
+      "email": "contact@cocacola.ci",
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  }
+]

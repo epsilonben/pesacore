@@ -1,0 +1,33 @@
+Django>=5.0,<6.0
+djangorestframework>=3.14,<4.0
+djangorestframework-simplejwt[crypto]>=5.3,<6.0
+drf-spectacular>=0.27,<1.0
+django-filter>=23.5,<24.0
+django-cors-headers>=4.3,<5.0
+python-dotenv>=1.0,<2.0
+psycopg[binary]>=3.1,<4.0
+structlog>=23.2,<24.0
+drf-spectacular-sidecar>=2023.10,<2024.0
+
+# Testing
+pytest>=7.4,<8.0
+pytest-django>=4.7,<5.0
+model-bakery>=1.17,<2.0
+coverage>=7.3,<8.0
+freezegun>=1.2,<2.0
+
+# Development
+ruff>=0.1,<1.0
+black>=23.12,<24.0
+isort>=5.13,<6.0
+pre-commit>=3.6,<4.0 
+
+# Authentification à deux facteurs
+pyotp==2.9.0
+
+# WSGI Server
+gunicorn>=21.2,<22.0
+
+# Export functionality
+openpyxl>=3.1,<4.0
+reportlab>=4.0,<5.0 

@@ -1,0 +1,74 @@
+[
+  {
+    "model": "notifications.notificationtemplate",
+    "pk": 1,
+    "fields": {
+      "type": "weighing_started",
+      "title_template": "Pesée démarrée - {weighing_reference}",
+      "message_template": "La pesée {weighing_reference} pour le produit {product_name} a été démarrée par l'opérateur.",
+      "is_active": true,
+      "created_at": "2025-10-11T23:00:00Z",
+      "updated_at": "2025-10-11T23:00:00Z"
+    }
+  },
+  {
+    "model": "notifications.notificationtemplate",
+    "pk": 2,
+    "fields": {
+      "type": "weighing_completed",
+      "title_template": "Pesée terminée - {weighing_reference}",
+      "message_template": "La pesée {weighing_reference} a été terminée avec succès. Poids net: {net_weight} kg.",
+      "is_active": true,
+      "created_at": "2025-10-11T23:00:00Z",
+      "updated_at": "2025-10-11T23:00:00Z"
+    }
+  },
+  {
+    "model": "notifications.notificationtemplate",
+    "pk": 3,
+    "fields": {
+      "type": "weighing_rejected",
+      "title_template": "Pesée refoulée - {weighing_reference}",
+      "message_template": "La pesée {weighing_reference} a été refoulée. Raison: {rejection_reason}.",
+      "is_active": true,
+      "created_at": "2025-10-11T23:00:00Z",
+      "updated_at": "2025-10-11T23:00:00Z"
+    }
+  },
+  {
+    "model": "notifications.notificationtemplate",
+    "pk": 4,
+    "fields": {
+      "type": "weekly_summary",
+      "title_template": "Résumé hebdomadaire - {start_date} au {end_date}",
+      "message_template": "Résumé de la semaine: {total_pesees} pesées au total, {completed_pesees} terminées, {rejected_pesees} refoulées. Poids total: {total_weight} kg.",
+      "is_active": true,
+      "created_at": "2025-10-11T23:00:00Z",
+      "updated_at": "2025-10-11T23:00:00Z"
+    }
+  },
+  {
+    "model": "notifications.notificationtemplate",
+    "pk": 5,
+    "fields": {
+      "type": "stock_low",
+      "title_template": "Stock faible - {product_name}",
+      "message_template": "Le stock du produit {product_name} est faible. Stock actuel: {current_stock} kg.",
+      "is_active": true,
+      "created_at": "2025-10-11T23:00:00Z",
+      "updated_at": "2025-10-11T23:00:00Z"
+    }
+  },
+  {
+    "model": "notifications.notificationtemplate",
+    "pk": 6,
+    "fields": {
+      "type": "system_alert",
+      "title_template": "Alerte système - {alert_type}",
+      "message_template": "Alerte système: {message}",
+      "is_active": true,
+      "created_at": "2025-10-11T23:00:00Z",
+      "updated_at": "2025-10-11T23:00:00Z"
+    }
+  }
+]

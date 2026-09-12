@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bienvenue sur {{ platform_name }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px 8px 0 0;
+        }
+        .content {
+            background-color: #f8f9fa;
+            padding: 30px;
+            border-radius: 0 0 8px 8px;
+        }
+        .credentials-box {
+            background-color: #e8f4fd;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .credentials-box h3 {
+            color: #2c3e50;
+            margin-top: 0;
+        }
+        .credential-item {
+            margin: 10px 0;
+            padding: 8px;
+            background-color: white;
+            border-radius: 4px;
+            border-left: 4px solid #3498db;
+        }
+        .credential-label {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .credential-value {
+            font-family: monospace;
+            background-color: #f1f2f6;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-left: 10px;
+        }
+        .steps {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .steps h3 {
+            color: #2c3e50;
+            margin-top: 0;
+        }
+        .steps ol {
+            padding-left: 20px;
+        }
+        .steps li {
+            margin: 10px 0;
+        }
+        .warning {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .warning strong {
+            color: #856404;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #666;
+        }
+        .button {
+            display: inline-block;
+            background-color: #3498db;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+        .button:hover {
+            background-color: #2980b9;
+        }
+        .role-badge {
+            display: inline-block;
+            background-color: #27ae60;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎉 Bienvenue sur {{ platform_name }}</h1>
+        {% if tenant %}
+        <h2>{{ tenant.name }}</h2>
+        {% endif %}
+    </div>
+    
+    <div class="content">
+        <p>Bonjour <strong>{{ user.first_name }} {{ user.last_name }}</strong>,</p>
+        
+        <p>Félicitations ! Votre compte a été créé avec succès sur la plateforme {{ platform_name }}.</p>
+        
+        {% if tenant %}
+        <p>Vous avez été ajouté au tenant <strong>{{ tenant.name }}</strong> avec le rôle <strong>{{ role_display }}</strong>.</p>
+        {% endif %}
+        
+        <div class="credentials-box">
+            <h3>🔐 Informations de connexion</h3>
+            
+            <div class="credential-item">
+                <span class="credential-label">URL de connexion :</span>
+                <a href="{{ login_url }}" class="credential-value">{{ login_url }}</a>
+            </div>
+            
+            <div class="credential-item">
+                <span class="credential-label">Nom d'utilisateur :</span>
+                <span class="credential-value">{{ user.username }}</span>
+            </div>
+            
+            <div class="credential-item">
+                <span class="credential-label">Mot de passe temporaire :</span>
+                <span class="credential-value">{{ temp_password }}</span>
+            </div>
+            
+            {% if tenant %}
+            <div class="credential-item">
+                <span class="credential-label">Code tenant :</span>
+                <span class="credential-value">{{ tenant.code }}</span>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="steps">
+            <h3>📋 Prochaines étapes</h3>
+            <ol>
+                <li><strong>Connectez-vous</strong> avec vos credentials ci-dessus</li>
+                <li><strong>Changez votre mot de passe</strong> dès votre première connexion</li>
+                {% if tenant %}
+                <li><strong>Explorez votre tenant</strong> et ses fonctionnalités</li>
+                <li><strong>Configurez votre profil</strong> selon vos besoins</li>
+                {% endif %}
+                <li><strong>Contactez votre administrateur</strong> si vous avez des questions</li>
+            </ol>
+        </div>
+        
+        <div class="warning">
+            <strong>⚠️ Important :</strong> 
+            <ul>
+                <li>Changez votre mot de passe dès votre première connexion</li>
+                <li>Conservez ces informations en lieu sûr</li>
+                <li>Contactez le support si vous rencontrez des difficultés</li>
+            </ul>
+        </div>
+        
+        {% if tenant %}
+        <h3>🏢 Votre tenant</h3>
+        <p>Vous avez accès au tenant <strong>{{ tenant.name }}</strong> avec les permissions suivantes :</p>
+        <ul>
+            {% if role == 'TENANT_ADMIN' %}
+            <li>Gestion complète du tenant</li>
+            <li>Création et gestion des sites</li>
+            <li>Gestion des utilisateurs et rôles</li>
+            <li>Configuration de l'environnement</li>
+            {% elif role == 'TENANT_MANAGER' %}
+            <li>Gestion des sites et équipements</li>
+            <li>Supervision des opérations</li>
+            <li>Gestion des utilisateurs de sites</li>
+            {% else %}
+            <li>Accès aux fonctionnalités selon votre rôle</li>
+            {% endif %}
+        </ul>
+        {% endif %}
+        
+        <div style="text-align: center; margin: 30px 0;">
+            <a href="{{ login_url }}" class="button">🚀 Se connecter maintenant</a>
+        </div>
+        
+        <div class="footer">
+            <p>Si vous avez des questions, n'hésitez pas à contacter notre équipe de support :</p>
+            <p>📧 Email : <a href="mailto:{{ support_email }}">{{ support_email }}</a></p>
+            <p>🌐 Plateforme : {{ platform_name }}</p>
+            <p><em>Cet email a été envoyé automatiquement. Merci de ne pas y répondre.</em></p>
+        </div>
+    </div>
+</body>
+</html>

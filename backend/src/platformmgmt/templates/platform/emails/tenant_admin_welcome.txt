@@ -1,0 +1,52 @@
+Bienvenue sur {{ platform_name }} - {{ tenant.name }}
+
+Bonjour {{ user.first_name }} {{ user.last_name }},
+
+Félicitations ! Votre tenant {{ tenant.name }} a été créé avec succès sur la plateforme {{ platform_name }}.
+
+=== INFORMATIONS DE CONNEXION ===
+
+URL de connexion : {{ login_url }}
+Nom d'utilisateur : {{ user.username }}
+Mot de passe temporaire : {{ temp_password }}
+Code tenant : {{ tenant.code }}
+
+=== PROCHAINES ÉTAPES ===
+
+1. Connectez-vous avec vos credentials ci-dessus
+2. Changez votre mot de passe dès votre première connexion
+3. Configurez votre environnement tenant (paramètres, préférences)
+4. Créez vos premiers sites si nécessaire
+5. Invitez vos utilisateurs et assignez-leur des rôles
+6. Configurez vos équipements (ponts bascules, etc.)
+
+=== IMPORTANT ===
+
+- Changez votre mot de passe dès votre première connexion
+- Conservez ces informations en lieu sûr
+- Contactez le support si vous rencontrez des difficultés
+
+=== SITE PAR DÉFAUT ===
+
+Un site par défaut a été créé pour vous :
+- Nom : {{ site.name }}
+- Code : {{ site.code }}
+- Type : {{ site.get_site_type_display }}
+{% if site.address %}- Adresse : {{ site.address }}{% endif %}
+
+=== VOTRE RÔLE ===
+
+Vous avez été assigné au rôle TENANT_OWNER, ce qui vous donne :
+- Gestion complète de votre tenant
+- Création et gestion des sites
+- Gestion des utilisateurs et rôles
+- Configuration de l'environnement
+- Accès à toutes les fonctionnalités
+
+=== SUPPORT ===
+
+Si vous avez des questions, n'hésitez pas à contacter notre équipe de support :
+Email : {{ support_email }}
+Plateforme : {{ platform_name }}
+
+Cet email a été envoyé automatiquement. Merci de ne pas y répondre.

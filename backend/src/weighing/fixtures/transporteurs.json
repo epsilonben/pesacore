@@ -1,0 +1,44 @@
+[
+  {
+    "model": "weighing.transporteur",
+    "pk": 1,
+    "fields": {
+      "nom": "Transport Express Côte d'Ivoire",
+      "zone": "Abidjan",
+      "adresse": "Zone 4, Marcory, Abidjan",
+      "telephone": "+225 27 22 45 67 89",
+      "email": "contact@teci.ci",
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "weighing.transporteur",
+    "pk": 2,
+    "fields": {
+      "nom": "Logistics Plus",
+      "zone": "Abidjan",
+      "adresse": "Rue des Banques, Plateau, Abidjan",
+      "telephone": "+225 27 22 34 56 78",
+      "email": "info@logisticsplus.ci",
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "weighing.transporteur",
+    "pk": 3,
+    "fields": {
+      "nom": "Rapid Transport",
+      "zone": "Yamoussoukro",
+      "adresse": "Boulevard de la Paix, Yamoussoukro",
+      "telephone": "+225 30 64 12 34 56",
+      "email": "contact@rapidtransport.ci",
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  }
+]

@@ -1,0 +1,58 @@
+[
+  {
+    "model": "weighing.camion",
+    "pk": 1,
+    "fields": {
+      "immatriculation": "CI-1234-AB",
+      "marque": "Mercedes-Benz",
+      "modele": "Actros 1845",
+      "annee": 2020,
+      "capacite": 25000.0,
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "weighing.camion",
+    "pk": 2,
+    "fields": {
+      "immatriculation": "CI-5678-CD",
+      "marque": "Volvo",
+      "modele": "FH16 750",
+      "annee": 2021,
+      "capacite": 30000.0,
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "weighing.camion",
+    "pk": 3,
+    "fields": {
+      "immatriculation": "CI-9012-EF",
+      "marque": "Scania",
+      "modele": "R 580",
+      "annee": 2019,
+      "capacite": 28000.0,
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "weighing.camion",
+    "pk": 4,
+    "fields": {
+      "immatriculation": "CI-3456-GH",
+      "marque": "MAN",
+      "modele": "TGX 26.510",
+      "annee": 2022,
+      "capacite": 26000.0,
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  }
+]

@@ -1,0 +1,15 @@
+"""
+URLs pour le système de notifications.
+"""
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from .views import NotificationViewSet, NotificationTemplateViewSet, NotificationPreferenceViewSet
+
+router = DefaultRouter()
+router.register(r'notifications', NotificationViewSet, basename='notification')
+router.register(r'templates', NotificationTemplateViewSet, basename='notificationtemplate')
+router.register(r'preferences', NotificationPreferenceViewSet, basename='notificationpreference')
+
+urlpatterns = [
+    path('', include(router.urls)),
+]

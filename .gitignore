@@ -1,0 +1,70 @@
+# === Pesacore monorepo ===
+
+# Secrets / env
+.env
+.env.*
+!.env.example
+!**/.env.example
+!**/env.example
+
+# Python / Django
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.venv/
+venv/
+.env/
+*.sqlite3
+db.sqlite3
+backend/media/
+backend/staticfiles/
+htmlcov/
+.coverage
+.pytest_cache/
+.mypy_cache/
+
+# Database dumps / backups
+*.dump
+*.sql.bak
+backend/*.dump
+backend/backup_*.sql
+backend/pont_bascule_dump_*.sql
+backend/appdb_backup_*
+
+# Node / frontend
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+frontend/dist/
+frontend/build/
+frontend/.vite/
+frontend/coverage/
+*.tsbuildinfo
+
+# Logs
+*.log
+logs/
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Docker local volumes
+postgres/data/
+redis/data/
+docker/db/data/
+
+# Misc
+tmp/
+temp/
+*.local

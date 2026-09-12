@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  frontend-pwa:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.production
+    ports:
+      - "3000:80"
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+    networks:
+      - pont-bascule-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=False
+      - ALLOWED_HOSTS=api.local.ci,localhost,127.0.0.1
+    volumes:
+      - ./backend/src:/app/src
+      - ./backend/static:/app/static
+      - ./backend/media:/app/media
+    restart: unless-stopped
+    networks:
+      - pont-bascule-network
+
+networks:
+  pont-bascule-network:
+    driver: bridge

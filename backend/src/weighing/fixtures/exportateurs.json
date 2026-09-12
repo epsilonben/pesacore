@@ -1,0 +1,44 @@
+[
+  {
+    "model": "weighing.exportateur",
+    "pk": 1,
+    "fields": {
+      "nom": "Export Cacao Côte d'Ivoire",
+      "code": "ECCI",
+      "adresse": "Port d'Abidjan, Terminal Cacao",
+      "telephone": "+225 27 22 66 77 88",
+      "email": "contact@ecci.ci",
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "weighing.exportateur",
+    "pk": 2,
+    "fields": {
+      "nom": "Café Export CI",
+      "code": "CAFEX",
+      "adresse": "Zone Portuaire, San-Pédro",
+      "telephone": "+225 34 71 66 77 88",
+      "email": "info@cafexport.ci",
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "weighing.exportateur",
+    "pk": 3,
+    "fields": {
+      "nom": "Huile de Palme Export",
+      "code": "HUPEX",
+      "adresse": "Terminal Pétrolier, Abidjan",
+      "telephone": "+225 27 22 77 88 99",
+      "email": "contact@hupex.ci",
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  }
+]

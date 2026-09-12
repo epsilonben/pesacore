@@ -1,0 +1,28 @@
+*.pyc
+__pycache__/
+db.sqlite3
+media/
+staticfiles/
+
+# Environment
+.env
+*.env
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+
+# Docker
+*.log
+docker/db/data/
+
+# Tests
+htmlcov/
+.coverage
+
+# Dumps / backups
+*.dump
+backup_*.sql
+pont_bascule_dump_*.sql
+appdb_backup_*

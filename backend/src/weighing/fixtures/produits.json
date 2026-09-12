@@ -1,0 +1,72 @@
+[
+  {
+    "model": "weighing.produit",
+    "pk": 1,
+    "fields": {
+      "nom": "Fèves de Cacao",
+      "code": "CACAO",
+      "type": "AGRICOLE",
+      "description": "Fèves de cacao brutes de qualité supérieure",
+      "conditionnement": 1,
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "weighing.produit",
+    "pk": 2,
+    "fields": {
+      "nom": "Café Robusta",
+      "code": "CAFE_ROB",
+      "type": "AGRICOLE",
+      "description": "Café Robusta vert de qualité export",
+      "conditionnement": 1,
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "weighing.produit",
+    "pk": 3,
+    "fields": {
+      "nom": "Huile de Palme",
+      "code": "HUILE_PALME",
+      "type": "INDUSTRIEL",
+      "description": "Huile de palme raffinée",
+      "conditionnement": 2,
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "weighing.produit",
+    "pk": 4,
+    "fields": {
+      "nom": "Sucre Blanc",
+      "code": "SUCRE",
+      "type": "INDUSTRIEL",
+      "description": "Sucre blanc raffiné",
+      "conditionnement": 3,
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "weighing.produit",
+    "pk": 5,
+    "fields": {
+      "nom": "Coton",
+      "code": "COTON",
+      "type": "AGRICOLE",
+      "description": "Fibres de coton brutes",
+      "conditionnement": 4,
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  }
+]

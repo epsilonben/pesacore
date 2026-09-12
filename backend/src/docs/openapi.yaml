@@ -1,0 +1,50 @@
+openapi: 3.0.3
+info:
+  title: API Pesacore
+  description: Plateforme de gestion de pesées industrielles
+  version: 1.0.0
+  contact:
+    name: Pesacore
+    email: contact@pesacore.app
+servers:
+  - url: /api
+    description: API Server
+paths:
+  /health/:
+    get:
+      summary: Health Check
+      description: Endpoint de vérification de l'état de l'API
+      responses:
+        '200':
+          description: API en bon état
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: healthy
+                  service:
+                    type: string
+                    example: Pesacore API
+                  version:
+                    type: string
+                    example: "1.0.0"
+components:
+  securitySchemes:
+    Bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+security:
+  - Bearer: []
+tags:
+  - name: auth
+    description: Authentification et gestion des utilisateurs
+  - name: sites
+    description: Gestion multi-site
+  - name: weighing
+    description: Gestion des pesées
+  - name: notifications
+    description: Système de notifications

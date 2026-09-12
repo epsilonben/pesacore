@@ -1,0 +1,59 @@
+Bienvenue sur {{ platform_name }}
+
+Bonjour {{ user.first_name }} {{ user.last_name }},
+
+Félicitations ! Votre compte a été créé avec succès sur la plateforme {{ platform_name }}.
+
+{% if tenant %}
+Vous avez été ajouté au tenant {{ tenant.name }} avec le rôle {{ role_display }}.
+{% endif %}
+
+=== INFORMATIONS DE CONNEXION ===
+
+URL de connexion : {{ login_url }}
+Nom d'utilisateur : {{ user.username }}
+Mot de passe temporaire : {{ temp_password }}
+{% if tenant %}Code tenant : {{ tenant.code }}{% endif %}
+
+=== PROCHAINES ÉTAPES ===
+
+1. Connectez-vous avec vos credentials ci-dessus
+2. Changez votre mot de passe dès votre première connexion
+{% if tenant %}
+3. Explorez votre tenant et ses fonctionnalités
+4. Configurez votre profil selon vos besoins
+{% endif %}
+5. Contactez votre administrateur si vous avez des questions
+
+=== IMPORTANT ===
+
+- Changez votre mot de passe dès votre première connexion
+- Conservez ces informations en lieu sûr
+- Contactez le support si vous rencontrez des difficultés
+
+{% if tenant %}
+=== VOTRE TENANT ===
+
+Vous avez accès au tenant {{ tenant.name }} avec les permissions suivantes :
+
+{% if role == 'TENANT_ADMIN' %}
+- Gestion complète du tenant
+- Création et gestion des sites
+- Gestion des utilisateurs et rôles
+- Configuration de l'environnement
+{% elif role == 'TENANT_MANAGER' %}
+- Gestion des sites et équipements
+- Supervision des opérations
+- Gestion des utilisateurs de sites
+{% else %}
+- Accès aux fonctionnalités selon votre rôle
+{% endif %}
+{% endif %}
+
+=== SUPPORT ===
+
+Si vous avez des questions, n'hésitez pas à contacter notre équipe de support :
+Email : {{ support_email }}
+Plateforme : {{ platform_name }}
+
+Cet email a été envoyé automatiquement. Merci de ne pas y répondre.

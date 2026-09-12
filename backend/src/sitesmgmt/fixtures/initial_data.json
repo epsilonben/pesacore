@@ -1,0 +1,45 @@
+[
+  {
+    "model": "sitesmgmt.tenant",
+    "pk": 1,
+    "fields": {
+      "name": "Pesacore",
+      "code": "PESACORE",
+      "is_active": true,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "sitesmgmt.site",
+    "pk": 1,
+    "fields": {
+      "tenant": 1,
+      "code": "PESACORE_MAIN",
+      "name": "Site principal Pesacore",
+      "site_type": "INDUSTRIAL",
+      "address": "Zone Industrielle de Yamoussoukro, Côte d'Ivoire",
+      "params_pont": "{\"capacite_max\": 100000, \"precision\": 0.1}",
+      "params_reseau": "{\"ip_pont\": \"192.168.1.100\", \"port\": 8080}",
+      "is_active": true,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "sitesmgmt.site",
+    "pk": 2,
+    "fields": {
+      "tenant": 1,
+      "code": "PESACORE_ABJ",
+      "name": "Site Pesacore Abidjan",
+      "site_type": "INDUSTRIAL",
+      "address": "Port d'Abidjan, Côte d'Ivoire",
+      "params_pont": "{\"capacite_max\": 150000, \"precision\": 0.05}",
+      "params_reseau": "{\"ip_pont\": \"192.168.2.100\", \"port\": 8080}",
+      "is_active": true,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "networkInfo": {
+    "localIp": "192.168.1.100",
+    "macAddress": "00:11:22:33:44:55",
+    "hostname": "AGENT-PC-001",
+    "osInfo": "Windows 10 Pro 21H2"
+  },
+  "connectionStatus": {
+    "websocketConnected": true,
+    "lastConnection": "2024-01-15T10:30:00.000Z",
+    "uptime": 3600
+  },
+  "scaleStatus": {
+    "connected": true,
+    "lastReading": 1250.5,
+    "unit": "kg",
+    "stability": true
+  },
+  "timestamp": "2024-01-15T10:30:00.000Z",
+  "agentVersion": "1.0.0"
+}

@@ -1,0 +1,1382 @@
+﻿<!DOCTYPE html>
+<html lang="fr" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plateforme Pesacore</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'forest-green': '#13B8A6',
+                        'bright-orange': '#E9A23B',
+                        'light-gray': '#F3F6F5',
+                        'pure-white': '#FFFFFF',
+                        'dark-black': '#212121'
+                    },
+                    fontFamily: {
+                        'poppins': ['Poppins', 'sans-serif'],
+                        'roboto': ['Roboto', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #13B8A6 0%, #0E9A8B 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #E9A23B 0%, #F0B45A 100%);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(245, 124, 0, 0.3);
+        }
+        .nav-item {
+            transition: all 0.3s ease;
+        }
+        .nav-item:hover {
+            background-color: rgba(245, 124, 0, 0.1);
+            border-left: 4px solid #E9A23B;
+        }
+        .active-nav {
+            background-color: rgba(245, 124, 0, 0.15);
+            border-left: 4px solid #E9A23B;
+        }
+        .sidebar {
+            width: 240px;
+            min-height: calc(100vh - 64px);
+        }
+        .active-tab {
+            background-color: #E9A23B;
+            color: white;
+        }
+        .tab-item {
+            transition: all 0.3s ease;
+        }
+        .tab-item:hover {
+            background-color: rgba(245, 124, 0, 0.1);
+        }
+        .site-selector {
+            transition: all 0.3s ease;
+        }
+        .site-selector:hover {
+            background-color: rgba(245, 124, 0, 0.1);
+        }
+        .site-active {
+            background-color: rgba(245, 124, 0, 0.15);
+            border: 2px solid #E9A23B;
+        }
+    </style>
+</head>
+<body class="h-full bg-light-gray font-roboto">
+    <div id="app" class="h-full flex flex-col">
+        <!-- Top Header with User and Notifications -->
+        <header class="bg-white shadow-sm border-b border-gray-200 z-50">
+            <div class="flex justify-between items-center h-16 px-6">
+                <!-- Logo and Title -->
+                <div class="flex items-center space-x-4">
+                    <div class="w-10 h-8 bg-forest-green rounded flex items-center justify-center">
+                        <span class="text-white font-bold text-sm">Pesacore</span>
+                    </div>
+                    <div>
+                        <h1 class="font-poppins font-semibold text-lg text-dark-black">Plateforme Pont Bascule</h1>
+                        <!-- Current Site Indicator -->
+                        <div class="flex items-center text-xs text-gray-500">
+                            <i class="fas fa-map-marker-alt mr-1"></i>
+                            <span id="current-site">Site Central - Abidjan</span>
+                            <button onclick="showScreen('site-selector')" class="ml-2 text-bright-orange hover:underline">
+                                <i class="fas fa-exchange-alt"></i> Changer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Center Navigation Tabs -->
+                <div class="flex space-x-6">
+                    <button onclick="showScreen('dashboard')" class="tab-item flex items-center px-4 py-2 text-gray-600 hover:text-forest-green border-b-2 border-forest-green text-forest-green active-tab">
+                        <i class="fas fa-chart-line mr-2"></i>Tableau de bord
+                    </button>
+                    <button onclick="showScreen('weighing')" class="tab-item flex items-center px-4 py-2 text-gray-600 hover:text-forest-green border-b-2 border-transparent">
+                        <i class="fas fa-weight mr-2"></i>Pesée
+                    </button>
+                    <button onclick="showScreen('quality')" class="tab-item flex items-center px-4 py-2 text-gray-600 hover:text-forest-green border-b-2 border-transparent">
+                        <i class="fas fa-flask mr-2"></i>Qualité
+                    </button>
+                    <button onclick="showScreen('stocks')" class="tab-item flex items-center px-4 py-2 text-gray-600 hover:text-forest-green border-b-2 border-transparent">
+                        <i class="fas fa-boxes mr-2"></i>Stocks
+                    </button>
+                    <button onclick="showScreen('users')" class="tab-item flex items-center px-4 py-2 text-gray-600 hover:text-forest-green border-b-2 border-transparent">
+                        <i class="fas fa-users mr-2"></i>Utilisateurs
+                    </button>
+                    <button onclick="showScreen('sites')" class="tab-item flex items-center px-4 py-2 text-gray-600 hover:text-forest-green border-b-2 border-transparent">
+                        <i class="fas fa-building mr-2"></i>Sites
+                    </button>
+                </div>
+
+                <!-- User and Notifications -->
+                <div class="flex items-center space-x-4">
+                    <!-- Notifications -->
+                    <div class="relative">
+                        <button onclick="toggleNotifications()" class="p-2 text-gray-400 hover:text-gray-600 relative">
+                            <i class="fas fa-bell text-lg"></i>
+                            <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">3</span>
+                        </button>
+                        <!-- Dropdown notifications (hidden by default) -->
+                        <div class="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-lg border border-gray-200 hidden" id="notifications-dropdown">
+                            <div class="p-4">
+                                <h3 class="font-medium text-dark-black mb-3">Notifications récentes</h3>
+                                <div class="space-y-3">
+                                    <div class="flex items-start space-x-3">
+                                        <div class="w-2 h-2 bg-red-500 rounded-full mt-2"></div>
+                                        <div class="flex-1">
+                                            <p class="text-sm font-medium">Refoulement qualité</p>
+                                            <p class="text-xs text-gray-600">Lot #BLE2024-001 - Il y a 2h</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start space-x-3">
+                                        <div class="w-2 h-2 bg-yellow-500 rounded-full mt-2"></div>
+                                        <div class="flex-1">
+                                            <p class="text-sm font-medium">Stock faible</p>
+                                            <p class="text-xs text-gray-600">Maïs Entrepôt A - Il y a 4h</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start space-x-3">
+                                        <div class="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
+                                        <div class="flex-1">
+                                            <p class="text-sm font-medium">Pesée validée</p>
+                                            <p class="text-xs text-gray-600">CAM-2025-456 - Il y a 6h</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-3 border-t border-gray-200">
+                                    <a href="#" class="text-sm text-bright-orange hover:underline">Voir toutes les notifications</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Messages -->
+                    <div class="relative">
+                        <button class="p-2 text-gray-400 hover:text-gray-600 relative">
+                            <i class="fas fa-envelope text-lg"></i>
+                            <span class="absolute -top-1 -right-1 bg-blue-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">1</span>
+                        </button>
+                    </div>
+
+                    <!-- User Profile -->
+                    <div class="relative">
+                        <button class="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-100 transition-colors" onclick="toggleUserMenu()">
+                            <div class="w-10 h-10 bg-bright-orange rounded-full flex items-center justify-center">
+                                <span class="text-white text-sm font-medium">JD</span>
+                            </div>
+                            <div class="text-left">
+                                <p class="font-medium text-dark-black text-sm">Jean Dupont</p>
+                                <p class="text-xs text-gray-600">Administrateur Multi-sites</p>
+                            </div>
+                            <i class="fas fa-chevron-down text-gray-400 text-sm"></i>
+                        </button>
+                        
+                        <!-- User Dropdown Menu -->
+                        <div class="absolute right-0 mt-2 w-64 bg-white rounded-lg shadow-lg border border-gray-200 hidden" id="user-dropdown">
+                            <div class="p-4 border-b border-gray-200">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-12 h-12 bg-bright-orange rounded-full flex items-center justify-center">
+                                        <span class="text-white font-medium">JD</span>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-dark-black">Jean Dupont</p>
+                                        <p class="text-sm text-gray-600">jean.dupont@pesacore.app</p>
+                                        <p class="text-xs text-gray-500">Administrateur Multi-sites</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-2">
+                                <a href="#" onclick="showScreen('settings')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg">
+                                    <i class="fas fa-cog mr-3"></i>Paramètres
+                                </a>
+                                <a href="#" onclick="showScreen('change-password')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg">
+                                    <i class="fas fa-key mr-3"></i>Changer mot de passe
+                                </a>
+                                <a href="#" onclick="showScreen('active-sessions')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg">
+                                    <i class="fas fa-list mr-3"></i>Sessions actives
+                                </a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg">
+                                    <i class="fas fa-question-circle mr-3"></i>Aide
+                                </a>
+                                <hr class="my-2">
+                                <a href="#" onclick="showScreen('logout')" class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg">
+                                    <i class="fas fa-sign-out-alt mr-3"></i>Déconnexion
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex flex-1">
+            <!-- Sidebar -->
+            <div class="sidebar bg-white shadow-lg overflow-y-auto">
+                <div class="p-4 space-y-2">
+                    <div onclick="showScreen('dashboard')" class="nav-item flex items-center space-x-3 p-3 rounded-lg cursor-pointer active-nav">
+                        <i class="fas fa-home text-bright-orange"></i>
+                        <span class="font-medium text-dark-black">Tableau de bord</span>
+                    </div>
+                    <div onclick="showScreen('weighing')" class="nav-item flex items-center space-x-3 p-3 rounded-lg cursor-pointer">
+                        <i class="fas fa-plus text-bright-orange"></i>
+                        <span class="font-medium text-dark-black">Nouvelle pesée</span>
+                    </div>
+                    <div onclick="showScreen('history')" class="nav-item flex items-center space-x-3 p-3 rounded-lg cursor-pointer">
+                        <i class="fas fa-history text-bright-orange"></i>
+                        <span class="font-medium text-dark-black">Historique</span>
+                    </div>
+                    <div onclick="showScreen('tickets')" class="nav-item flex items-center space-x-3 p-3 rounded-lg cursor-pointer">
+                        <i class="fas fa-ticket-alt text-bright-orange"></i>
+                        <span class="font-medium text-dark-black">Tickets</span>
+                    </div>
+                    <div onclick="showScreen('users')" class="nav-item flex items-center space-x-3 p-3 rounded-lg cursor-pointer">
+                        <i class="fas fa-users text-bright-orange"></i>
+                        <span class="font-medium text-dark-black">Utilisateurs</span>
+                    </div>
+                    <div onclick="showScreen('statistics')" class="nav-item flex items-center space-x-3 p-3 rounded-lg cursor-pointer">
+                        <i class="fas fa-chart-bar text-bright-orange"></i>
+                        <span class="font-medium text-dark-black">Statistiques</span>
+                    </div>
+                    <div onclick="showScreen('settings')" class="nav-item flex items-center space-x-3 p-3 rounded-lg cursor-pointer">
+                        <i class="fas fa-cog text-bright-orange"></i>
+                        <span class="font-medium text-dark-black">Paramètres</span>
+                    </div>
+                    
+                    <!-- Multi-site Section -->
+                    <div class="border-t border-gray-200 pt-4 mt-4">
+                        <p class="text-xs font-medium text-gray-500 uppercase px-3 mb-2">Multi-sites</p>
+                        <div onclick="showScreen('site-selector')" class="nav-item flex items-center space-x-3 p-3 rounded-lg cursor-pointer">
+                            <i class="fas fa-exchange-alt text-bright-orange"></i>
+                            <span class="font-medium text-dark-black">Sélecteur de sites</span>
+                        </div>
+                        <div onclick="showScreen('sites')" class="nav-item flex items-center space-x-3 p-3 rounded-lg cursor-pointer">
+                            <i class="fas fa-building text-bright-orange"></i>
+                            <span class="font-medium text-dark-black">Gestion des sites</span>
+                        </div>
+                        <div onclick="showScreen('site-users')" class="nav-item flex items-center space-x-3 p-3 rounded-lg cursor-pointer">
+                            <i class="fas fa-user-tag text-bright-orange"></i>
+                            <span class="font-medium text-dark-black">Attribution utilisateurs</span>
+                        </div>
+                    </div>
+                    
+                    <div onclick="showScreen('active-sessions')" class="nav-item flex items-center space-x-3 p-3 rounded-lg cursor-pointer">
+                        <i class="fas fa-shield-alt text-bright-orange"></i>
+                        <span class="font-medium text-dark-black">Sessions</span>
+                    </div>
+                </div>
+                
+                <!-- User Actions -->
+                <div class="px-4 pb-4 border-t border-gray-200 pt-4 mt-4">
+                    <div class="space-y-2">
+                        <button onclick="showScreen('change-password')" class="w-full flex items-center space-x-3 p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
+                            <i class="fas fa-key text-gray-400"></i>
+                            <span class="text-sm">Changer mot de passe</span>
+                        </button>
+                        <button onclick="showScreen('logout')" class="w-full flex items-center space-x-3 p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                            <i class="fas fa-sign-out-alt text-red-500"></i>
+                            <span class="text-sm">Déconnexion</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="flex-1 overflow-y-auto">
+                
+                <!-- Site Selector Screen -->
+                <div id="site-selector-screen" class="screen hidden p-6">
+                    <div class="flex items-center mb-6">
+                        <button onclick="showScreen('dashboard')" class="p-2 text-gray-400 hover:text-gray-600 mr-4">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                        <div>
+                            <h1 class="text-xl font-medium text-dark-black">Sélecteur de Sites</h1>
+                            <p class="text-sm text-gray-600">Basculer entre les différents sites Pesacore</p>
+                        </div>
+                    </div>
+
+                    <!-- Current Site Display -->
+                    <div class="bg-white rounded-xl shadow-sm p-6 mb-8">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-16 h-16 bg-forest-green rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-building text-white text-2xl"></i>
+                                </div>
+                                <div>
+                                    <h2 class="text-lg font-medium text-dark-black">Site Actuel</h2>
+                                    <p class="text-2xl font-bold text-forest-green">Site Central - Abidjan</p>
+                                    <p class="text-sm text-gray-600">Connecté depuis 2h 15min</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium">Actif</span>
+                                <p class="text-xs text-gray-500 mt-2">Dernière synchronisation: il y a 5min</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Available Sites Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                        <!-- Site Central - Current -->
+                        <div class="bg-white rounded-xl shadow-sm p-6 border-2 border-forest-green site-active">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 bg-forest-green rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-building text-white"></i>
+                                </div>
+                                <span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs font-medium">ACTUEL</span>
+                            </div>
+                            <h3 class="font-medium text-dark-black mb-2">Site Central</h3>
+                            <p class="text-sm text-gray-600 mb-3">Abidjan, Côte d'Ivoire</p>
+                            <div class="space-y-2 text-xs text-gray-500">
+                                <div class="flex justify-between">
+                                    <span>Ponts bascules:</span>
+                                    <span class="font-medium">3 actifs</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Utilisateurs:</span>
+                                    <span class="font-medium">12 connectés</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Pesées aujourd'hui:</span>
+                                    <span class="font-medium text-green-600">127</span>
+                                </div>
+                            </div>
+                            <button class="w-full mt-4 px-4 py-2 bg-gray-100 text-gray-600 rounded-lg text-sm cursor-not-allowed">
+                                Site actuel
+                            </button>
+                        </div>
+
+                        <!-- Site Yamoussoukro -->
+                        <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-200 site-selector hover:border-bright-orange cursor-pointer" onclick="switchSite('yamoussoukro')">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-building text-blue-600"></i>
+                                </div>
+                                <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs font-medium">DISPONIBLE</span>
+                            </div>
+                            <h3 class="font-medium text-dark-black mb-2">Site Yamoussoukro</h3>
+                            <p class="text-sm text-gray-600 mb-3">Yamoussoukro, Côte d'Ivoire</p>
+                            <div class="space-y-2 text-xs text-gray-500">
+                                <div class="flex justify-between">
+                                    <span>Ponts bascules:</span>
+                                    <span class="font-medium">2 actifs</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Utilisateurs:</span>
+                                    <span class="font-medium">8 connectés</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Pesées aujourd'hui:</span>
+                                    <span class="font-medium text-blue-600">89</span>
+                                </div>
+                            </div>
+                            <button class="w-full mt-4 px-4 py-2 btn-primary text-white rounded-lg text-sm">
+                                <i class="fas fa-exchange-alt mr-2"></i>Basculer vers ce site
+                            </button>
+                        </div>
+
+                        <!-- Site Bouaké -->
+                        <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-200 site-selector hover:border-bright-orange cursor-pointer" onclick="switchSite('bouake')">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-building text-purple-600"></i>
+                                </div>
+                                <span class="px-2 py-1 bg-purple-100 text-purple-800 rounded text-xs font-medium">DISPONIBLE</span>
+                            </div>
+                            <h3 class="font-medium text-dark-black mb-2">Site Bouaké</h3>
+                            <p class="text-sm text-gray-600 mb-3">Bouaké, Côte d'Ivoire</p>
+                            <div class="space-y-2 text-xs text-gray-500">
+                                <div class="flex justify-between">
+                                    <span>Ponts bascules:</span>
+                                    <span class="font-medium">1 actif</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Utilisateurs:</span>
+                                    <span class="font-medium">5 connectés</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Pesées aujourd'hui:</span>
+                                    <span class="font-medium text-purple-600">45</span>
+                                </div>
+                            </div>
+                            <button class="w-full mt-4 px-4 py-2 btn-primary text-white rounded-lg text-sm">
+                                <i class="fas fa-exchange-alt mr-2"></i>Basculer vers ce site
+                            </button>
+                        </div>
+
+                        <!-- Site Maintenance -->
+                        <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-200 opacity-60">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-building text-red-600"></i>
+                                </div>
+                                <span class="px-2 py-1 bg-red-100 text-red-800 rounded text-xs font-medium">MAINTENANCE</span>
+                            </div>
+                            <h3 class="font-medium text-dark-black mb-2">Site Korhogo</h3>
+                            <p class="text-sm text-gray-600 mb-3">Korhogo, Côte d'Ivoire</p>
+                            <div class="space-y-2 text-xs text-gray-500">
+                                <div class="flex justify-between">
+                                    <span>Ponts bascules:</span>
+                                    <span class="font-medium">0 actif</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Statut:</span>
+                                    <span class="font-medium text-red-600">Maintenance programmée</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Retour prévu:</span>
+                                    <span class="font-medium">02/08/2025</span>
+                                </div>
+                            </div>
+                            <button class="w-full mt-4 px-4 py-2 bg-gray-200 text-gray-500 rounded-lg text-sm cursor-not-allowed">
+                                <i class="fas fa-wrench mr-2"></i>En maintenance
+                            </button>
+                        </div>
+
+                        <!-- Add New Site Card -->
+                        <div class="bg-gray-50 rounded-xl shadow-sm p-6 border-2 border-dashed border-gray-300 site-selector hover:border-bright-orange cursor-pointer" onclick="showScreen('site-config')">
+                            <div class="text-center">
+                                <div class="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-plus text-gray-400 text-xl"></i>
+                                </div>
+                                <h3 class="font-medium text-gray-600 mb-2">Ajouter un nouveau site</h3>
+                                <p class="text-sm text-gray-500 mb-4">Configurer un nouveau site Pesacore</p>
+                                <button class="px-4 py-2 btn-primary text-white rounded-lg text-sm">
+                                    <i class="fas fa-plus mr-2"></i>Créer un site
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h3 class="font-medium text-dark-black mb-4">Actions rapides</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <button onclick="showScreen('sites')" class="flex items-center justify-center px-4 py-3 bg-gray-100 hover:bg-gray-200 text-dark-black rounded-lg text-sm transition-colors">
+                                <i class="fas fa-building mr-2"></i>Gérer tous les sites
+                            </button>
+                            <button onclick="showScreen('site-users')" class="flex items-center justify-center px-4 py-3 bg-gray-100 hover:bg-gray-200 text-dark-black rounded-lg text-sm transition-colors">
+                                <i class="fas fa-user-tag mr-2"></i>Attribution utilisateurs
+                            </button>
+                            <button class="flex items-center justify-center px-4 py-3 bg-gray-100 hover:bg-gray-200 text-dark-black rounded-lg text-sm transition-colors">
+                                <i class="fas fa-chart-line mr-2"></i>Rapport multi-sites
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Site Configuration Screen -->
+                <div id="site-config-screen" class="screen hidden p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center">
+                            <button onclick="showScreen('site-selector')" class="p-2 text-gray-400 hover:text-gray-600 mr-4">
+                                <i class="fas fa-arrow-left"></i>
+                            </button>
+                            <div>
+                                <h1 class="text-xl font-medium text-dark-black">Configuration d'un Nouveau Site</h1>
+                                <p class="text-sm text-gray-600">Créer et configurer un nouveau site Pesacore</p>
+                            </div>
+                        </div>
+                        <button onclick="saveSiteConfig()" class="px-4 py-2 btn-primary text-white rounded-lg">
+                            <i class="fas fa-save mr-2"></i>Sauvegarder le site
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <!-- Main Configuration Form -->
+                        <div class="lg:col-span-2 space-y-6">
+                            <!-- Informations générales -->
+                            <div class="bg-white rounded-xl shadow-sm p-6">
+                                <h3 class="font-medium text-dark-black mb-4">
+                                    <i class="fas fa-info-circle text-bright-orange mr-2"></i>
+                                    Informations générales
+                                </h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label class="block text-sm font-medium text-dark-black mb-2">Nom du site*</label>
+                                        <input type="text" placeholder="Ex: Site de Daloa" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange focus:border-transparent">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-dark-black mb-2">Code du site*</label>
+                                        <input type="text" placeholder="Ex: DALOA" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange focus:border-transparent">
+                                    </div>
+                                    <div class="md:col-span-2">
+                                        <label class="block text-sm font-medium text-dark-black mb-2">Description</label>
+                                        <textarea rows="3" placeholder="Description du site et de ses spécificités..." class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange focus:border-transparent"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Localisation -->
+                            <div class="bg-white rounded-xl shadow-sm p-6">
+                                <h3 class="font-medium text-dark-black mb-4">
+                                    <i class="fas fa-map-marker-alt text-bright-orange mr-2"></i>
+                                    Localisation
+                                </h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label class="block text-sm font-medium text-dark-black mb-2">Pays*</label>
+                                        <select class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange focus:border-transparent">
+                                            <option>Côte d'Ivoire</option>
+                                            <option>Ghana</option>
+                                            <option>Burkina Faso</option>
+                                            <option>Mali</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-dark-black mb-2">Région/Département*</label>
+                                        <input type="text" placeholder="Ex: Haut-Sassandra" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange focus:border-transparent">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-dark-black mb-2">Ville*</label>
+                                        <input type="text" placeholder="Ex: Daloa" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange focus:border-transparent">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-dark-black mb-2">Code postal</label>
+                                        <input type="text" placeholder="Code postal ou zone" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange focus:border-transparent">
+                                    </div>
+                                    <div class="md:col-span-2">
+                                        <label class="block text-sm font-medium text-dark-black mb-2">Adresse complète</label>
+                                        <input type="text" placeholder="Adresse du site" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange focus:border-transparent">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-dark-black mb-2">Latitude</label>
+                                        <input type="text" placeholder="Ex: 6.8770" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange focus:border-transparent">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-dark-black mb-2">Longitude</label>
+                                        <input type="text" placeholder="Ex: -6.4500" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange focus:border-transparent">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Configuration technique -->
+                            <div class="bg-white rounded-xl shadow-sm p-6">
+                                <h3 class="font-medium text-dark-black mb-4">
+                                    <i class="fas fa-cogs text-bright-orange mr-2"></i>
+                                    Configuration technique
+                                </h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label class="block text-sm font-medium text-dark-black mb-2">Nombre de ponts bascules*</label>
+                                        <select class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange focus:border-transparent">
+                                            <option>1 pont</option>
+                                            <option>2 ponts</option>
+                                            <option>3 ponts</option>
+                                            <option>4 ponts ou plus</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-dark-black mb-2">Capacité maximale (tonnes)*</label>
+                                        <input type="number" value="40" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange focus:border-transparent">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-dark-black mb-2">Fuseau horaire*</label>
+                                        <select class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange focus:border-transparent">
+                                            <option>GMT+0 (Abidjan)</option>
+                                            <option>GMT+1 (Lagos)</option>
+                                            <option>GMT+2 (Le Caire)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-dark-black mb-2">Devise locale</label>
+                                        <select class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange focus:border-transparent">
+                                            <option>XOF - Franc CFA</option>
+                                            <option>GHS - Cedi Ghanéen</option>
+                                            <option>EUR - Euro</option>
+                                            <option>USD - Dollar</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Contact et responsable -->
+                            <div class="bg-white rounded-xl shadow-sm p-6">
+                                <h3 class="font-medium text-dark-black mb-4">
+                                    <i class="fas fa-user-tie text-bright-orange mr-2"></i>
+                                    Contact et responsable
+                                </h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label class="block text-sm font-medium text-dark-black mb-2">Responsable du site*</label>
+                                        <input type="text" placeholder="Nom et prénom" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange focus:border-transparent">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-dark-black mb-2">Email du responsable*</label>
+                                        <input type="email" placeholder="email@pesacore.app" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange focus:border-transparent">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-dark-black mb-2">Téléphone principal</label>
+                                        <input type="tel" placeholder="+225 XX XX XX XX XX" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange focus:border-transparent">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-dark-black mb-2">Téléphone secondaire</label>
+                                        <input type="tel" placeholder="+225 XX XX XX XX XX" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange focus:border-transparent">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sidebar -->
+                        <div class="space-y-6">
+                            <!-- Prévisualisation -->
+                            <div class="bg-white rounded-xl shadow-sm p-6">
+                                <h3 class="font-medium text-dark-black mb-4">Prévisualisation</h3>
+                                <div class="space-y-4">
+                                    <div class="p-4 bg-gray-50 rounded-lg">
+                                        <div class="flex items-center space-x-3 mb-3">
+                                            <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                                <i class="fas fa-building text-blue-600"></i>
+                                            </div>
+                                            <div>
+                                                <p class="font-medium text-gray-600">Nouveau Site</p>
+                                                <p class="text-sm text-gray-500">En cours de configuration</p>
+                                            </div>
+                                        </div>
+                                        <div class="space-y-2 text-xs">
+                                            <div class="flex justify-between">
+                                                <span class="text-gray-600">Statut:</span>
+                                                <span class="text-yellow-600 font-medium">En configuration</span>
+                                            </div>
+                                            <div class="flex justify-between">
+                                                <span class="text-gray-600">Type:</span>
+                                                <span class="font-medium">Site standard</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Aide à la configuration -->
+                            <div class="bg-blue-50 border border-blue-200 rounded-xl p-6">
+                                <h3 class="font-medium text-dark-black mb-3">
+                                    <i class="fas fa-info-circle text-blue-600 mr-2"></i>
+                                    Aide à la configuration
+                                </h3>
+                                <div class="space-y-3 text-sm">
+                                    <div class="flex items-start space-x-2">
+                                        <i class="fas fa-check-circle text-green-600 mt-1"></i>
+                                        <p class="text-gray-700">Remplissez tous les champs obligatoires (*)</p>
+                                    </div>
+                                    <div class="flex items-start space-x-2">
+                                        <i class="fas fa-lightbulb text-yellow-600 mt-1"></i>
+                                        <p class="text-gray-700">Le code du site doit être unique et ne peut pas être modifié</p>
+                                    </div>
+                                    <div class="flex items-start space-x-2">
+                                        <i class="fas fa-map-marker-alt text-red-600 mt-1"></i>
+                                        <p class="text-gray-700">Les coordonnées GPS sont importantes pour la géolocalisation</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Modèles de configuration -->
+                            <div class="bg-white rounded-xl shadow-sm p-6">
+                                <h3 class="font-medium text-dark-black mb-4">Modèles prédéfinis</h3>
+                                <div class="space-y-3">
+                                    <button onclick="loadSiteTemplate('standard')" class="w-full px-4 py-2 bg-gray-100 hover:bg-gray-200 text-dark-black rounded-lg text-sm transition-colors text-left">
+                                        <i class="fas fa-building mr-2"></i>Site standard
+                                        <p class="text-xs text-gray-500 mt-1">1 pont, capacité standard</p>
+                                    </button>
+                                    <button onclick="loadSiteTemplate('large')" class="w-full px-4 py-2 bg-gray-100 hover:bg-gray-200 text-dark-black rounded-lg text-sm transition-colors text-left">
+                                        <i class="fas fa-industry mr-2"></i>Site industriel
+                                        <p class="text-xs text-gray-500 mt-1">3+ ponts, haute capacité</p>
+                                    </button>
+                                    <button onclick="loadSiteTemplate('mobile')" class="w-full px-4 py-2 bg-gray-100 hover:bg-gray-200 text-dark-black rounded-lg text-sm transition-colors text-left">
+                                        <i class="fas fa-truck mr-2"></i>Site mobile
+                                        <p class="text-xs text-gray-500 mt-1">Configuration temporaire</p>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="bg-white rounded-xl shadow-sm p-6">
+                                <h3 class="font-medium text-dark-black mb-4">Actions</h3>
+                                <div class="space-y-3">
+                                    <button onclick="saveSiteConfig()" class="w-full px-4 py-2 btn-primary text-white rounded-lg text-sm">
+                                        <i class="fas fa-save mr-2"></i>Sauvegarder et continuer
+                                    </button>
+                                    <button class="w-full px-4 py-2 bg-gray-100 hover:bg-gray-200 text-dark-black rounded-lg text-sm transition-colors">
+                                        <i class="fas fa-eye mr-2"></i>Prévisualiser
+                                    </button>
+                                    <button onclick="showScreen('site-selector')" class="w-full px-4 py-2 bg-red-100 hover:bg-red-200 text-red-800 rounded-lg text-sm transition-colors">
+                                        <i class="fas fa-times mr-2"></i>Annuler
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sites Management Screen -->
+                <div id="sites-screen" class="screen hidden p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center">
+                            <button onclick="showScreen('dashboard')" class="p-2 text-gray-400 hover:text-gray-600 mr-4">
+                                <i class="fas fa-arrow-left"></i>
+                            </button>
+                            <div>
+                                <h1 class="text-xl font-medium text-dark-black">Gestion des Sites</h1>
+                                <p class="text-sm text-gray-600">Administration et monitoring de tous les sites Pesacore</p>
+                            </div>
+                        </div>
+                        <button onclick="showScreen('site-config')" class="px-4 py-2 btn-primary text-white rounded-lg">
+                            <i class="fas fa-plus mr-2"></i>Nouveau site
+                        </button>
+                    </div>
+
+                    <!-- Stats Summary -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white rounded-xl p-6 shadow-sm">
+                            <div class="flex items-center mb-2">
+                                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
+                                    <i class="fas fa-building text-blue-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Sites actifs</p>
+                                    <p class="text-2xl font-bold text-dark-black">3</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl p-6 shadow-sm">
+                            <div class="flex items-center mb-2">
+                                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-4">
+                                    <i class="fas fa-users text-green-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Utilisateurs total</p>
+                                    <p class="text-2xl font-bold text-dark-black">25</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl p-6 shadow-sm">
+                            <div class="flex items-center mb-2">
+                                <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mr-4">
+                                    <i class="fas fa-weight text-bright-orange text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Ponts bascules</p>
+                                    <p class="text-2xl font-bold text-dark-black">6</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl p-6 shadow-sm">
+                            <div class="flex items-center mb-2">
+                                <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-4">
+                                    <i class="fas fa-chart-line text-purple-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Pesées aujourd'hui</p>
+                                    <p class="text-2xl font-bold text-dark-black">261</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sites Table -->
+                    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <div class="flex justify-between items-center">
+                                <h3 class="font-medium text-dark-black">Liste des sites</h3>
+                                <div class="flex space-x-4">
+                                    <div class="relative">
+                                        <input type="text" placeholder="Rechercher un site..." class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange text-sm">
+                                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                                    </div>
+                                    <select class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange text-sm">
+                                        <option>Tous les statuts</option>
+                                        <option>Actif</option>
+                                        <option>Maintenance</option>
+                                        <option>Inactif</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Site</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Localisation</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ponts</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Utilisateurs</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Pesées/jour</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Statut</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200">
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center">
+                                                <div class="w-10 h-10 bg-forest-green rounded-lg flex items-center justify-center mr-3">
+                                                    <i class="fas fa-building text-white"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="text-sm font-medium text-dark-black">Site Central</div>
+                                                    <div class="text-sm text-gray-500">ABIDJAN</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm">
+                                            <div>
+                                                <p class="font-medium">Abidjan</p>
+                                                <p class="text-gray-500">Côte d'Ivoire</p>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm">
+                                            <span class="font-semibold text-green-600">3 actifs</span>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm">
+                                            <span class="font-semibold">12</span>
+                                            <span class="text-gray-500">(8 connectés)</span>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm font-semibold text-blue-600">127</td>
+                                        <td class="px-6 py-4">
+                                            <span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">Actif</span>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <div class="flex space-x-2">
+                                                <button onclick="switchSite('abidjan')" class="text-blue-600 hover:text-blue-900" title="Basculer vers ce site">
+                                                    <i class="fas fa-exchange-alt"></i>
+                                                </button>
+                                                <button class="text-gray-600 hover:text-gray-900" title="Configurer">
+                                                    <i class="fas fa-cog"></i>
+                                                </button>
+                                                <button class="text-green-600 hover:text-green-900" title="Voir détails">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center">
+                                                <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center mr-3">
+                                                    <i class="fas fa-building text-white"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="text-sm font-medium text-dark-black">Site Yamoussoukro</div>
+                                                    <div class="text-sm text-gray-500">YAMOUSSOUKRO</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm">
+                                            <div>
+                                                <p class="font-medium">Yamoussoukro</p>
+                                                <p class="text-gray-500">Côte d'Ivoire</p>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm">
+                                            <span class="font-semibold text-green-600">2 actifs</span>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm">
+                                            <span class="font-semibold">8</span>
+                                            <span class="text-gray-500">(6 connectés)</span>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm font-semibold text-blue-600">89</td>
+                                        <td class="px-6 py-4">
+                                            <span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">Actif</span>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <div class="flex space-x-2">
+                                                <button onclick="switchSite('yamoussoukro')" class="text-blue-600 hover:text-blue-900" title="Basculer vers ce site">
+                                                    <i class="fas fa-exchange-alt"></i>
+                                                </button>
+                                                <button class="text-gray-600 hover:text-gray-900" title="Configurer">
+                                                    <i class="fas fa-cog"></i>
+                                                </button>
+                                                <button class="text-green-600 hover:text-green-900" title="Voir détails">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center">
+                                                <div class="w-10 h-10 bg-purple-600 rounded-lg flex items-center justify-center mr-3">
+                                                    <i class="fas fa-building text-white"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="text-sm font-medium text-dark-black">Site Bouaké</div>
+                                                    <div class="text-sm text-gray-500">BOUAKE</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm">
+                                            <div>
+                                                <p class="font-medium">Bouaké</p>
+                                                <p class="text-gray-500">Côte d'Ivoire</p>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm">
+                                            <span class="font-semibold text-green-600">1 actif</span>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm">
+                                            <span class="font-semibold">5</span>
+                                            <span class="text-gray-500">(3 connectés)</span>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm font-semibold text-blue-600">45</td>
+                                        <td class="px-6 py-4">
+                                            <span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">Actif</span>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <div class="flex space-x-2">
+                                                <button onclick="switchSite('bouake')" class="text-blue-600 hover:text-blue-900" title="Basculer vers ce site">
+                                                    <i class="fas fa-exchange-alt"></i>
+                                                </button>
+                                                <button class="text-gray-600 hover:text-gray-900" title="Configurer">
+                                                    <i class="fas fa-cog"></i>
+                                                </button>
+                                                <button class="text-green-600 hover:text-green-900" title="Voir détails">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50 opacity-60">
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center">
+                                                <div class="w-10 h-10 bg-red-600 rounded-lg flex items-center justify-center mr-3">
+                                                    <i class="fas fa-wrench text-white"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="text-sm font-medium text-dark-black">Site Korhogo</div>
+                                                    <div class="text-sm text-gray-500">KORHOGO</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm">
+                                            <div>
+                                                <p class="font-medium">Korhogo</p>
+                                                <p class="text-gray-500">Côte d'Ivoire</p>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm">
+                                            <span class="font-semibold text-red-600">0 actif</span>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm">
+                                            <span class="font-semibold">0</span>
+                                            <span class="text-gray-500">(0 connectés)</span>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm font-semibold text-gray-600">0</td>
+                                        <td class="px-6 py-4">
+                                            <span class="px-2 py-1 bg-red-100 text-red-800 rounded text-xs">Maintenance</span>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <div class="flex space-x-2">
+                                                <button class="text-gray-400 cursor-not-allowed" title="Site en maintenance">
+                                                    <i class="fas fa-exchange-alt"></i>
+                                                </button>
+                                                <button class="text-gray-600 hover:text-gray-900" title="Configurer">
+                                                    <i class="fas fa-cog"></i>
+                                                </button>
+                                                <button class="text-green-600 hover:text-green-900" title="Voir détails">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Site Users Attribution Screen -->
+                <div id="site-users-screen" class="screen hidden p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center">
+                            <button onclick="showScreen('sites')" class="p-2 text-gray-400 hover:text-gray-600 mr-4">
+                                <i class="fas fa-arrow-left"></i>
+                            </button>
+                            <div>
+                                <h1 class="text-xl font-medium text-dark-black">Attribution des Utilisateurs aux Sites</h1>
+                                <p class="text-sm text-gray-600">Gérer les accès et permissions par site</p>
+                            </div>
+                        </div>
+                        <div class="flex space-x-3">
+                            <select id="site-filter" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange text-sm">
+                                <option value="all">Tous les sites</option>
+                                <option value="abidjan">Site Central - Abidjan</option>
+                                <option value="yamoussoukro">Site Yamoussoukro</option>
+                                <option value="bouake">Site Bouaké</option>
+                            </select>
+                            <button onclick="bulkAssignUsers()" class="px-4 py-2 btn-primary text-white rounded-lg">
+                                <i class="fas fa-users mr-2"></i>Attribution en masse
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                        <!-- Users List -->
+                        <div class="lg:col-span-3">
+                            <!-- Filters -->
+                            <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                    <div class="relative">
+                                        <input type="text" placeholder="Rechercher un utilisateur..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange text-sm">
+                                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                                    </div>
+                                    <select class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange text-sm">
+                                        <option>Tous les rôles</option>
+                                        <option>Administrateur</option>
+                                        <option>Superviseur</option>
+                                        <option>Agent qualité</option>
+                                        <option>Opérateur</option>
+                                    </select>
+                                    <select class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange text-sm">
+                                        <option>Tous les statuts</option>
+                                        <option>Assigné</option>
+                                        <option>Non assigné</option>
+                                        <option>Multi-sites</option>
+                                    </select>
+                                    <button class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-dark-black rounded-lg text-sm transition-colors">
+                                        <i class="fas fa-filter mr-2"></i>Filtrer
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Users Table -->
+                            <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                                <div class="px-6 py-4 border-b border-gray-200">
+                                    <div class="flex justify-between items-center">
+                                        <h3 class="font-medium text-dark-black">Utilisateurs et leurs attributions</h3>
+                                        <div class="flex items-center space-x-2">
+                                            <button class="px-3 py-1 bg-gray-100 text-gray-700 rounded text-sm hover:bg-gray-200">
+                                                <input type="checkbox" class="mr-2">Sélectionner tout
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="overflow-x-auto">
+                                    <table class="min-w-full">
+                                        <thead class="bg-gray-50">
+                                            <tr>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                                    <input type="checkbox" class="rounded">
+                                                </th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Utilisateur</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Rôle</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Sites actuels</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Dernière connexion</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-gray-200">
+                                            <tr class="hover:bg-gray-50">
+                                                <td class="px-6 py-4">
+                                                    <input type="checkbox" class="rounded">
+                                                </td>
+                                                <td class="px-6 py-4">
+                                                    <div class="flex items-center">
+                                                        <div class="w-10 h-10 bg-bright-orange rounded-full flex items-center justify-center mr-3">
+                                                            <span class="text-white font-medium text-sm">JD</span>
+                                                        </div>
+                                                        <div>
+                                                            <div class="text-sm font-medium text-dark-black">Jean Dupont</div>
+                                                            <div class="text-sm text-gray-500">jean.dupont@pesacore.app</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4">
+                                                    <span class="px-2 py-1 bg-purple-100 text-purple-800 rounded text-xs">Admin Multi-sites</span>
+                                                </td>
+                                                <td class="px-6 py-4">
+                                                    <div class="flex flex-wrap gap-1">
+                                                        <span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">Abidjan</span>
+                                                        <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">Yamoussoukro</span>
+                                                        <span class="px-2 py-1 bg-purple-100 text-purple-800 rounded text-xs">Bouaké</span>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 text-sm">30/07/2025 14:32</td>
+                                                <td class="px-6 py-4">
+                                                    <button onclick="editUserSiteAssignment('jean.dupont')" class="text-blue-600 hover:text-blue-900 mr-3" title="Modifier attribution">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <button class="text-green-600 hover:text-green-900" title="Voir détails">
+                                                        <i class="fas fa-eye"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr class="hover:bg-gray-50">
+                                                <td class="px-6 py-4">
+                                                    <input type="checkbox" class="rounded">
+                                                </td>
+                                                <td class="px-6 py-4">
+                                                    <div class="flex items-center">
+                                                        <div class="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center mr-3">
+                                                            <span class="text-white font-medium text-sm">MM</span>
+                                                        </div>
+                                                        <div>
+                                                            <div class="text-sm font-medium text-dark-black">Marie Martin</div>
+                                                            <div class="text-sm text-gray-500">marie.martin@pesacore.app</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4">
+                                                    <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">Superviseur</span>
+                                                </td>
+                                                <td class="px-6 py-4">
+                                                    <div class="flex flex-wrap gap-1">
+                                                        <span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">Abidjan</span>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 text-sm">30/07/2025 13:15</td>
+                                                <td class="px-6 py-4">
+                                                    <button onclick="editUserSiteAssignment('marie.martin')" class="text-blue-600 hover:text-blue-900 mr-3" title="Modifier attribution">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <button class="text-green-600 hover:text-green-900" title="Voir détails">
+                                                        <i class="fas fa-eye"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr class="hover:bg-gray-50">
+                                                <td class="px-6 py-4">
+                                                    <input type="checkbox" class="rounded">
+                                                </td>
+                                                <td class="px-6 py-4">
+                                                    <div class="flex items-center">
+                                                        <div class="w-10 h-10 bg-yellow-500 rounded-full flex items-center justify-center mr-3">
+                                                            <span class="text-white font-medium text-sm">PL</span>
+                                                        </div>
+                                                        <div>
+                                                            <div class="text-sm font-medium text-dark-black">Pierre Lefebvre</div>
+                                                            <div class="text-sm text-gray-500">pierre.lefebvre@pesacore.app</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4">
+                                                    <span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">Agent qualité</span>
+                                                </td>
+                                                <td class="px-6 py-4">
+                                                    <div class="flex flex-wrap gap-1">
+                                                        <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">Yamoussoukro</span>
+                                                        <span class="px-2 py-1 bg-purple-100 text-purple-800 rounded text-xs">Bouaké</span>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 text-sm">29/07/2025 16:45</td>
+                                                <td class="px-6 py-4">
+                                                    <button onclick="editUserSiteAssignment('pierre.lefebvre')" class="text-blue-600 hover:text-blue-900 mr-3" title="Modifier attribution">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <button class="text-green-600 hover:text-green-900" title="Voir détails">
+                                                        <i class="fas fa-eye"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr class="hover:bg-gray-50">
+                                                <td class="px-6 py-4">
+                                                    <input type="checkbox" class="rounded">
+                                                </td>
+                                                <td class="px-6 py-4">
+                                                    <div class="flex items-center">
+                                                        <div class="w-10 h-10 bg-red-500 rounded-full flex items-center justify-center mr-3">
+                                                            <span class="text-white font-medium text-sm">AB</span>
+                                                        </div>
+                                                        <div>
+                                                            <div class="text-sm font-medium text-dark-black">Aminata Ba</div>
+                                                            <div class="text-sm text-gray-500">aminata.ba@pesacore.app</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4">
+                                                    <span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-xs">Opérateur</span>
+                                                </td>
+                                                <td class="px-6 py-4">
+                                                    <span class="px-2 py-1 bg-gray-100 text-gray-600 rounded text-xs">Aucun site assigné</span>
+                                                </td>
+                                                <td class="px-6 py-4 text-sm text-gray-500">Jamais connectée</td>
+                                                <td class="px-6 py-4">
+                                                    <button onclick="editUserSiteAssignment('aminata.ba')" class="text-blue-600 hover:text-blue-900 mr-3" title="Assigner à un site">
+                                                        <i class="fas fa-plus"></i>
+                                                    </button>
+                                                    <button class="text-green-600 hover:text-green-900" title="Voir détails">
+                                                        <i class="fas fa-eye"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sidebar -->
+                        <div class="space-y-6">
+                            <!-- Sites Stats -->
+                            <div class="bg-white rounded-xl shadow-sm p-6">
+                                <h3 class="font-medium text-dark-black mb-4">Répartition par site</h3>
+                                <div class="space-y-3">
+                                    <div class="flex justify-between items-center">
+                                        <div class="flex items-center">
+                                            <div class="w-3 h-3 bg-green-500 rounded-full mr-3"></div>
+                                            <span class="text-sm">Abidjan</span>
+                                        </div>
+                                        <span class="font-semibold text-sm">12 utilisateurs</span>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <div class="flex items-center">
+                                            <div class="w-3 h-3 bg-blue-500 rounded-full mr-3"></div>
+                                            <span class="text-sm">Yamoussoukro</span>
+                                        </div>
+                                        <span class="font-semibold text-sm">8 utilisateurs</span>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <div class="flex items-center">
+                                            <div class="w-3 h-3 bg-purple-500 rounded-full mr-3"></div>
+                                            <span class="text-sm">Bouaké</span>
+                                        </div>
+                                        <span class="font-semibold text-sm">5 utilisateurs</span>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <div class="flex items-center">
+                                            <div class="w-3 h-3 bg-gray-400 rounded-full mr-3"></div>
+                                            <span class="text-sm">Non assignés</span>
+                                        </div>
+                                        <span class="font-semibold text-sm text-red-600">3 utilisateurs</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Attribution Types -->
+                            <div class="bg-white rounded-xl shadow-sm p-6">
+                                <h3 class="font-medium text-dark-black mb-4">Types d'attribution</h3>
+                                <div class="space-y-3">
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-sm">Site unique</span>
+                                        <span class="font-semibold text-sm">18</span>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-sm">Multi-sites</span>
+                                        <span class="font-semibold text-sm">4</span>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-sm">Administrateurs</span>
+                                        <span class="font-semibold text-sm">3</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Quick Actions -->
+                            <div class="bg-white rounded-xl shadow-sm p-6">
+                                <h3 class="font-medium text-dark-black mb-4">Actions rapides</h3>
+                                <div class="space-y-3">
+                                    <button onclick="bulkAssignUsers()" class="w-full px-4 py-2 btn-primary text-white rounded-lg text-sm">
+                                        <i class="fas fa-users mr-2"></i>Attribution en masse
+                                    </button>
+                                    <button class="w-full px-4 py-2 bg-gray-100 hover:bg-gray-200 text-dark-black rounded-lg text-sm transition-colors">
+                                        <i class="fas fa-download mr-2"></i>Export attributions
+                                    </button>
+                                    <button class="w-full px-4 py-2 bg-gray-100 hover:bg-gray-200 text-dark-black rounded-lg text-sm transition-colors">
+                                        <i class="fas fa-sync mr-2"></i>Synchroniser permissions
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Assignment Rules -->
+                            <div class="bg-blue-50 border border-blue-200 rounded-xl p-6">
+                                <h3 class="font-medium text-dark-black mb-3">
+                                    <i class="fas fa-info-circle text-blue-600 mr-2"></i>
+                                    Règles d'attribution
+                                </h3>
+                                <div class="space-y-2 text-sm text-gray-700">
+                                    <p>• Les administrateurs ont accès à tous les sites</p>
+                                    <p>• Un utilisateur peut être assigné à plusieurs sites</p>
+                                    <p>• Les permissions sont héritées du rôle</p>
+                                    <p>• La révocation est immédiate</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Original screens continue here... -->
+                <!-- I'll keep this brief as the original content is extensive -->
+                
+                <!-- Dashboard Screen -->
+                <div id="dashboard-screen" class="screen p-6">
+                    <h1 class="text-2xl font-poppins font-semibold text-dark-black mb-6">Tableau de Bord</h1>
+                    
+                    <!-- Stats Cards -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <!-- Pesées aujourd'hui -->
+                        <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+                            <div class="flex items-center mb-2">
+                                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
+                                    <i class="fas fa-weight text-blue-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Pesées aujourd'hui</p>
+                                    <p class="text-3xl font-bold text-dark-black">127</p>
+                                </div>
+                            </div>
+                            <p class="text-sm text-green-600 font-medium">+12% vs hier</p>
+                        </div>
+                        
+                        <!-- Refoulements -->
+                        <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+                            <div class="flex items-center mb-2">
+                                <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mr-4">
+                                    <i class="fas fa-exclamation-triangle text-red-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Refoulements</p>
+                                    <p class="text-3xl font-bold text-dark-black">3</p>
+                                </div>
+                            </div>
+                            <p class="text-sm text-red-600">2 qualité, 1 surcharge</p>
+                        </div>
+                        
+                        <!-- Conformité -->
+                        <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+                            <div class="flex items-center mb-2">
+                                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-4">
+                                    <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Conformité</p>
+                                    <p class="text-3xl font-bold text-dark-black">96.2%</p>
+                                </div>
+                            </div>
+                            <p class="text-sm text-green-600">Objectif: 95%</p>
+                        </div>
+                        
+                        <!-- Stock total -->
+                        <div class="bg-white rounded-xl p-6 shadow-sm card-hover">
+                            <div class="flex items-center mb-2">
+                                <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mr-4">
+                                    <i class="fas fa-boxes text-bright-orange text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Stock total</p>
+                                    <p class="text-3xl font-bold text-dark-black">2,847t</p>
+                                </div>
+                            </div>
+                

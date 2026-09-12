@@ -1,0 +1,58 @@
+[
+  {
+    "model": "weighing.conditionnement",
+    "pk": 1,
+    "fields": {
+      "nom": "Sacs de 50kg",
+      "type": "SAC",
+      "capacite": 50.0,
+      "unite": "KG",
+      "poids_tare": 0.2,
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "weighing.conditionnement",
+    "pk": 2,
+    "fields": {
+      "nom": "Fûts de 200L",
+      "type": "FUT",
+      "capacite": 200.0,
+      "unite": "L",
+      "poids_tare": 15.0,
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "weighing.conditionnement",
+    "pk": 3,
+    "fields": {
+      "nom": "Big Bags 1 tonne",
+      "type": "BIGBAG",
+      "capacite": 1000.0,
+      "unite": "KG",
+      "poids_tare": 2.5,
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "weighing.conditionnement",
+    "pk": 4,
+    "fields": {
+      "nom": "Cartons de 25kg",
+      "type": "CARTON",
+      "capacite": 25.0,
+      "unite": "KG",
+      "poids_tare": 0.5,
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  }
+]

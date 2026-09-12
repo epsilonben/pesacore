@@ -1,0 +1,46 @@
+{
+  "version": "1.0.0",
+  "metadata": {
+    "generated_at": "2025-08-28T09:06:43.359741Z",
+    "pont_bascule_id": "364e782c-fb52-4b2f-9bc3-7d449f3597aa",
+    "site_id": 7,
+    "tenant_id": 1,
+    "installation_completed": true
+  },
+  "configuration": {
+    "pontBasculeId": "364e782c-fb52-4b2f-9bc3-7d449f3597aa",
+    "pontBasculeName": "Pont Test API",
+    "pontBasculeCode": "337418",
+    "tenantId": 1,
+    "tenantName": "Pesacore",
+    "tenantCode": "PESACORE",
+    "siteId": 7,
+    "siteName": "Site principal Pesacore",
+    "siteCode": "PESACORE",
+    "wsUrl": "ws://172.25.32.1:9090/weigh/stream",
+    "port": 9090,
+    "network": {
+      "ipAddress": "172.25.32.1",
+      "macAddress": "00-15-5D-7F-E2-D5",
+      "hostname": "LLV_DG_AICG02"
+    },
+    "security": {
+      "apiKey": "B1Hmy6f0TnauEwGQLoH3e8Ki6kXeG2fSoaJyNLK7v50tTeVLiEOlbU753eXRiSan",
+      "requireAuthentication": true
+    },
+    "system": {
+      "status": "installed",
+      "platform": "Windows"
+    }
+  },
+  "agentEndpoints": {
+    "health": "http://172.25.32.1:9090/health",
+    "weighRead": "http://172.25.32.1:9090/weigh/read",
+    "weighStream": "ws://172.25.32.1:9090/weigh/stream"
+  },
+  "serviceInfo": {
+    "serviceName": "ScaleAgentPesacore",
+    "status": "ready_for_installation",
+    "port": 9090
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "name": "Pesacore",
+  "short_name": "Pesacore",
+  "description": "Pesées · Stocks · Traçabilité — plateforme de gestion des ponts bascule",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F3F6F5",
+  "theme_color": "#102A43",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "fr",
+  "categories": ["business", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/images/flavicon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Nouvelle Pesée",
+      "short_name": "Pesée",
+      "description": "Créer une nouvelle pesée",
+      "url": "/nouvelle-pesee",
+      "icons": [
+        {
+          "src": "/images/flavicon.png",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "Historique",
+      "short_name": "Historique",
+      "description": "Consulter l'historique des pesées",
+      "url": "/historique",
+      "icons": [
+        {
+          "src": "/images/flavicon.png",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "Statistiques",
+      "short_name": "Stats",
+      "description": "Voir les statistiques",
+      "url": "/statistiques",
+      "icons": [
+        {
+          "src": "/images/flavicon.png",
+          "sizes": "96x96"
+        }
+      ]
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false
+}

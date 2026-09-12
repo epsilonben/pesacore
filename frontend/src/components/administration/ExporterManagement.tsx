@@ -1,0 +1,417 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { PlusIcon, PencilIcon, TrashIcon, EyeIcon, GlobeAltIcon, ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
+import weighingService from '../../services/weighing';
+import { Exportateur } from '../../types/weighing';
+import { 
+  AddExporterModal, 
+  EditExporterModal, 
+  ExporterDetailsModal, 
+  DeleteExporterModal 
+} from '../modals';
+
+const ExporterManagement: React.FC = () => {
+  const [exporters, setExporters] = useState<Exportateur[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedExporter, setSelectedExporter] = useState<Exportateur | null>(null);
+  
+  // États pour la pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const [pageSize] = useState(10);
+  
+  // États des modales
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
+
+  const loadExporters = useCallback(async () => {
+    setLoading(true);
+    try {
+      const params = {
+        page: currentPage,
+        page_size: pageSize,
+        ordering: 'nom',
+        search: searchTerm,
+        _t: Date.now() // Cache busting
+      };
+      
+      const response = await weighingService.getExportateurs(params);
+      setExporters(response.results || []);
+      setTotalCount(response.count || 0);
+      setTotalPages(Math.ceil((response.count || 0) / pageSize));
+    } catch (error) {
+      console.error('Erreur lors du chargement des exportateurs:', error);
+    } finally {
+      setLoading(false);
+    }
+  }, [currentPage, pageSize, searchTerm]);
+
+  useEffect(() => {
+    loadExporters();
+  }, [loadExporters]);
+
+  const handleAddExporter = async (exporterData: any) => {
+    try {
+      await weighingService.createExportateur(exporterData);
+      await loadExporters();
+      setIsAddModalOpen(false);
+    } catch (error) {
+      console.error('Erreur lors de l\'ajout de l\'exportateur:', error);
+    }
+  };
+
+  const handleEditExporter = async (exporterData: Partial<any>) => {
+    if (!selectedExporter) return;
+    
+    try {
+      await weighingService.updateExportateur(selectedExporter.id, exporterData);
+      await loadExporters();
+      setIsEditModalOpen(false);
+      setSelectedExporter(null);
+    } catch (error) {
+      console.error('Erreur lors de la modification de l\'exportateur:', error);
+    }
+  };
+
+  const handleDeleteExporter = async () => {
+    if (!selectedExporter) return;
+    
+    try {
+      await weighingService.deleteExportateur(selectedExporter.id);
+      await loadExporters();
+      setIsDeleteModalOpen(false);
+      setSelectedExporter(null);
+    } catch (error) {
+      console.error('Erreur lors de la suppression de l\'exportateur:', error);
+    }
+  };
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+  };
+
+  const handleSearchChange = (value: string) => {
+    setSearchTerm(value);
+    setCurrentPage(1); // Reset to first page when searching
+  };
+
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center p-8">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
+        <span className="ml-2 text-gray-600">Chargement...</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header avec recherche et bouton d'ajout */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
+        <div className="flex-1 max-w-md">
+          <div className="relative">
+            <input
+              type="text"
+              placeholder="Rechercher un exportateur..."
+              value={searchTerm}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+            />
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+          </div>
+        </div>
+        
+        <button
+          onClick={() => setIsAddModalOpen(true)}
+          className="inline-flex items-center px-4 py-2 bg-orange-600 text-white text-sm font-medium rounded-lg hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 transition-colors"
+        >
+          <PlusIcon className="h-5 w-5 mr-2" />
+          Ajouter un exportateur
+        </button>
+      </div>
+
+      {/* Statistiques */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg p-6 text-white">
+          <div className="flex items-center">
+            <div className="p-2 bg-blue-400 rounded-lg">
+              <GlobeAltIcon className="h-6 w-6" />
+            </div>
+            <div className="ml-4">
+              <p className="text-blue-100 text-sm font-medium">Total Exportateurs</p>
+              <p className="text-2xl font-bold">{totalCount}</p>
+            </div>
+          </div>
+        </div>
+        
+        <div className="bg-gradient-to-r from-green-500 to-green-600 rounded-lg p-6 text-white">
+          <div className="flex items-center">
+            <div className="p-2 bg-green-400 rounded-lg">
+              <GlobeAltIcon className="h-6 w-6" />
+            </div>
+            <div className="ml-4">
+              <p className="text-green-100 text-sm font-medium">Pays</p>
+              <p className="text-2xl font-bold">{new Set(exporters.map(e => e.pays)).size}</p>
+            </div>
+          </div>
+        </div>
+        
+        <div className="bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg p-6 text-white">
+          <div className="flex items-center">
+            <div className="p-2 bg-purple-400 rounded-lg">
+              <GlobeAltIcon className="h-6 w-6" />
+            </div>
+            <div className="ml-4">
+              <p className="text-purple-100 text-sm font-medium">Types</p>
+              <p className="text-2xl font-bold">{new Set(exporters.map(e => e.type)).size}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Table des exportateurs */}
+      <div className="bg-white rounded-lg shadow overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="min-w-full divide-y divide-gray-200">
+            <thead className="bg-gray-50">
+              <tr>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Nom
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Type
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Pays
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Téléphone
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Email
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Zone
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Statut
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody className="bg-white divide-y divide-gray-200">
+              {exporters && exporters.length > 0 ? exporters.map((exporter) => (
+                <tr key={exporter.id} className="hover:bg-gray-50">
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm font-medium text-gray-900">
+                      {exporter.nom}
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm text-gray-900">{exporter.type_display || exporter.type}</div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm text-gray-900">{exporter.pays}</div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm text-gray-900">{exporter.telephone}</div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm text-gray-900">{exporter.email || 'Non renseigné'}</div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm text-gray-900">{exporter.zone_display || exporter.zone}</div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                      exporter.statut === 'actif' 
+                        ? 'bg-green-100 text-green-800' 
+                        : 'bg-red-100 text-red-800'
+                    }`}>
+                      {exporter.statut_display || exporter.statut}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <div className="flex items-center space-x-2">
+                      <button
+                        onClick={() => {
+                          setSelectedExporter(exporter);
+                          setIsDetailsModalOpen(true);
+                        }}
+                        className="text-blue-600 hover:text-blue-900 p-1 rounded"
+                        title="Voir les détails"
+                      >
+                        <EyeIcon className="h-4 w-4" />
+                      </button>
+                      <button
+                        onClick={() => {
+                          setSelectedExporter(exporter);
+                          setIsEditModalOpen(true);
+                        }}
+                        className="text-orange-600 hover:text-orange-900 p-1 rounded"
+                        title="Modifier"
+                      >
+                        <PencilIcon className="h-4 w-4" />
+                      </button>
+                      <button
+                        onClick={() => {
+                          setSelectedExporter(exporter);
+                          setIsDeleteModalOpen(true);
+                        }}
+                        className="text-red-600 hover:text-red-900 p-1 rounded"
+                        title="Supprimer"
+                      >
+                        <TrashIcon className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              )) : (
+                <tr>
+                  <td colSpan={8} className="px-6 py-12 text-center">
+                    <GlobeAltIcon className="mx-auto h-12 w-12 text-gray-400" />
+                    <h3 className="mt-2 text-sm font-medium text-gray-900">Aucun exportateur</h3>
+                    <p className="mt-1 text-sm text-gray-500">
+                      {searchTerm ? 'Aucun exportateur ne correspond à votre recherche.' : 'Commencez par ajouter votre premier exportateur.'}
+                    </p>
+                    {!searchTerm && (
+                      <div className="mt-6">
+                        <button
+                          onClick={() => setIsAddModalOpen(true)}
+                          className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-orange-600 hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500"
+                        >
+                          <PlusIcon className="h-5 w-5 mr-2" />
+                          Ajouter un exportateur
+                        </button>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        
+        {/* Contrôles de pagination */}
+        {totalPages > 1 && (
+          <div className="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
+            <div className="flex-1 flex justify-between sm:hidden">
+              <button
+                onClick={() => handlePageChange(currentPage - 1)}
+                disabled={currentPage === 1}
+                className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Précédent
+              </button>
+              <button
+                onClick={() => handlePageChange(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                className="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Suivant
+              </button>
+            </div>
+            <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+              <div>
+                <p className="text-sm text-gray-700">
+                  Affichage de <span className="font-medium">{(currentPage - 1) * pageSize + 1}</span> à{' '}
+                  <span className="font-medium">
+                    {Math.min(currentPage * pageSize, totalCount)}
+                  </span>{' '}
+                  sur <span className="font-medium">{totalCount}</span> résultats
+                </p>
+              </div>
+              <div>
+                <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                  <button
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage === 1}
+                    className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <ChevronLeftIcon className="h-5 w-5" />
+                  </button>
+                  {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                    const page = i + 1;
+                    return (
+                      <button
+                        key={page}
+                        onClick={() => handlePageChange(page)}
+                        className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${
+                          currentPage === page
+                            ? 'z-10 bg-orange-50 border-orange-500 text-orange-600'
+                            : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
+                        }`}
+                      >
+                        {page}
+                      </button>
+                    );
+                  })}
+                  <button
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                    className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <ChevronRightIcon className="h-5 w-5" />
+                  </button>
+                </nav>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Modales */}
+      <AddExporterModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onSave={handleAddExporter}
+      />
+
+      {/* Modales pour la gestion des exportateurs */}
+      {selectedExporter && (
+        <>
+          <EditExporterModal
+            isOpen={isEditModalOpen}
+            onClose={() => {
+              setIsEditModalOpen(false);
+              setSelectedExporter(null);
+            }}
+            onSave={handleEditExporter}
+            exporter={selectedExporter}
+          />
+
+          <DeleteExporterModal
+            isOpen={isDeleteModalOpen}
+            onClose={() => {
+              setIsDeleteModalOpen(false);
+              setSelectedExporter(null);
+            }}
+            onConfirm={handleDeleteExporter}
+            exporter={selectedExporter}
+          />
+
+          <ExporterDetailsModal
+            isOpen={isDetailsModalOpen}
+            onClose={() => {
+              setIsDetailsModalOpen(false);
+              setSelectedExporter(null);
+            }}
+            exporter={selectedExporter}
+          />
+        </>
+      )}
+    </div>
+  );
+};
+
+export default ExporterManagement;

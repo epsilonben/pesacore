@@ -1,0 +1,47 @@
+[
+  {
+    "model": "weighing.pontbascule",
+    "pk": 1,
+    "fields": {
+      "nom": "Pont Bascule Principal Yamoussoukro",
+      "code": "PB_YAKRO_01",
+      "type": "ROUTIER",
+      "capacite_max": 100000.0,
+      "precision": 0.1,
+      "adresse": "Zone Industrielle, Yamoussoukro",
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "weighing.pontbascule",
+    "pk": 2,
+    "fields": {
+      "nom": "Pont Bascule Port Abidjan",
+      "code": "PB_ABIDJAN_01",
+      "type": "PORTUAIRE",
+      "capacite_max": 150000.0,
+      "precision": 0.05,
+      "adresse": "Port d'Abidjan, Terminal Cargo",
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "weighing.pontbascule",
+    "pk": 3,
+    "fields": {
+      "nom": "Pont Bascule San-Pédro",
+      "code": "PB_SANPEDRO_01",
+      "type": "PORTUAIRE",
+      "capacite_max": 120000.0,
+      "precision": 0.1,
+      "adresse": "Port de San-Pédro",
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  }
+]

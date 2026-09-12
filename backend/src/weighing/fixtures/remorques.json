@@ -1,0 +1,62 @@
+[
+  {
+    "model": "weighing.remorque",
+    "pk": 1,
+    "fields": {
+      "immatriculation": "CI-REMO-001",
+      "type": "FRIGORIFIQUE",
+      "capacite": 25000.0,
+      "longueur": 13.6,
+      "largeur": 2.55,
+      "hauteur": 2.7,
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "weighing.remorque",
+    "pk": 2,
+    "fields": {
+      "immatriculation": "CI-REMO-002",
+      "type": "PLATEAU",
+      "capacite": 30000.0,
+      "longueur": 14.0,
+      "largeur": 2.55,
+      "hauteur": 0.5,
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "weighing.remorque",
+    "pk": 3,
+    "fields": {
+      "immatriculation": "CI-REMO-003",
+      "type": "CITERNE",
+      "capacite": 28000.0,
+      "longueur": 12.0,
+      "largeur": 2.55,
+      "hauteur": 2.8,
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "weighing.remorque",
+    "pk": 4,
+    "fields": {
+      "immatriculation": "CI-REMO-004",
+      "type": "BENNE_BASCULANTE",
+      "capacite": 35000.0,
+      "longueur": 8.0,
+      "largeur": 2.55,
+      "hauteur": 1.5,
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  }
+]

@@ -1,0 +1,70 @@
+[
+  {
+    "model": "weighing.chauffeur",
+    "pk": 1,
+    "fields": {
+      "nom": "Kouassi Jean",
+      "prenom": "Pierre",
+      "numero_permis": "CI-2020-001234",
+      "date_emission": "2020-01-15",
+      "date_expiration": "2030-01-15",
+      "telephone": "+225 07 01 23 45 67",
+      "email": "kouassi.jean@email.ci",
+      "adresse": "Yamoussoukro, Côte d'Ivoire",
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "weighing.chauffeur",
+    "pk": 2,
+    "fields": {
+      "nom": "Traoré Moussa",
+      "prenom": "Ibrahim",
+      "numero_permis": "CI-2019-002345",
+      "date_emission": "2019-03-20",
+      "date_expiration": "2029-03-20",
+      "telephone": "+225 07 02 34 56 78",
+      "email": "traore.moussa@email.ci",
+      "adresse": "Abidjan, Côte d'Ivoire",
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "weighing.chauffeur",
+    "pk": 3,
+    "fields": {
+      "nom": "Yao Fatou",
+      "prenom": "Marie",
+      "numero_permis": "CI-2021-003456",
+      "date_emission": "2021-06-10",
+      "date_expiration": "2031-06-10",
+      "telephone": "+225 07 03 45 67 89",
+      "email": "yao.fatou@email.ci",
+      "adresse": "San-Pédro, Côte d'Ivoire",
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "weighing.chauffeur",
+    "pk": 4,
+    "fields": {
+      "nom": "Koné Issouf",
+      "prenom": "Ahmed",
+      "numero_permis": "CI-2018-004567",
+      "date_emission": "2018-09-05",
+      "date_expiration": "2028-09-05",
+      "telephone": "+225 07 04 56 78 90",
+      "email": "kone.issouf@email.ci",
+      "adresse": "Bouaké, Côte d'Ivoire",
+      "statut": "ACTIF",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  }
+]

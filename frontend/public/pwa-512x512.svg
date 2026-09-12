@@ -1,0 +1,10 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pesacore">
+  <rect width="512" height="512" rx="96" fill="#102A43"/>
+  <g transform="translate(120,128) scale(5.8)">
+    <path d="M6 34 L6 22 L20 14 L34 22 L34 34 L20 42 Z" fill="#F3F6F5"/>
+    <path d="M6 22 L20 14 L20 26 L6 34 Z" fill="#13B8A6"/>
+    <path d="M20 14 L28 6 L36 14 L28 22 Z" fill="#13B8A6"/>
+    <path d="M28 6 L40 2 L48 10 L36 14 Z" fill="#13B8A6"/>
+    <polygon points="46,0 50,2 46,6 42,2" fill="#E9A23B"/>
+  </g>
+</svg>
