@@ -87,7 +87,7 @@ const EditExporterModal: React.FC<EditExporterModalProps> = ({
               type="text"
               value={formData.nom || ''}
               onChange={(e) => handleInputChange('nom', e.target.value)}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                 errors.nom ? 'border-red-300' : 'border-gray-300'
               }`}
               placeholder="Nom de l'exportateur"
@@ -103,7 +103,7 @@ const EditExporterModal: React.FC<EditExporterModalProps> = ({
             <select
               value={formData.type || ''}
               onChange={(e) => handleInputChange('type', e.target.value)}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                 errors.type ? 'border-red-300' : 'border-gray-300'
               }`}
             >
@@ -131,7 +131,7 @@ const EditExporterModal: React.FC<EditExporterModalProps> = ({
             value={formData.adresse || ''}
             onChange={(e) => handleInputChange('adresse', e.target.value)}
             rows={3}
-            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
               errors.adresse ? 'border-red-300' : 'border-gray-300'
             }`}
             placeholder="Adresse complète de l'exportateur"
@@ -151,7 +151,7 @@ const EditExporterModal: React.FC<EditExporterModalProps> = ({
               type="tel"
               value={formData.telephone || ''}
               onChange={(e) => handleInputChange('telephone', e.target.value)}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                 errors.telephone ? 'border-red-300' : 'border-gray-300'
               }`}
               placeholder="+221 77 123 45 67"
@@ -168,7 +168,7 @@ const EditExporterModal: React.FC<EditExporterModalProps> = ({
               type="email"
               value={formData.email || ''}
               onChange={(e) => handleInputChange('email', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
               placeholder="exportateur@email.com"
             />
           </div>
@@ -182,7 +182,7 @@ const EditExporterModal: React.FC<EditExporterModalProps> = ({
           <select
             value={formData.statut || 'actif'}
             onChange={(e) => handleInputChange('statut', e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
           >
             <option value="actif">Actif</option>
             <option value="inactif">Inactif</option>
@@ -200,7 +200,7 @@ const EditExporterModal: React.FC<EditExporterModalProps> = ({
           </button>
           <button
             type="submit"
-            className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
+            className="px-4 py-2 bg-signal-teal text-white rounded-lg hover:bg-signal-teal-dark transition-colors"
           >
             Modifier l'exportateur
           </button>

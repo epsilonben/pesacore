@@ -79,7 +79,7 @@ const QualityAnalysisSuccess: React.FC<QualityAnalysisSuccessProps> = ({
           {qualityDecision !== 'REFUSE' && (
             <button
               onClick={onContinue}
-              className="px-8 py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2"
+              className="px-8 py-3 bg-signal-teal hover:bg-signal-teal-dark text-white rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-signal-teal focus:ring-offset-2"
             >
               <i className="fas fa-arrow-right mr-2"></i>
               Continuer vers la pesée tare

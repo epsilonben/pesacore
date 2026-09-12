@@ -12,10 +12,20 @@ services:
       - .env
     volumes:
       - .:/app
-    command: gunicorn core.wsgi:application --bind 0.0.0.0:8000 --workers 1 --timeout 120
     environment:
-      - DJANGO_SETTINGS_MODULE=core.settings.dev
-      - PYTHONPATH=/app/src
+      DJANGO_SETTINGS_MODULE: core.settings.dev
+      PYTHONPATH: /app/src
+      POSTGRES_DB: pont_bascule
+      POSTGRES_USER: pont_bascule
+      POSTGRES_PASSWORD: pont_bascule
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
 
   db:
     image: postgres:16-alpine
@@ -30,7 +40,7 @@ services:
     ports:
       - "5432:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U pont_bascule"]
+      test: ["CMD-SHELL", "pg_isready -U pont_bascule -d pont_bascule"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -38,7 +48,8 @@ services:
   nginx:
     image: nginx:1.27-alpine
     depends_on:
-      - web
+      web:
+        condition: service_healthy
     ports:
       - "80:80"
       - "443:443"
@@ -47,4 +58,4 @@ services:
       - ./docker/nginx/certs:/etc/nginx/certs
 
 volumes:
-  postgres_data: 
+  postgres_data:

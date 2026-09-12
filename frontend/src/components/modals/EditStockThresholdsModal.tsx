@@ -136,7 +136,7 @@ const EditStockThresholdsModal: React.FC<EditStockThresholdsModalProps> = ({
                 min="0"
                 value={formData.stock_minimum}
                 onChange={(e) => setFormData({ ...formData, stock_minimum: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                 placeholder="Ex: 100"
               />
               <p className="mt-1 text-xs text-gray-500">
@@ -155,7 +155,7 @@ const EditStockThresholdsModal: React.FC<EditStockThresholdsModalProps> = ({
                 min="0"
                 value={formData.stock_maximum}
                 onChange={(e) => setFormData({ ...formData, stock_maximum: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                 placeholder="Ex: 5000"
               />
               <p className="mt-1 text-xs text-gray-500">
@@ -176,7 +176,7 @@ const EditStockThresholdsModal: React.FC<EditStockThresholdsModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500"
+              className="flex-1 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-signal-teal"
               disabled={isLoading}
             >
               Annuler
@@ -184,7 +184,7 @@ const EditStockThresholdsModal: React.FC<EditStockThresholdsModalProps> = ({
             <button
               type="submit"
               disabled={isLoading}
-              className="flex-1 px-4 py-2 text-sm font-medium text-white bg-orange-600 border border-transparent rounded-lg hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 px-4 py-2 text-sm font-medium text-white bg-signal-teal border border-transparent rounded-lg hover:bg-signal-teal-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-signal-teal disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoading ? 'Enregistrement...' : 'Enregistrer'}
             </button>

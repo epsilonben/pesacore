@@ -57,7 +57,7 @@ const WeighingProcessModal: React.FC<WeighingProcessModalProps> = ({
           <div 
             className={`border-2 rounded-lg p-4 cursor-pointer transition-all ${
               selectedProcess === 'standard' 
-                ? 'border-orange-500 bg-orange-50' 
+                ? 'border-signal-teal bg-teal-50' 
                 : 'border-gray-200 hover:border-gray-300'
             }`}
             onClick={() => setSelectedProcess('standard')}
@@ -70,7 +70,7 @@ const WeighingProcessModal: React.FC<WeighingProcessModalProps> = ({
                   value="standard"
                   checked={selectedProcess === 'standard'}
                   onChange={() => setSelectedProcess('standard')}
-                  className="w-4 h-4 text-orange-600 border-gray-300 focus:ring-orange-500"
+                  className="w-4 h-4 text-signal-teal border-gray-300 focus:ring-signal-teal"
                 />
               </div>
               <div className="ml-3 flex-1">
@@ -113,7 +113,7 @@ const WeighingProcessModal: React.FC<WeighingProcessModalProps> = ({
           <div 
             className={`border-2 rounded-lg p-4 cursor-pointer transition-all ${
               selectedProcess === 'inverted' 
-                ? 'border-orange-500 bg-orange-50' 
+                ? 'border-signal-teal bg-teal-50' 
                 : 'border-gray-200 hover:border-gray-300'
             }`}
             onClick={() => setSelectedProcess('inverted')}
@@ -126,7 +126,7 @@ const WeighingProcessModal: React.FC<WeighingProcessModalProps> = ({
                   value="inverted"
                   checked={selectedProcess === 'inverted'}
                   onChange={() => setSelectedProcess('inverted')}
-                  className="w-4 h-4 text-orange-600 border-gray-300 focus:ring-orange-500"
+                  className="w-4 h-4 text-signal-teal border-gray-300 focus:ring-signal-teal"
                 />
               </div>
               <div className="ml-3 flex-1">
@@ -186,7 +186,7 @@ const WeighingProcessModal: React.FC<WeighingProcessModalProps> = ({
           </button>
           <button
             onClick={handleConfirm}
-            className="px-6 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-colors font-medium"
+            className="px-6 py-2 bg-signal-teal hover:bg-signal-teal-dark text-white rounded-lg transition-colors font-medium"
           >
             Confirmer et commencer
           </button>

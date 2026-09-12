@@ -38,7 +38,7 @@ const HeaderTabs: React.FC<HeaderTabsProps> = ({
           className={`px-6 py-3 rounded-lg font-medium transition-colors flex items-center ${
             disabled
               ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-              : 'bg-orange-600 hover:bg-orange-700 text-white shadow-md hover:shadow-lg transform hover:scale-105'
+              : 'bg-signal-teal hover:bg-signal-teal-dark text-white shadow-md hover:shadow-lg transform hover:scale-105'
           }`}
         >
           <i className="fas fa-plus mr-2"></i>

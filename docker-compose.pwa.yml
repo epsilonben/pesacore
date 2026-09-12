@@ -16,16 +16,17 @@ services:
   backend:
     build:
       context: ./backend
-      dockerfile: Dockerfile
+      dockerfile: docker/web/Dockerfile
     ports:
       - "8000:8000"
     environment:
       - DEBUG=False
       - ALLOWED_HOSTS=api.local.ci,localhost,127.0.0.1
+      - DJANGO_SETTINGS_MODULE=core.settings.prod
+      - PYTHONPATH=/app/src
+      - POSTGRES_HOST=postgres
     volumes:
-      - ./backend/src:/app/src
-      - ./backend/static:/app/static
-      - ./backend/media:/app/media
+      - ./backend:/app
     restart: unless-stopped
     networks:
       - pont-bascule-network

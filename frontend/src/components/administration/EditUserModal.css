@@ -29,7 +29,7 @@
 .edit-user-modal .input-group select:focus {
   /* Focus des inputs */
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.15);
+  box-shadow: 0 4px 12px rgba(19, 184, 166, 0.3);
 }
 
 .edit-user-modal .checkbox-group {
@@ -92,14 +92,14 @@
 
 .edit-user-modal .btn-primary {
   /* Bouton principal */
-  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+  background: linear-gradient(135deg, #13B8A6 0%, #0E9A8B 100%);
   transition: all 0.2s ease;
 }
 
 .edit-user-modal .btn-primary:hover {
-  background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
+  background: linear-gradient(135deg, #0E9A8B 0%, #0C8578 100%);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+  box-shadow: 0 4px 12px rgba(19, 184, 166, 0.3);
 }
 
 .edit-user-modal .btn-primary:active {

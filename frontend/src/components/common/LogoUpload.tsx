@@ -134,8 +134,8 @@ const LogoUpload: React.FC<LogoUploadProps> = ({
             flex flex-col items-center justify-center 
             cursor-pointer transition-all duration-200
             ${dragActive 
-              ? 'border-orange-400 bg-orange-50' 
-              : 'border-gray-300 hover:border-orange-400 hover:bg-orange-50'
+              ? 'border-orange-400 bg-teal-50' 
+              : 'border-gray-300 hover:border-orange-400 hover:bg-teal-50'
             }
             ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
             ${previewUrl ? 'hidden' : ''}
@@ -171,7 +171,7 @@ const LogoUpload: React.FC<LogoUploadProps> = ({
           <button
             type="button"
             onClick={openFileDialog}
-            className="w-full px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors"
+            className="w-full px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-signal-teal transition-colors"
           >
             <Upload className="w-4 h-4 inline mr-2" />
             Changer le logo

@@ -98,7 +98,7 @@ const PredefinedReports: React.FC = () => {
       blue: 'bg-blue-50 border-blue-200 text-blue-800',
       green: 'bg-green-50 border-green-200 text-green-800',
       purple: 'bg-purple-50 border-purple-200 text-purple-800',
-      orange: 'bg-orange-50 border-orange-200 text-orange-800',
+      orange: 'bg-teal-50 border-orange-200 text-teal-800',
       red: 'bg-red-50 border-red-200 text-red-800',
       indigo: 'bg-indigo-50 border-indigo-200 text-indigo-800',
       teal: 'bg-teal-50 border-teal-200 text-teal-800',
@@ -151,7 +151,7 @@ const PredefinedReports: React.FC = () => {
               <div className="text-sm text-gray-600">Complétées</div>
             </div>
             <div className="bg-white p-4 rounded-lg border">
-              <div className="text-2xl font-bold text-orange-600">{data.pesées_en_cours || data.pesees_en_cours || 0}</div>
+              <div className="text-2xl font-bold text-signal-teal">{data.pesées_en_cours || data.pesees_en_cours || 0}</div>
               <div className="text-sm text-gray-600">En Cours</div>
             </div>
             <div className="bg-white p-4 rounded-lg border">

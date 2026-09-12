@@ -144,7 +144,7 @@ const OfflineManagementPage: React.FC = () => {
       return <WifiIcon className="h-6 w-6 text-green-500" />;
     }
     if (isOfflineMode) {
-      return <SignalSlashIcon className="h-6 w-6 text-orange-500" />;
+      return <SignalSlashIcon className="h-6 w-6 text-signal-teal" />;
     }
     if (!isOnline) {
       return <SignalSlashIcon className="h-6 w-6 text-red-500" />;
@@ -155,7 +155,7 @@ const OfflineManagementPage: React.FC = () => {
   const getStatusBgColor = () => {
     switch (statusColor) {
       case 'green': return 'bg-green-50 border-green-200';
-      case 'orange': return 'bg-orange-50 border-orange-200';
+      case 'orange': return 'bg-teal-50 border-orange-200';
       case 'red': return 'bg-red-50 border-red-200';
       default: return 'bg-gray-50 border-gray-200';
     }
@@ -212,7 +212,7 @@ const OfflineManagementPage: React.FC = () => {
             className={`flex items-center space-x-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ${
               isOfflineMode 
                 ? 'bg-green-600 text-white hover:bg-green-700' 
-                : 'bg-orange-600 text-white hover:bg-orange-700'
+                : 'bg-signal-teal text-white hover:bg-signal-teal-dark'
             } disabled:opacity-50 disabled:cursor-not-allowed`}
           >
             {isTogglingMode ? (

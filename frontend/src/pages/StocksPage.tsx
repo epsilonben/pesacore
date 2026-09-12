@@ -244,7 +244,7 @@ const StocksPage: React.FC = () => {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Référence, produit, véhicule..."
-                className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
               />
             </div>
           </div>
@@ -257,7 +257,7 @@ const StocksPage: React.FC = () => {
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
             >
               <option value="all">Tous les types</option>
               {peseeTypes.map((type) => (
@@ -274,7 +274,7 @@ const StocksPage: React.FC = () => {
             <select
               value={selectedProduct}
               onChange={(e) => setSelectedProduct(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
             >
               <option value="all">Tous les produits ({availableProducts.length})</option>
               {availableProducts.map((product) => (
@@ -294,7 +294,7 @@ const StocksPage: React.FC = () => {
               type="date"
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
             />
           </div>
 
@@ -307,7 +307,7 @@ const StocksPage: React.FC = () => {
               type="date"
               value={dateTo}
               onChange={(e) => setDateTo(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
             />
           </div>
         </div>
@@ -336,17 +336,17 @@ const StocksPage: React.FC = () => {
                     </span>
                   )}
                   {dateFrom && dateTo && (
-                    <span className="px-2 py-1 bg-orange-100 text-orange-800 rounded-full text-xs">
+                    <span className="px-2 py-1 bg-teal-100 text-teal-800 rounded-full text-xs">
                       Période: {dateFrom} - {dateTo}
                     </span>
                   )}
                   {dateFrom && !dateTo && (
-                    <span className="px-2 py-1 bg-orange-100 text-orange-800 rounded-full text-xs">
+                    <span className="px-2 py-1 bg-teal-100 text-teal-800 rounded-full text-xs">
                       Depuis: {dateFrom}
                     </span>
                   )}
                   {!dateFrom && dateTo && (
-                    <span className="px-2 py-1 bg-orange-100 text-orange-800 rounded-full text-xs">
+                    <span className="px-2 py-1 bg-teal-100 text-teal-800 rounded-full text-xs">
                       Jusqu'au: {dateTo}
                     </span>
                   )}
@@ -387,7 +387,7 @@ const StocksPage: React.FC = () => {
               {selectedPesees.length > 0 && (
                 <button
                   onClick={() => setShowStockForm(true)}
-                  className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center"
+                  className="px-4 py-2 bg-signal-teal text-white rounded-lg hover:bg-signal-teal-dark flex items-center"
                 >
                   <PlusIcon className="h-4 w-4 mr-2" />
                   Mettre en stock ({selectedPesees.length})
@@ -414,7 +414,7 @@ const StocksPage: React.FC = () => {
                     type="checkbox"
                     checked={paginatedPesees.length > 0 && selectedPesees.length === paginatedPesees.length}
                     onChange={(e) => handleSelectAll(e.target.checked)}
-                    className="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded"
+                    className="h-4 w-4 text-signal-teal focus:ring-signal-teal border-gray-300 rounded"
                   />
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -448,7 +448,7 @@ const StocksPage: React.FC = () => {
                 <tr>
                   <td colSpan={9} className="px-6 py-4 text-center text-gray-500">
                     <div className="flex items-center justify-center">
-                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-orange-600 mr-2"></div>
+                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-signal-teal mr-2"></div>
                       Chargement des pesées...
                     </div>
                   </td>
@@ -470,7 +470,7 @@ const StocksPage: React.FC = () => {
                         type="checkbox"
                         checked={selectedPesees.some(p => p.id === pesee.id)}
                         onChange={(e) => handlePeseeSelect(pesee, e.target.checked)}
-                        className="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded"
+                        className="h-4 w-4 text-signal-teal focus:ring-signal-teal border-gray-300 rounded"
                       />
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
@@ -541,7 +541,7 @@ const StocksPage: React.FC = () => {
                           disabled={!canModifyPesees}
                           className={`p-1 transition-colors ${
                             canModifyPesees 
-                              ? 'text-gray-400 hover:text-orange-600' 
+                              ? 'text-gray-400 hover:text-signal-teal' 
                               : 'text-gray-200 cursor-not-allowed'
                           }`}
                           title={canModifyPesees ? "Modifier la pesée" : "Permissions insuffisantes"}
@@ -578,7 +578,7 @@ const StocksPage: React.FC = () => {
                       setCurrentPage(1);
                       setSelectedPesees([]);
                     }}
-                    className="px-2 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-orange-500"
+                    className="px-2 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-signal-teal"
                   >
                     <option value={10}>10</option>
                     <option value={20}>20</option>
@@ -652,7 +652,7 @@ const StocksPage: React.FC = () => {
                           onClick={() => handlePageChange(i)}
                           className={`px-3 py-2 border rounded-lg text-sm transition-colors ${
                             i === currentPage
-                              ? 'bg-orange-500 text-white border-orange-500'
+                              ? 'bg-teal-500 text-white border-signal-teal'
                               : 'border-gray-300 hover:bg-gray-50'
                           }`}
                         >
@@ -727,7 +727,7 @@ const StocksPage: React.FC = () => {
                         }
                       }
                     }}
-                    className="w-16 px-2 py-1 border border-gray-300 rounded text-sm text-center focus:ring-2 focus:ring-orange-500"
+                    className="w-16 px-2 py-1 border border-gray-300 rounded text-sm text-center focus:ring-2 focus:ring-signal-teal"
                   />
                   <span className="text-sm text-gray-600">sur {totalPages}</span>
                 </div>
@@ -738,7 +738,7 @@ const StocksPage: React.FC = () => {
             <div className="mt-3">
               <div className="w-full bg-gray-200 rounded-full h-2">
                 <div 
-                  className="bg-orange-500 h-2 rounded-full transition-all duration-300"
+                  className="bg-teal-500 h-2 rounded-full transition-all duration-300"
                   style={{ 
                     width: `${(currentPage / totalPages) * 100}%` 
                   }}

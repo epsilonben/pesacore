@@ -137,7 +137,7 @@ const ProductManagement: React.FC = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center p-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-signal-teal"></div>
         <span className="ml-3 text-gray-600">Chargement des produits...</span>
       </div>
     );
@@ -154,7 +154,7 @@ const ProductManagement: React.FC = () => {
         </div>
         <button
           onClick={() => setIsAddModalOpen(true)}
-          className="inline-flex items-center px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
+          className="inline-flex items-center px-4 py-2 bg-signal-teal text-white rounded-lg hover:bg-signal-teal-dark transition-colors"
         >
           <PlusIcon className="w-5 h-5 mr-2" />
           Ajouter un produit
@@ -165,8 +165,8 @@ const ProductManagement: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
           <div className="flex items-center">
-            <div className="p-2 bg-orange-100 rounded-lg">
-              <CubeIcon className="w-6 h-6 text-orange-600" />
+            <div className="p-2 bg-teal-100 rounded-lg">
+              <CubeIcon className="w-6 h-6 text-signal-teal" />
             </div>
             <div className="ml-4">
               <p className="text-sm font-medium text-gray-600">Total Produits</p>
@@ -209,14 +209,14 @@ const ProductManagement: React.FC = () => {
               placeholder="Rechercher un produit..."
               value={searchTerm}
               onChange={(e) => handleSearchChange(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
             />
           </div>
           <div className="w-full md:w-48">
             <select
               value={filterType}
               onChange={(e) => handleFilterChange(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
             >
               <option value="">Tous les types</option>
               <option value="cereales">Céréales</option>
@@ -311,7 +311,7 @@ const ProductManagement: React.FC = () => {
                       </button>
                       <button
                         onClick={() => openEditModal(product)}
-                        className="text-orange-600 hover:text-orange-900 p-1"
+                        className="text-signal-teal hover:text-signal-teal-dark p-1"
                         title="Modifier"
                       >
                         <PencilIcon className="w-4 h-4" />
@@ -338,7 +338,7 @@ const ProductManagement: React.FC = () => {
                       <div className="mt-6">
                         <button
                           onClick={() => setIsAddModalOpen(true)}
-                          className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-orange-600 hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500"
+                          className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-signal-teal hover:bg-signal-teal-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-signal-teal"
                         >
                           <PlusIcon className="h-5 w-5 mr-2" />
                           Ajouter un produit
@@ -398,7 +398,7 @@ const ProductManagement: React.FC = () => {
                         onClick={() => handlePageChange(page)}
                         className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${
                           currentPage === page
-                            ? 'z-10 bg-orange-50 border-orange-500 text-orange-600'
+                            ? 'z-10 bg-teal-50 border-signal-teal text-signal-teal'
                             : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
                         }`}
                       >

@@ -110,7 +110,7 @@ const AdministrationPage: React.FC = () => {
             <div className="flex items-center flex-shrink-0 px-4 mb-8">
               <div className="flex items-center space-x-3">
                 <div className="flex-shrink-0">
-                  <CogIcon className="h-8 w-8 text-orange-600" />
+                  <CogIcon className="h-8 w-8 text-signal-teal" />
                 </div>
                 {!isSidebarCollapsed && (
                   <div>
@@ -129,13 +129,13 @@ const AdministrationPage: React.FC = () => {
                   onClick={() => setSelectedTab(index)}
                   className={`w-full group flex items-center px-2 py-2 text-sm font-medium rounded-md transition-colors duration-200 ${
                     selectedTab === index
-                      ? 'bg-orange-100 text-orange-700'
-                      : 'text-gray-600 hover:bg-orange-50 hover:text-orange-600'
+                      ? 'bg-teal-100 text-orange-700'
+                      : 'text-gray-600 hover:bg-teal-50 hover:text-signal-teal'
                   }`}
                   title={isSidebarCollapsed ? tab.name : undefined}
                 >
                   <tab.icon className={`h-5 w-5 ${
-                    selectedTab === index ? 'text-orange-500' : 'text-gray-400 group-hover:text-orange-500'
+                    selectedTab === index ? 'text-signal-teal' : 'text-gray-400 group-hover:text-signal-teal'
                   } ${isSidebarCollapsed ? '' : 'mr-3'}`} />
                   {!isSidebarCollapsed && tab.name}
                 </button>
@@ -148,8 +148,8 @@ const AdministrationPage: React.FC = () => {
                 onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
                 className={`w-full flex items-center justify-center px-2 py-2 text-sm font-medium rounded-md transition-all duration-200 ${
                   isSidebarCollapsed 
-                    ? 'text-orange-600 hover:bg-orange-50 bg-orange-50' 
-                    : 'text-gray-600 hover:bg-orange-50 hover:text-orange-600'
+                    ? 'text-signal-teal hover:bg-teal-50 bg-teal-50' 
+                    : 'text-gray-600 hover:bg-teal-50 hover:text-signal-teal'
                 }`}
                 title={isSidebarCollapsed ? "Déplier le menu" : "Plier le menu"}
                 aria-label={isSidebarCollapsed ? "Déplier le menu" : "Plier le menu"}
@@ -172,7 +172,7 @@ const AdministrationPage: React.FC = () => {
         <div className="lg:hidden fixed top-4 left-4 z-50">
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-orange-500"
+            className="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-signal-teal"
           >
             {isMobileMenuOpen ? (
               <XMarkIcon className="block h-6 w-6" />
@@ -200,7 +200,7 @@ const AdministrationPage: React.FC = () => {
               <div className="flex items-center flex-shrink-0 px-4 py-4">
                 <div className="flex items-center space-x-3">
                   <div className="flex-shrink-0">
-                    <CogIcon className="h-8 w-8 text-orange-600" />
+                    <CogIcon className="h-8 w-8 text-signal-teal" />
                   </div>
                   <div>
                     <h1 className="text-xl font-bold text-gray-900">Administration</h1>
@@ -220,12 +220,12 @@ const AdministrationPage: React.FC = () => {
                     }}
                     className={`w-full group flex items-center px-2 py-2 text-sm font-medium rounded-md transition-colors duration-200 ${
                       selectedTab === index
-                        ? 'bg-orange-100 text-orange-700'
-                        : 'text-gray-600 hover:bg-orange-50 hover:text-orange-600'
+                        ? 'bg-teal-100 text-orange-700'
+                        : 'text-gray-600 hover:bg-teal-50 hover:text-signal-teal'
                     }`}
                   >
                     <tab.icon className={`mr-3 h-5 w-5 ${
-                      selectedTab === index ? 'text-orange-500' : 'text-gray-400 group-hover:text-orange-500'
+                      selectedTab === index ? 'text-signal-teal' : 'text-gray-400 group-hover:text-signal-teal'
                     }`} />
                     {tab.name}
                   </button>
@@ -244,7 +244,7 @@ const AdministrationPage: React.FC = () => {
             <div className="lg:hidden bg-white shadow-sm border-b border-gray-200 px-4 py-4 flex-shrink-0">
               <div className="flex items-center space-x-3">
                 <div className="flex-shrink-0">
-                  <CogIcon className="h-8 w-8 text-orange-600" />
+                  <CogIcon className="h-8 w-8 text-signal-teal" />
                 </div>
                 <div>
                   <h1 className="text-2xl font-bold text-gray-900">Administration</h1>
@@ -259,13 +259,13 @@ const AdministrationPage: React.FC = () => {
                 <div className="mb-6">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-2">
-                      {React.createElement(tabs[selectedTab].icon, { className: "h-6 w-6 text-orange-600" })}
+                      {React.createElement(tabs[selectedTab].icon, { className: "h-6 w-6 text-signal-teal" })}
                       <span className="text-xl font-semibold text-gray-900">{tabs[selectedTab].name}</span>
                     </div>
                     {isSidebarCollapsed && (
                       <button
                         onClick={() => setIsSidebarCollapsed(false)}
-                        className="lg:hidden inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500"
+                        className="lg:hidden inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-signal-teal"
                       >
                         <svg className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />

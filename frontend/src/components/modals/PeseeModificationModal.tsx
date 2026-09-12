@@ -979,7 +979,7 @@ const PeseeModificationModal: React.FC<PeseeModificationModalProps> = ({
                 onClick={() => setActiveTab(tab.id)}
                 className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors ${
                   activeTab === tab.id
-                    ? 'border-orange-500 text-orange-600'
+                    ? 'border-signal-teal text-signal-teal'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 }`}
               >
@@ -993,7 +993,7 @@ const PeseeModificationModal: React.FC<PeseeModificationModalProps> = ({
         <div className="px-6 py-6">
           {(loadingRelations || loadingPesee) && (
             <div className="flex items-center justify-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-signal-teal"></div>
               <span className="ml-2 text-gray-600">
                 {loadingPesee ? 'Chargement de la pesée...' : 'Chargement des données...'}
               </span>
@@ -1041,7 +1041,7 @@ const PeseeModificationModal: React.FC<PeseeModificationModalProps> = ({
                   <select
                     value={modifiedData.statut || ''}
                     onChange={(e) => handleDataChange('statut', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                   >
                     <option value="EN_COURS">En cours</option>
                     <option value="BRUT_ENREGISTRE">Brut enregistré</option>
@@ -1057,7 +1057,7 @@ const PeseeModificationModal: React.FC<PeseeModificationModalProps> = ({
                   <select 
                     value={modifiedData.type_pesee || ''}
                     onChange={(e) => handleDataChange('type_pesee', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                   >
                     <option value="reception">Réception</option>
                     <option value="expedition">Expédition</option>
@@ -1069,7 +1069,7 @@ const PeseeModificationModal: React.FC<PeseeModificationModalProps> = ({
                   <select
                     value={modifiedData.processus || 'standard'}
                     onChange={(e) => handleDataChange('processus', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                   >
                     <option value="standard">Parcours standard (brut → tare)</option>
                     <option value="inverted">Parcours inversé (tare → brut)</option>
@@ -1342,7 +1342,7 @@ const PeseeModificationModal: React.FC<PeseeModificationModalProps> = ({
                       type="number"
                       value={modifiedData.nb_sacs_declares ?? ''}
                       onChange={(e) => handleDataChange('nb_sacs_declares', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent text-sm"
                       placeholder="0"
                       min="0"
                     />
@@ -1353,7 +1353,7 @@ const PeseeModificationModal: React.FC<PeseeModificationModalProps> = ({
                       type="number"
                       value={modifiedData.nb_sacs_sains ?? ''}
                       onChange={(e) => handleDataChange('nb_sacs_sains', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent text-sm"
                       placeholder="0"
                       min="0"
                     />
@@ -1364,7 +1364,7 @@ const PeseeModificationModal: React.FC<PeseeModificationModalProps> = ({
                       type="number"
                       value={modifiedData.nb_sacs_recond ?? ''}
                       onChange={(e) => handleDataChange('nb_sacs_recond', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent text-sm"
                       placeholder="0"
                       min="0"
                     />
@@ -1375,7 +1375,7 @@ const PeseeModificationModal: React.FC<PeseeModificationModalProps> = ({
                       type="number"
                       value={modifiedData.nb_sacs_humides || ''}
                       onChange={(e) => handleDataChange('nb_sacs_humides', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent text-sm"
                       placeholder="0"
                       min="0"
                     />
@@ -1386,7 +1386,7 @@ const PeseeModificationModal: React.FC<PeseeModificationModalProps> = ({
                       type="number"
                       value={modifiedData.nb_sacs_dechires || ''}
                       onChange={(e) => handleDataChange('nb_sacs_dechires', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent text-sm"
                       placeholder="0"
                       min="0"
                     />
@@ -1397,7 +1397,7 @@ const PeseeModificationModal: React.FC<PeseeModificationModalProps> = ({
                       type="number"
                       value={modifiedData.nb_sacs_rejetes || ''}
                       onChange={(e) => handleDataChange('nb_sacs_rejetes', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent text-sm"
                       placeholder="0"
                       min="0"
                     />
@@ -1438,13 +1438,13 @@ const PeseeModificationModal: React.FC<PeseeModificationModalProps> = ({
               </div>
 
               {/* Calcul du poids net */}
-              <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
+              <div className="bg-teal-50 border border-orange-200 rounded-lg p-4">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
                   <h5 className="font-medium text-orange-900 text-sm">POIDS NET</h5>
                   <button
                     type="button"
                     onClick={handleRecalcPoidsNet}
-                    className="inline-flex items-center gap-1.5 self-start px-3 py-1.5 text-xs font-medium text-orange-900 bg-white border border-orange-300 rounded-lg hover:bg-orange-100 transition-colors"
+                    className="inline-flex items-center gap-1.5 self-start px-3 py-1.5 text-xs font-medium text-orange-900 bg-white border border-orange-300 rounded-lg hover:bg-teal-100 transition-colors"
                   >
                     <ArrowPathIcon className="h-3.5 w-3.5" />
                     Recalculer le poids net
@@ -1452,21 +1452,21 @@ const PeseeModificationModal: React.FC<PeseeModificationModalProps> = ({
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-orange-800 mb-1">Poids sacs acceptés (kg)</label>
+                    <label className="block text-sm font-medium text-teal-800 mb-1">Poids sacs acceptés (kg)</label>
                     <input
                       type="number"
                       step="0.01"
                       value={modifiedData.poids_acceptes || ''}
                       readOnly
-                      className="w-full px-3 py-2 border border-orange-300 rounded-lg bg-orange-50 text-orange-700"
+                      className="w-full px-3 py-2 border border-orange-300 rounded-lg bg-teal-50 text-orange-700"
                       placeholder="Calculé automatiquement"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-orange-800 mb-1">
+                    <label className="block text-sm font-medium text-teal-800 mb-1">
                       Poids net (kg)
                       {!autoRecalcPoidsNet && (
-                        <span className="ml-2 text-xs font-normal text-orange-600">(saisie manuelle)</span>
+                        <span className="ml-2 text-xs font-normal text-signal-teal">(saisie manuelle)</span>
                       )}
                     </label>
                     <input
@@ -1474,16 +1474,16 @@ const PeseeModificationModal: React.FC<PeseeModificationModalProps> = ({
                       step="0.01"
                       value={modifiedData.poids_net || ''}
                       onChange={(e) => handleDataChange('poids_net', e.target.value)}
-                      className={`w-full px-3 py-2 border rounded-lg font-semibold focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+                      className={`w-full px-3 py-2 border rounded-lg font-semibold focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                         autoRecalcPoidsNet
                           ? 'border-orange-300 bg-white text-orange-900'
-                          : 'border-orange-500 bg-white text-orange-950 ring-1 ring-orange-300'
+                          : 'border-signal-teal bg-white text-orange-950 ring-1 ring-orange-300'
                       }`}
                       placeholder="Saisir ou recalculer"
                     />
                   </div>
                   <div className="flex items-end">
-                    <div className="text-xs text-orange-600 bg-orange-100 px-2 py-1 rounded">
+                    <div className="text-xs text-signal-teal bg-teal-100 px-2 py-1 rounded">
                       Poids Net = Poids Brut − (Poids Tare + Poids Sacs). Modifiable à la main si besoin.
                     </div>
                   </div>
@@ -1516,7 +1516,7 @@ const PeseeModificationModal: React.FC<PeseeModificationModalProps> = ({
                       value={modifiedData.grainnage || ''}
                       onChange={(e) => handleDataChange('grainnage', e.target.value)}
                       placeholder="Ex: 180/200"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                     />
                   </div>
                   <div>
@@ -1527,7 +1527,7 @@ const PeseeModificationModal: React.FC<PeseeModificationModalProps> = ({
                       value={modifiedData.humidite || ''}
                       onChange={(e) => handleDataChange('humidite', e.target.value)}
                       placeholder="0.00"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                     />
                   </div>
                   <div>
@@ -1538,7 +1538,7 @@ const PeseeModificationModal: React.FC<PeseeModificationModalProps> = ({
                       value={modifiedData.quality || ''}
                       onChange={(e) => handleDataChange('quality', e.target.value)}
                       placeholder="0.00"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                     />
                   </div>
                   <div>
@@ -1546,7 +1546,7 @@ const PeseeModificationModal: React.FC<PeseeModificationModalProps> = ({
                     <select
                       value={modifiedData.quality_level || ''}
                       onChange={(e) => handleDataChange('quality_level', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                     >
                       <option value="">Sélectionner</option>
                       <option value="EXCELLENT">Excellent</option>
@@ -1564,7 +1564,7 @@ const PeseeModificationModal: React.FC<PeseeModificationModalProps> = ({
                       value={modifiedData.refraction_sacherie || ''}
                       onChange={(e) => handleDataChange('refraction_sacherie', e.target.value)}
                       placeholder="0.00"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                     />
                   </div>
                   <div>
@@ -1572,7 +1572,7 @@ const PeseeModificationModal: React.FC<PeseeModificationModalProps> = ({
                     <select
                       value={modifiedData.quality_decision || ''}
                       onChange={(e) => handleDataChange('quality_decision', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                     >
                       <option value="">Sélectionner</option>
                       <option value="ACCEPTE">Accepté</option>
@@ -1589,7 +1589,7 @@ const PeseeModificationModal: React.FC<PeseeModificationModalProps> = ({
                       value={modifiedData.analyse_observations || ''}
                       onChange={(e) => handleDataChange('analyse_observations', e.target.value)}
                       placeholder="Observations sur la qualité du produit"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                     />
                   </div>
                 </div>
@@ -1609,7 +1609,7 @@ const PeseeModificationModal: React.FC<PeseeModificationModalProps> = ({
                   <select
                     value={modifiedData.magasin_id || ''}
                     onChange={(e) => handleDataChange('magasin_id', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                   >
                     <option value="">Sélectionner un magasin</option>
                     {magasins.map(magasin => (
@@ -1626,7 +1626,7 @@ const PeseeModificationModal: React.FC<PeseeModificationModalProps> = ({
                     value={modifiedData.destination || ''}
                     onChange={(e) => handleDataChange('destination', e.target.value)}
                     placeholder="Lieu de destination"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                   />
                 </div>
                 <div>
@@ -1635,7 +1635,7 @@ const PeseeModificationModal: React.FC<PeseeModificationModalProps> = ({
                     type="text"
                     value={modifiedData.numero_lot || ''}
                     onChange={(e) => handleDataChange('numero_lot', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                   />
                 </div>
                 <div className="md:col-span-2">
@@ -1644,7 +1644,7 @@ const PeseeModificationModal: React.FC<PeseeModificationModalProps> = ({
                     rows={3}
                     value={modifiedData.observations || ''}
                     onChange={(e) => handleDataChange('observations', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                   />
                 </div>
               </div>
@@ -1669,7 +1669,7 @@ const PeseeModificationModal: React.FC<PeseeModificationModalProps> = ({
             <button
               onClick={handleSave}
               disabled={saving || loadingRelations || loadingPesee || !isEditable}
-              className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center"
+              className="px-4 py-2 bg-signal-teal text-white rounded-lg hover:bg-signal-teal-dark disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center"
             >
               {saving && (
                 <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>

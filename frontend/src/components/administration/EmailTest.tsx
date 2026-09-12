@@ -131,7 +131,7 @@ const EmailTest: React.FC = () => {
       <div className="max-w-4xl mx-auto">
         <div className="bg-white rounded-2xl border shadow-sm p-6">
           <div className="flex items-center gap-3 mb-6">
-            <Mail className="w-8 h-8 text-orange-500" />
+            <Mail className="w-8 h-8 text-signal-teal" />
             <h1 className="text-2xl font-bold text-gray-900">Test du Service Email</h1>
           </div>
 
@@ -221,7 +221,7 @@ const EmailTest: React.FC = () => {
               <button
                 onClick={sendTestActivationEmail}
                 disabled={isLoading}
-                className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium bg-orange-100 text-orange-700 hover:bg-orange-200 border border-orange-300 transition-colors disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium bg-teal-100 text-orange-700 hover:bg-orange-200 border border-orange-300 transition-colors disabled:opacity-50"
               >
                 <Mail className="h-4 w-4" />
                 {isLoading ? 'Envoi...' : 'Tester l\'activation'}

@@ -89,7 +89,7 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
           type="button"
           onClick={handleToggle}
           disabled={disabled}
-          className={`w-full px-3 py-2 text-left bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm ${
+          className={`w-full px-3 py-2 text-left bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent text-sm ${
             disabled ? 'bg-gray-100 cursor-not-allowed' : 'cursor-pointer hover:border-gray-400'
           }`}
         >
@@ -117,7 +117,7 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
                 value={searchTerm}
                 onChange={handleSearchChange}
                 placeholder="Rechercher..."
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                 autoFocus
               />
             </div>
@@ -134,9 +134,9 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
                     key={option.value}
                     type="button"
                     onClick={() => handleSelect(option)}
-                    className={`w-full px-3 py-2 text-left text-sm hover:bg-orange-50 hover:text-orange-900 ${
+                    className={`w-full px-3 py-2 text-left text-sm hover:bg-teal-50 hover:text-signal-teal-dark ${
                       option.value === value
-                        ? 'bg-orange-100 text-orange-900'
+                        ? 'bg-teal-100 text-orange-900'
                         : 'text-gray-900'
                     }`}
                   >

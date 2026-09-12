@@ -595,7 +595,7 @@ const TenantManagementPage: React.FC = () => {
           <SimplePermissionButton
             permission={PERMISSIONS.TENANT_MANAGEMENT_CREATE}
             onClick={() => setShowCreateModal(true)}
-            className="inline-flex items-center gap-2 rounded-xl px-4 py-2 font-medium shadow-sm hover:shadow transition bg-bright-orange text-white hover:bg-orange-600 focus:ring-2 focus:ring-orange-500/40 focus:outline-none"
+            className="inline-flex items-center gap-2 rounded-xl px-4 py-2 font-medium shadow-sm hover:shadow transition bg-signal-teal text-white hover:bg-signal-teal focus:ring-2 focus:ring-signal-teal/40 focus:outline-none"
           >
             <PlusIcon className="h-4 w-4" />
             Nouveau Tenant
@@ -677,7 +677,7 @@ const TenantManagementPage: React.FC = () => {
                   placeholder="Nom, code ou email..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                  className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                 />
               </div>
             </div>
@@ -731,7 +731,7 @@ const TenantManagementPage: React.FC = () => {
                   <tr>
                     <td colSpan={6} className="px-6 py-12 text-center">
                       <div className="flex items-center justify-center">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-signal-teal"></div>
                         <span className="ml-3 text-gray-600">Chargement des tenants...</span>
                       </div>
                     </td>
@@ -747,7 +747,7 @@ const TenantManagementPage: React.FC = () => {
                     <tr key={tenant.id} className="hover:bg-gray-50">
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
-                          <div className="w-10 h-10 bg-bright-orange rounded-full flex items-center justify-center mr-3">
+                          <div className="w-10 h-10 bg-signal-teal rounded-full flex items-center justify-center mr-3">
                             <BuildingOfficeIcon className="h-5 w-5 text-white" />
                           </div>
                           <div>
@@ -845,7 +845,7 @@ const TenantManagementPage: React.FC = () => {
                           <SimplePermissionButton
                             permission={PERMISSIONS.TENANT_MANAGEMENT_EDIT}
                             onClick={() => handleEditTenant(tenant)}
-                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-orange-600 hover:text-orange-900 hover:bg-orange-50 transition-colors focus:ring-2 focus:ring-orange-500/40 focus:outline-none"
+                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-signal-teal hover:text-signal-teal-dark hover:bg-teal-50 transition-colors focus:ring-2 focus:ring-signal-teal/40 focus:outline-none"
                             title="Modifier"
                           >
                             <PencilIcon className="h-4 w-4" />
@@ -906,7 +906,7 @@ const TenantManagementPage: React.FC = () => {
                         type="text"
                         value={newTenant.name}
                         onChange={(e) => setNewTenant({ ...newTenant, name: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                         placeholder="Nom de l'organisation"
                       />
                     </div>
@@ -918,7 +918,7 @@ const TenantManagementPage: React.FC = () => {
                         type="text"
                         value={newTenant.code}
                         onChange={(e) => setNewTenant({ ...newTenant, code: e.target.value.toUpperCase() })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                         placeholder="CODE"
                       />
                     </div>
@@ -929,7 +929,7 @@ const TenantManagementPage: React.FC = () => {
                       <textarea
                         value={newTenant.description}
                         onChange={(e) => setNewTenant({ ...newTenant, description: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                         rows={3}
                         placeholder="Description de l'organisation"
                       />
@@ -942,7 +942,7 @@ const TenantManagementPage: React.FC = () => {
                         type="email"
                         value={newTenant.contact_email}
                         onChange={(e) => setNewTenant({ ...newTenant, contact_email: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                         placeholder="contact@organisation.com"
                       />
                     </div>
@@ -954,7 +954,7 @@ const TenantManagementPage: React.FC = () => {
                         type="tel"
                         value={newTenant.contact_phone}
                         onChange={(e) => setNewTenant({ ...newTenant, contact_phone: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                         placeholder="+33 1 23 45 67 89"
                       />
                     </div>
@@ -973,7 +973,7 @@ const TenantManagementPage: React.FC = () => {
                         type="text"
                         value={newTenant.owner_username}
                         onChange={(e) => setNewTenant({ ...newTenant, owner_username: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                         placeholder="nom_utilisateur"
                       />
                     </div>
@@ -985,7 +985,7 @@ const TenantManagementPage: React.FC = () => {
                         type="email"
                         value={newTenant.owner_email}
                         onChange={(e) => setNewTenant({ ...newTenant, owner_email: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                         placeholder="proprietaire@organisation.com"
                       />
                     </div>
@@ -997,7 +997,7 @@ const TenantManagementPage: React.FC = () => {
                         type="text"
                         value={newTenant.owner_first_name}
                         onChange={(e) => setNewTenant({ ...newTenant, owner_first_name: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                         placeholder="Jean"
                       />
                     </div>
@@ -1009,7 +1009,7 @@ const TenantManagementPage: React.FC = () => {
                         type="text"
                         value={newTenant.owner_last_name}
                         onChange={(e) => setNewTenant({ ...newTenant, owner_last_name: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                         placeholder="Dupont"
                       />
                     </div>
@@ -1021,7 +1021,7 @@ const TenantManagementPage: React.FC = () => {
                         type="password"
                         value={newTenant.owner_password}
                         onChange={(e) => setNewTenant({ ...newTenant, owner_password: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                         placeholder="Mot de passe sécurisé"
                       />
                     </div>
@@ -1033,7 +1033,7 @@ const TenantManagementPage: React.FC = () => {
                         type="password"
                         value={newTenant.owner_password_confirm}
                         onChange={(e) => setNewTenant({ ...newTenant, owner_password_confirm: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                         placeholder="Confirmer le mot de passe"
                       />
                     </div>
@@ -1052,7 +1052,7 @@ const TenantManagementPage: React.FC = () => {
                         type="text"
                         value={newTenant.site_name}
                         onChange={(e) => setNewTenant({ ...newTenant, site_name: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                         placeholder="Nom du site principal"
                       />
                     </div>
@@ -1064,7 +1064,7 @@ const TenantManagementPage: React.FC = () => {
                         type="text"
                         value={newTenant.site_code}
                         onChange={(e) => setNewTenant({ ...newTenant, site_code: e.target.value.toUpperCase() })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                         placeholder="SITE_CODE"
                       />
                     </div>
@@ -1076,7 +1076,7 @@ const TenantManagementPage: React.FC = () => {
                         type="text"
                         value={newTenant.site_address}
                         onChange={(e) => setNewTenant({ ...newTenant, site_address: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                         placeholder="Adresse complète du site"
                       />
                     </div>
@@ -1088,7 +1088,7 @@ const TenantManagementPage: React.FC = () => {
                         type="email"
                         value={newTenant.site_contact_email}
                         onChange={(e) => setNewTenant({ ...newTenant, site_contact_email: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                         placeholder="contact@site.com"
                       />
                     </div>
@@ -1100,7 +1100,7 @@ const TenantManagementPage: React.FC = () => {
                         type="tel"
                         value={newTenant.site_contact_phone}
                         onChange={(e) => setNewTenant({ ...newTenant, site_contact_phone: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                         placeholder="+33 1 23 45 67 89"
                       />
                     </div>
@@ -1123,7 +1123,7 @@ const TenantManagementPage: React.FC = () => {
                     permission={PERMISSIONS.TENANT_MANAGEMENT_CREATE}
                     onClick={handleCreateTenant}
                     disabled={isSubmitting || !newTenant.name || !newTenant.code || !newTenant.owner_username || !newTenant.owner_email || !newTenant.owner_password || !newTenant.site_name || !newTenant.site_code}
-                    className="flex-1 rounded-xl px-4 py-2 text-sm font-medium text-white bg-bright-orange hover:bg-orange-600 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
+                    className="flex-1 rounded-xl px-4 py-2 text-sm font-medium text-white bg-signal-teal hover:bg-signal-teal disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
                   >
                     {isSubmitting ? (
                       <>
@@ -1322,7 +1322,7 @@ const TenantManagementPage: React.FC = () => {
                                 Ajouté le: {new Date(tenantUser.created_at).toLocaleDateString('fr-FR')}
                               </span>
                               {tenantUser.expires_at && (
-                                <span className="text-xs text-orange-600">
+                                <span className="text-xs text-signal-teal">
                                   Expire le: {new Date(tenantUser.expires_at).toLocaleDateString('fr-FR')}
                                 </span>
                               )}
@@ -1419,7 +1419,7 @@ const TenantManagementPage: React.FC = () => {
                             site.site_type === 'WAREHOUSE'
                               ? 'bg-blue-100 text-blue-800 border border-blue-200'
                               : site.site_type === 'INDUSTRIAL'
-                              ? 'bg-orange-100 text-orange-800 border border-orange-200'
+                              ? 'bg-teal-100 text-teal-800 border border-orange-200'
                               : site.site_type === 'MOBILE'
                               ? 'bg-green-100 text-green-800 border border-green-200'
                               : 'bg-gray-100 text-gray-800 border border-gray-200'
@@ -1689,7 +1689,7 @@ const TenantManagementPage: React.FC = () => {
                           type="text"
                           value={editFormData.username}
                           onChange={(e) => setEditFormData({...editFormData, username: e.target.value})}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                           required
                         />
                       </div>
@@ -1699,7 +1699,7 @@ const TenantManagementPage: React.FC = () => {
                           type="email"
                           value={editFormData.email}
                           onChange={(e) => setEditFormData({...editFormData, email: e.target.value})}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                           required
                         />
                       </div>
@@ -1709,7 +1709,7 @@ const TenantManagementPage: React.FC = () => {
                           type="text"
                           value={editFormData.first_name}
                           onChange={(e) => setEditFormData({...editFormData, first_name: e.target.value})}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                           required
                         />
                       </div>
@@ -1719,7 +1719,7 @@ const TenantManagementPage: React.FC = () => {
                           type="text"
                           value={editFormData.last_name}
                           onChange={(e) => setEditFormData({...editFormData, last_name: e.target.value})}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                           required
                         />
                       </div>
@@ -1757,7 +1757,7 @@ const TenantManagementPage: React.FC = () => {
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 bg-bright-orange text-white rounded-xl hover:bg-orange-600 focus:ring-2 focus:ring-orange-500/40 focus:outline-none transition-colors"
+                    className="px-4 py-2 bg-signal-teal text-white rounded-xl hover:bg-signal-teal focus:ring-2 focus:ring-signal-teal/40 focus:outline-none transition-colors"
                   >
                     Sauvegarder
                   </button>
@@ -1803,7 +1803,7 @@ const TenantManagementPage: React.FC = () => {
                         type="password"
                         value={passwordFormData.new_password}
                         onChange={(e) => setPasswordFormData({...passwordFormData, new_password: e.target.value})}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                         placeholder="Minimum 8 caractères"
                         required
                         minLength={8}
@@ -1815,7 +1815,7 @@ const TenantManagementPage: React.FC = () => {
                         type="password"
                         value={passwordFormData.confirm_password}
                         onChange={(e) => setPasswordFormData({...passwordFormData, confirm_password: e.target.value})}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                         placeholder="Répétez le mot de passe"
                         required
                         minLength={8}
@@ -1862,7 +1862,7 @@ const TenantManagementPage: React.FC = () => {
                     <button
                       type="submit"
                       disabled={passwordFormData.new_password !== passwordFormData.confirm_password || passwordFormData.new_password.length < 8}
-                      className="px-4 py-2 bg-bright-orange text-white rounded-xl hover:bg-orange-600 focus:ring-2 focus:ring-orange-500/40 focus:outline-none transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
+                      className="px-4 py-2 bg-signal-teal text-white rounded-xl hover:bg-signal-teal focus:ring-2 focus:ring-signal-teal/40 focus:outline-none transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
                     >
                       Changer le mot de passe
                     </button>
@@ -1911,7 +1911,7 @@ const TenantManagementPage: React.FC = () => {
                           type="text"
                           value={editTenantFormData.name}
                           onChange={(e) => setEditTenantFormData({...editTenantFormData, name: e.target.value})}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                           required
                         />
                       </div>
@@ -1921,7 +1921,7 @@ const TenantManagementPage: React.FC = () => {
                           type="text"
                           value={editTenantFormData.code}
                           onChange={(e) => setEditTenantFormData({...editTenantFormData, code: e.target.value.toUpperCase()})}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                           required
                         />
                       </div>
@@ -1930,7 +1930,7 @@ const TenantManagementPage: React.FC = () => {
                         <textarea
                           value={editTenantFormData.description}
                           onChange={(e) => setEditTenantFormData({...editTenantFormData, description: e.target.value})}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                           rows={3}
                           placeholder="Description du tenant"
                         />
@@ -1948,7 +1948,7 @@ const TenantManagementPage: React.FC = () => {
                           type="email"
                           value={editTenantFormData.contact_email}
                           onChange={(e) => setEditTenantFormData({...editTenantFormData, contact_email: e.target.value})}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                           placeholder="contact@tenant.com"
                         />
                       </div>
@@ -1958,7 +1958,7 @@ const TenantManagementPage: React.FC = () => {
                           type="tel"
                           value={editTenantFormData.contact_phone}
                           onChange={(e) => setEditTenantFormData({...editTenantFormData, contact_phone: e.target.value})}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                           placeholder="+33 1 23 45 67 89"
                         />
                       </div>
@@ -1968,7 +1968,7 @@ const TenantManagementPage: React.FC = () => {
                           type="text"
                           value={editTenantFormData.address}
                           onChange={(e) => setEditTenantFormData({...editTenantFormData, address: e.target.value})}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                           placeholder="Adresse complète du tenant"
                         />
                       </div>
@@ -2032,7 +2032,7 @@ const TenantManagementPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={isSubmittingEdit || !editTenantFormData.name || !editTenantFormData.code}
-                    className="px-4 py-2 bg-bright-orange text-white rounded-xl hover:bg-orange-600 focus:ring-2 focus:ring-orange-500/40 focus:outline-none transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center"
+                    className="px-4 py-2 bg-signal-teal text-white rounded-xl hover:bg-signal-teal focus:ring-2 focus:ring-signal-teal/40 focus:outline-none transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center"
                   >
                     {isSubmittingEdit ? (
                       <>
@@ -2081,17 +2081,17 @@ const TenantManagementPage: React.FC = () => {
                 <div className={`p-4 rounded-lg border ${
                   tenantDependencies?.can_delete 
                     ? 'bg-red-50 border-red-200' 
-                    : 'bg-orange-50 border-orange-200'
+                    : 'bg-teal-50 border-orange-200'
                 }`}>
                   <div className="flex items-center">
                     <ExclamationTriangleIcon className={`h-5 w-5 mr-2 ${
-                      tenantDependencies?.can_delete ? 'text-red-600' : 'text-orange-600'
+                      tenantDependencies?.can_delete ? 'text-red-600' : 'text-signal-teal'
                     }`} />
                     <div>
                       <h3 className={`font-medium ${
                         loadingDependencies 
                           ? 'text-gray-800' 
-                          : (tenantDependencies?.can_delete === true ? 'text-red-800' : 'text-orange-800')
+                          : (tenantDependencies?.can_delete === true ? 'text-red-800' : 'text-teal-800')
                       }`}>
                         {loadingDependencies 
                           ? '⏳ Vérification en cours...'
@@ -2396,7 +2396,7 @@ const TenantManagementPage: React.FC = () => {
                       value={blockReason}
                       onChange={(e) => setBlockReason(e.target.value)}
                       placeholder="Sélectionnez ou saisissez une raison..."
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                       required
                     />
                     <datalist id="blockReasons">

@@ -393,7 +393,7 @@ console.log(ticketData);
                 }
               }}
             />
-            <div className="w-12 h-12 bg-orange-600 rounded-full mx-auto flex items-center justify-center" style={{display: 'none'}}>
+            <div className="w-12 h-12 bg-signal-teal rounded-full mx-auto flex items-center justify-center" style={{display: 'none'}}>
               <span className="text-white text-xs font-bold">PC</span>
             </div>
             <p className="text-xs text-gray-600 mt-1">Pesacore</p>
@@ -739,7 +739,7 @@ console.log(ticketData);
 
           <button
             onClick={() => setShowArchivePrompt(true)}
-            className="flex flex-col items-center p-3 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-colors"
+            className="flex flex-col items-center p-3 bg-signal-teal hover:bg-signal-teal-dark text-white rounded-lg transition-colors"
           >
             <ArchiveBoxIcon className="w-5 h-5 mb-1" />
             <span className="text-xs">Archiver</span>
@@ -802,7 +802,7 @@ console.log(ticketData);
               <button
                 onClick={() => handleArchive(true)}
                 disabled={isArchiving}
-                className="flex-1 px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-colors disabled:opacity-50 flex items-center justify-center"
+                className="flex-1 px-4 py-2 bg-signal-teal hover:bg-signal-teal-dark text-white rounded-lg transition-colors disabled:opacity-50 flex items-center justify-center"
               >
                 {isArchiving ? (
                   <>

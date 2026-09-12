@@ -190,7 +190,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
               type="text"
               value={formData.first_name || ''}
               onChange={(e) => handleInputChange('first_name', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 ${
+              className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal ${
                 errors.first_name ? 'border-red-300' : 'border-gray-300'
               }`}
               placeholder="Prénom"
@@ -208,7 +208,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
               type="text"
               value={formData.last_name || ''}
               onChange={(e) => handleInputChange('last_name', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 ${
+              className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal ${
                 errors.last_name ? 'border-red-300' : 'border-gray-300'
               }`}
               placeholder="Nom"
@@ -228,7 +228,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
                 type="text"
                 value={formData.username || ''}
                 onChange={(e) => handleInputChange('username', e.target.value)}
-                className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 ${
+                className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal ${
                   errors.username ? 'border-red-300' : 'border-gray-300'
                 }`}
                 placeholder="Nom d'utilisateur"
@@ -250,7 +250,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
                 type="email"
                 value={formData.email || ''}
                 onChange={(e) => handleInputChange('email', e.target.value)}
-                className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 ${
+                className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal ${
                   errors.email ? 'border-red-300' : 'border-gray-300'
                 }`}
                 placeholder="email@exemple.com"
@@ -272,7 +272,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
                 type="tel"
                 value={formData.phone || ''}
                 onChange={(e) => handleInputChange('phone', e.target.value)}
-                className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 ${
+                className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal ${
                   errors.phone ? 'border-red-300' : 'border-gray-300'
                 }`}
                 placeholder="+22501234567"
@@ -309,7 +309,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
               <select
                 value={formData.locale || 'fr'}
                 onChange={(e) => handleInputChange('locale', e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                 disabled={loading}
               >
                 <option value="fr">Français</option>
@@ -339,7 +339,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
                   id="must_change_password"
                   checked={formData.must_change_password || false}
                   onChange={(e) => handleInputChange('must_change_password', e.target.checked)}
-                  className="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded"
+                  className="h-4 w-4 text-signal-teal focus:ring-signal-teal border-gray-300 rounded"
                   disabled={loading}
                 />
                 <label htmlFor="must_change_password" className="ml-2 block text-sm text-gray-700">
@@ -411,7 +411,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
           </button>
           <button
             type="submit"
-            className="flex-1 px-4 py-2 text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 px-4 py-2 text-sm font-medium text-white bg-signal-teal hover:bg-signal-teal-dark rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             disabled={loading || isSubmitting}
           >
             {isSubmitting ? (

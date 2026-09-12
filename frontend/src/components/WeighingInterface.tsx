@@ -176,7 +176,7 @@ const WeighingInterface: React.FC<WeighingInterfaceProps> = ({
                 className={`px-6 py-3 text-white rounded-lg focus:outline-none focus:ring-2 font-medium transition-colors shadow-md hover:shadow-lg ${
                   filterStatus === 'BRUT_ENREGISTRE' 
                     ? 'bg-indigo-600 hover:bg-indigo-700 focus:ring-indigo-500' 
-                    : 'bg-orange-600 hover:bg-orange-700 focus:ring-orange-500'
+                    : 'bg-signal-teal hover:bg-signal-teal-dark focus:ring-signal-teal'
                 }`}
               >
                 <i className="fas fa-plus mr-2"></i>
@@ -288,22 +288,22 @@ const WeighingInterface: React.FC<WeighingInterfaceProps> = ({
 
                   {/* Produit et Partenaires */}
                   <div className="bg-gradient-to-r from-orange-50 to-orange-100 rounded-lg p-4">
-                    <h3 className="font-semibold text-orange-800 mb-3 flex items-center">
+                    <h3 className="font-semibold text-teal-800 mb-3 flex items-center">
                       <i className="fas fa-box mr-2"></i>
                       Produit & Partenaires
                     </h3>
                     <div className="space-y-2">
                       <div>
                         <span className="text-sm text-orange-700">Produit:</span>
-                        <p className="font-semibold text-orange-800">{selectedWeighing.produit_nom}</p>
+                        <p className="font-semibold text-teal-800">{selectedWeighing.produit_nom}</p>
                       </div>
                       <div>
                         <span className="text-sm text-orange-700">Fournisseur:</span>
-                        <p className="font-semibold text-orange-800">{selectedWeighing.fournisseur_nom}</p>
+                        <p className="font-semibold text-teal-800">{selectedWeighing.fournisseur_nom}</p>
                       </div>
                       <div>
                         <span className="text-sm text-orange-700">Client:</span>
-                        <p className="font-semibold text-orange-800">{selectedWeighing.client_nom || ''}</p>
+                        <p className="font-semibold text-teal-800">{selectedWeighing.client_nom || ''}</p>
                       </div>
                     </div>
                   </div>
@@ -382,7 +382,7 @@ const WeighingInterface: React.FC<WeighingInterfaceProps> = ({
                     className={`px-6 py-3 text-white rounded-lg transition-colors shadow-md hover:shadow-lg flex items-center font-medium ${
                       filterStatus === 'BRUT_ENREGISTRE' 
                         ? 'bg-indigo-600 hover:bg-indigo-700' 
-                        : 'bg-orange-600 hover:bg-orange-700'
+                        : 'bg-signal-teal hover:bg-signal-teal-dark'
                     }`}
                   >
                     <i className="fas fa-play mr-2"></i>
@@ -416,7 +416,7 @@ const WeighingInterface: React.FC<WeighingInterfaceProps> = ({
                 </p>
                 <button
                   onClick={handleNewWeighing}
-                  className="px-6 py-3 bg-orange-600 text-white rounded-lg hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-500 font-medium transition-colors shadow-md hover:shadow-lg"
+                  className="px-6 py-3 bg-signal-teal text-white rounded-lg hover:bg-signal-teal-dark focus:outline-none focus:ring-2 focus:ring-signal-teal font-medium transition-colors shadow-md hover:shadow-lg"
                 >
                   <i className="fas fa-plus mr-2"></i>
                   Créer une Pesée
@@ -457,7 +457,7 @@ const WeighingInterface: React.FC<WeighingInterfaceProps> = ({
                     value={observationText}
                     onChange={(e) => setObservationText(e.target.value)}
                     rows={6}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent resize-none"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent resize-none"
                     placeholder="Saisissez votre observation..."
                   />
                   <p className="mt-1 text-xs text-gray-500">
@@ -485,7 +485,7 @@ const WeighingInterface: React.FC<WeighingInterfaceProps> = ({
                 <button
                   onClick={handleSaveObservation}
                   disabled={!observationText.trim()}
-                  className="px-6 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+                  className="px-6 py-2 bg-signal-teal text-white rounded-lg hover:bg-signal-teal-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
                 >
                   <i className="fas fa-save mr-2"></i>
                   Sauvegarder

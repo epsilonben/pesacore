@@ -223,8 +223,8 @@ const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
         {/* Informations utilisateur */}
         <div className="bg-gray-50 rounded-lg p-4">
           <div className="flex items-center space-x-4">
-            <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
-              <span className="text-orange-600 font-medium text-sm">
+            <div className="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center">
+              <span className="text-signal-teal font-medium text-sm">
                 {user.name?.split(' ').map((n: string) => n[0]).join('') || user.username?.charAt(0).toUpperCase()}
               </span>
             </div>
@@ -250,13 +250,13 @@ const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
               onClick={() => handleModeChange('auto')}
               className={`p-4 rounded-lg border-2 transition-all ${
                 resetMode === 'auto'
-                  ? 'border-orange-500 bg-orange-50'
+                  ? 'border-signal-teal bg-teal-50'
                   : 'border-gray-200 bg-white hover:border-gray-300'
               }`}
             >
               <div className="flex items-center mb-2">
                 <div className={`w-4 h-4 rounded-full border-2 mr-2 ${
-                  resetMode === 'auto' ? 'border-orange-500 bg-orange-500' : 'border-gray-300'
+                  resetMode === 'auto' ? 'border-signal-teal bg-teal-500' : 'border-gray-300'
                 }`}>
                   {resetMode === 'auto' && (
                     <div className="w-full h-full rounded-full bg-white scale-50"></div>
@@ -273,13 +273,13 @@ const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
               onClick={() => handleModeChange('manual')}
               className={`p-4 rounded-lg border-2 transition-all ${
                 resetMode === 'manual'
-                  ? 'border-orange-500 bg-orange-50'
+                  ? 'border-signal-teal bg-teal-50'
                   : 'border-gray-200 bg-white hover:border-gray-300'
               }`}
             >
               <div className="flex items-center mb-2">
                 <div className={`w-4 h-4 rounded-full border-2 mr-2 ${
-                  resetMode === 'manual' ? 'border-orange-500 bg-orange-500' : 'border-gray-300'
+                  resetMode === 'manual' ? 'border-signal-teal bg-teal-500' : 'border-gray-300'
                 }`}>
                   {resetMode === 'manual' && (
                     <div className="w-full h-full rounded-full bg-white scale-50"></div>
@@ -312,7 +312,7 @@ const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
                     setPasswordError('');
                   }}
                   placeholder="Saisissez le nouveau mot de passe"
-                  className={`w-full px-3 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 ${
+                  className={`w-full px-3 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal ${
                     passwordError ? 'border-red-300' : 'border-gray-300'
                   }`}
                 />
@@ -346,7 +346,7 @@ const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
                     setPasswordError('');
                   }}
                   placeholder="Confirmez le nouveau mot de passe"
-                  className={`w-full px-3 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 ${
+                  className={`w-full px-3 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal ${
                     passwordError ? 'border-red-300' : 'border-gray-300'
                   }`}
                 />
@@ -378,7 +378,7 @@ const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
             <h4 className="font-medium text-gray-900">Ce qui va se passer :</h4>
             <div className="space-y-3">
               <div className="flex items-start">
-                <div className="w-2 h-2 bg-orange-500 rounded-full mt-2 mr-3"></div>
+                <div className="w-2 h-2 bg-teal-500 rounded-full mt-2 mr-3"></div>
                 <div>
                   <p className="text-sm font-medium text-gray-700">Génération d'un nouveau mot de passe</p>
                   <p className="text-xs text-gray-500">Mot de passe temporaire sécurisé et aléatoire</p>
@@ -420,7 +420,7 @@ const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
           </button>
           <button
             onClick={handleResetPassword}
-            className="flex-1 px-4 py-2 text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 px-4 py-2 text-sm font-medium text-white bg-signal-teal hover:bg-signal-teal-dark rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             disabled={loading || isSubmitting || (resetMode === 'manual' && (!password || !confirmPassword))}
           >
             {isSubmitting ? (

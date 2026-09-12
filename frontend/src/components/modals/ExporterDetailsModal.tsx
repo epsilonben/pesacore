@@ -89,8 +89,8 @@ const ExporterDetailsModal: React.FC<ExporterDetailsModalProps> = ({
         {/* En-tête avec nom et statut */}
         <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-orange-100 rounded-lg">
-              <GlobeAltIcon className="h-8 w-8 text-orange-600" />
+            <div className="p-2 bg-teal-100 rounded-lg">
+              <GlobeAltIcon className="h-8 w-8 text-signal-teal" />
             </div>
             <div>
               <h3 className="text-xl font-semibold text-gray-900">{exporter.nom}</h3>

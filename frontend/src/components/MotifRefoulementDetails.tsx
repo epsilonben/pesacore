@@ -48,7 +48,7 @@ const MotifRefoulementDetails: React.FC<MotifRefoulementDetailsProps> = ({
       case 'Critique':
         return 'text-red-600 bg-red-100 border-red-200';
       case 'Haute':
-        return 'text-orange-600 bg-orange-100 border-orange-200';
+        return 'text-signal-teal bg-teal-100 border-orange-200';
       case 'Moyenne':
         return 'text-yellow-600 bg-yellow-100 border-yellow-200';
       case 'Faible':
@@ -77,7 +77,7 @@ const MotifRefoulementDetails: React.FC<MotifRefoulementDetailsProps> = ({
     return (
       <div className={`${className}`}>
         <div className="flex items-center justify-center p-4">
-          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-orange-500 mr-2"></div>
+          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-signal-teal mr-2"></div>
           <span className="text-gray-500">Chargement du motif...</span>
         </div>
       </div>

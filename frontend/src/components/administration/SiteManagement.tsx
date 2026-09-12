@@ -482,9 +482,9 @@ const SiteManagement: React.FC<SiteManagementProps> = ({ sites, tenants, onSites
                <button
                  type="submit"
                  disabled={isSubmitting}
-                 className="flex-1 bg-orange-600 text-white px-6 py-3 rounded-md hover:bg-orange-700 disabled:opacity-50 font-medium transition-colors"
+                 className="flex-1 bg-signal-teal text-white px-6 py-3 rounded-md hover:bg-signal-teal-dark disabled:opacity-50 font-medium transition-colors"
                  style={{
-                   backgroundColor: isSubmitting ? '#9ca3af' : '#ea580c',
+                   backgroundColor: isSubmitting ? '#9ca3af' : '#13B8A6',
                    color: '#ffffff',
                    padding: '12px 24px',
                    borderRadius: '6px',
@@ -527,13 +527,13 @@ const SiteManagement: React.FC<SiteManagementProps> = ({ sites, tenants, onSites
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center">
-          <Building2 className="w-6 h-6 text-orange-500 mr-3" />
+          <Building2 className="w-6 h-6 text-signal-teal mr-3" />
           <h2 className="text-xl font-semibold text-gray-900">Gestion des Sites</h2>
         </div>
         <PermissionButton
           permission={PERMISSIONS.SITE_MANAGEMENT_CREATE}
           onClick={() => setShowCreateForm(true)}
-          className="bg-orange-600 text-white px-4 py-2 rounded-md hover:bg-orange-700 flex items-center"
+          className="bg-signal-teal text-white px-4 py-2 rounded-md hover:bg-signal-teal-dark flex items-center"
           disabledMessage="Permission insuffisante pour créer un site"
         >
           <Plus className="w-4 h-4 mr-2" />
@@ -552,7 +552,7 @@ const SiteManagement: React.FC<SiteManagementProps> = ({ sites, tenants, onSites
           <PermissionButton
             permission={PERMISSIONS.SITE_MANAGEMENT_CREATE}
             onClick={() => setShowCreateForm(true)}
-            className="bg-orange-600 text-white px-4 py-2 rounded-md hover:bg-orange-700"
+            className="bg-signal-teal text-white px-4 py-2 rounded-md hover:bg-signal-teal-dark"
             disabledMessage="Permission insuffisante pour créer un site"
           >
             Créer le premier site

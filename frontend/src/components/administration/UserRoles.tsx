@@ -187,7 +187,7 @@ const UserRoles: React.FC = () => {
       case 'read':
         return 'bg-green-100 text-green-800';
       case 'delete':
-        return 'bg-orange-100 text-orange-800';
+        return 'bg-teal-100 text-teal-800';
       case 'validate':
         return 'bg-purple-100 text-purple-800';
       case 'control':
@@ -200,7 +200,7 @@ const UserRoles: React.FC = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-signal-teal"></div>
       </div>
     );
   }
@@ -212,7 +212,7 @@ const UserRoles: React.FC = () => {
           <h2 className="text-xl font-semibold text-gray-900 mb-2">Utilisateur non trouvé</h2>
           <Link
             to="/administration/users"
-            className="text-orange-600 hover:text-orange-700"
+            className="text-signal-teal hover:text-signal-teal-dark"
           >
             Retour à la liste
           </Link>
@@ -234,7 +234,7 @@ const UserRoles: React.FC = () => {
               >
                 <ArrowLeftIcon className="h-5 w-5" />
               </Link>
-              <UserIcon className="w-8 h-8 text-orange-500 mr-3" />
+              <UserIcon className="w-8 h-8 text-signal-teal mr-3" />
               <div>
                 <h1 className="text-2xl font-bold text-gray-900">Rôles par site</h1>
                 <div className="flex items-center gap-3 text-sm text-gray-600">
@@ -247,7 +247,7 @@ const UserRoles: React.FC = () => {
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setShowAddRoleDialog(true)}
-                className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium bg-orange-600 text-white hover:bg-orange-700 shadow-sm hover:shadow transition-all"
+                className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium bg-signal-teal text-white hover:bg-signal-teal-dark shadow-sm hover:shadow transition-all"
               >
                 <PlusIcon className="h-4 w-4" />
                 Assigner un rôle
@@ -298,7 +298,7 @@ const UserRoles: React.FC = () => {
 
             <div className="bg-white rounded-xl p-6 shadow-sm">
               <div className="flex items-center mb-2">
-                <ClockIcon className="w-8 h-8 text-orange-600 mr-3" />
+                <ClockIcon className="w-8 h-8 text-signal-teal mr-3" />
                 <div>
                   <p className="text-sm text-gray-600">Dernière modification</p>
                   <p className="text-lg font-bold text-gray-900">
@@ -444,7 +444,7 @@ const UserRoles: React.FC = () => {
                 const site = user.sites.find(s => s.id === e.target.value);
                 setSelectedSite(site);
               }}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
               required
             >
               <option value="">Sélectionner un site</option>
@@ -463,7 +463,7 @@ const UserRoles: React.FC = () => {
             <select
               value={selectedRole}
               onChange={(e) => setSelectedRole(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
               required
             >
               <option value="">Sélectionner un rôle</option>
@@ -486,7 +486,7 @@ const UserRoles: React.FC = () => {
             <button
               onClick={handleAddRole}
               disabled={!selectedSite || !selectedRole}
-              className="flex-1 rounded-xl px-4 py-2 text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+              className="flex-1 rounded-xl px-4 py-2 text-sm font-medium text-white bg-signal-teal hover:bg-signal-teal-dark disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
             >
               Assigner le rôle
             </button>
@@ -518,7 +518,7 @@ const UserRoles: React.FC = () => {
             <select
               value={selectedRole}
               onChange={(e) => setSelectedRole(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
               required
             >
               <option value="">Sélectionner un rôle</option>

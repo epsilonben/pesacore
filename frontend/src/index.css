@@ -133,7 +133,7 @@
 
 /* Focus styles */
 .focus-ring {
-  @apply focus:outline-none focus:ring-2 focus:ring-bright-orange focus:ring-offset-2;
+  @apply focus:outline-none focus:ring-2 focus:ring-signal-teal focus:ring-offset-2;
 }
 
 /* Button variants */
@@ -155,7 +155,7 @@
 
 /* Form styles */
 .form-input {
-  @apply w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange focus:border-transparent transition-all;
+  @apply w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent transition-all;
 }
 
 .form-label {
@@ -163,15 +163,15 @@
 }
 
 .form-select {
-  @apply w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange focus:border-transparent transition-all;
+  @apply w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent transition-all;
 }
 
 /* Enhanced form styles with focus and hover effects */
 .form-input:focus,
 .form-select:focus {
   outline: none;
-  border-color: #ea580c;
-  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.1);
+  border-color: #13B8A6;
+  box-shadow: 0 0 0 3px rgba(19, 184, 166, 0.15);
   transform: translateY(-1px);
 }
 
@@ -196,8 +196,8 @@
 
 .custom-form-field:focus {
   outline: none;
-  border-color: #ea580c;
-  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.1);
+  border-color: #13B8A6;
+  box-shadow: 0 0 0 3px rgba(19, 184, 166, 0.15);
   transform: translateY(-1px);
 }
 
@@ -227,8 +227,8 @@
 
 .custom-select:focus {
   outline: none;
-  border-color: #ea580c;
-  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.1);
+  border-color: #13B8A6;
+  box-shadow: 0 0 0 3px rgba(19, 184, 166, 0.15);
   transform: translateY(-1px);
 }
 
@@ -255,8 +255,8 @@
 
 .custom-textarea:focus {
   outline: none;
-  border-color: #ea580c;
-  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.1);
+  border-color: #13B8A6;
+  box-shadow: 0 0 0 3px rgba(19, 184, 166, 0.15);
   transform: translateY(-1px);
 }
 
@@ -294,8 +294,8 @@
 
 .site-selector-button:focus {
   outline: none;
-  border-color: #ea580c;
-  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.1);
+  border-color: #13B8A6;
+  box-shadow: 0 0 0 3px rgba(19, 184, 166, 0.15);
   transform: translateY(-1px);
 }
 
@@ -323,8 +323,8 @@
 }
 
 .site-selector-item.active {
-  background-color: #fef3c7;
-  border-right: 2px solid #ea580c;
+  background-color: #ccfbf1;
+  border-right: 2px solid #13B8A6;
 }
 
 .site-selector-default-btn {
@@ -340,8 +340,8 @@
 }
 
 .site-selector-default-btn:hover {
-  color: #ea580c;
-  background-color: #fef3c7;
+  color: #13B8A6;
+  background-color: #ccfbf1;
 }
 
 /* Quick Action Buttons */
@@ -494,7 +494,7 @@
   display: flex;
   align-items: flex-start;
   padding: 16px;
-  background-color: #fef3c7;
+  background-color: #ccfbf1;
   border: 1px solid #fbbf24;
   border-radius: 8px;
   margin-top: 24px;
@@ -562,14 +562,14 @@
 }
 
 .action-button.primary {
-  background-color: #ea580c;
+  background-color: #13B8A6;
   color: #ffffff;
 }
 
 .action-button.primary:hover {
-  background-color: #c2410c;
+  background-color: #0E9A8B;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3);
+  box-shadow: 0 4px 12px rgba(19, 184, 166, 0.3);
 }
 
 .action-button.primary:disabled {
@@ -616,7 +616,7 @@
   width: 40px;
   height: 40px;
   border-radius: 9999px;
-  background-color: #fef3c7;
+  background-color: #ccfbf1;
   display: flex;
   align-items: center;
   justify-content: center;

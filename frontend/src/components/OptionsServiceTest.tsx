@@ -68,9 +68,9 @@ const OptionsServiceTest: React.FC = () => {
               <div className="text-sm font-medium text-pink-800">Fournisseurs</div>
               <div className="text-2xl font-bold text-pink-600">{results.fournisseurs.length}</div>
             </div>
-            <div className="bg-orange-50 p-3 rounded">
-              <div className="text-sm font-medium text-orange-800">Transporteurs</div>
-              <div className="text-2xl font-bold text-orange-600">{results.transporteurs.length}</div>
+            <div className="bg-teal-50 p-3 rounded">
+              <div className="text-sm font-medium text-teal-800">Transporteurs</div>
+              <div className="text-2xl font-bold text-signal-teal">{results.transporteurs.length}</div>
             </div>
             <div className="bg-teal-50 p-3 rounded">
               <div className="text-sm font-medium text-teal-800">Exportateurs</div>

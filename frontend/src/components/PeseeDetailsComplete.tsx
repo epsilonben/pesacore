@@ -110,7 +110,7 @@ const PeseeDetailsComplete: React.FC<PeseeDetailsCompleteProps> = ({
       <div className={`bg-white rounded-xl shadow-sm p-6 ${className}`}>
         <div className="flex items-center justify-center py-12">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600 mx-auto mb-4"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-signal-teal mx-auto mb-4"></div>
             <p className="text-gray-600">Chargement des détails...</p>
           </div>
         </div>
@@ -126,7 +126,7 @@ const PeseeDetailsComplete: React.FC<PeseeDetailsCompleteProps> = ({
           <p className="text-red-600">{error}</p>
           <button
             onClick={loadCompleteDetails}
-            className="mt-4 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700"
+            className="mt-4 px-4 py-2 bg-signal-teal text-white rounded-lg hover:bg-signal-teal-dark"
           >
             Réessayer
           </button>

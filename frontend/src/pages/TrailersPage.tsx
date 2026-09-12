@@ -179,7 +179,7 @@ const TrailersPage: React.FC = () => {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-signal-teal mx-auto mb-4"></div>
           <p className="text-gray-600">Chargement des remorques...</p>
         </div>
       </div>
@@ -194,7 +194,7 @@ const TrailersPage: React.FC = () => {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-3xl font-bold text-gray-900 flex items-center">
-                <TruckIcon className="h-8 w-8 text-orange-600 mr-3" />
+                <TruckIcon className="h-8 w-8 text-signal-teal mr-3" />
                 Gestion des Remorques
               </h1>
               <p className="mt-2 text-gray-600">
@@ -203,7 +203,7 @@ const TrailersPage: React.FC = () => {
             </div>
             <button
               onClick={() => setIsAddModalOpen(true)}
-              className="inline-flex items-center px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
+              className="inline-flex items-center px-4 py-2 bg-signal-teal text-white rounded-lg hover:bg-signal-teal-dark transition-colors"
             >
               <PlusIcon className="h-5 w-5 mr-2" />
               Ajouter une remorque

@@ -9,8 +9,8 @@ from django.contrib.auth import get_user_model
 from rest_framework.test import APIClient
 from rest_framework import status
 from weighing.models import (
-    Pesée, Camion, Chauffeur, Produit, Fournisseur,
-    StatutPesée, TypeProduit
+    Pesee, Camion, Chauffeur, Produit, Fournisseur,
+    StatutPesee, TypeProduit
 )
 from pont_bascule.models import PontBascule
 from sitesmgmt.models import Site, Tenant
@@ -38,7 +38,7 @@ class FrontendIntegrationTestCase(TestCase):
         
         self.site = Site.objects.create(
             name='Test Site',
-            code='TEST_SITE',
+            code='TESTSITE',
             tenant=self.tenant,
             )
         
@@ -55,26 +55,28 @@ class FrontendIntegrationTestCase(TestCase):
             immatriculation='TEST123',
             marque='Test Marque',
             modele='Test Modèle',
-            capacité=Decimal('20000.00'),
-            propriétaire='Test Propriétaire'
+            capacite=Decimal('20000.00'),
+            proprietaire='Test Propriétaire'
         )
         
         self.chauffeur = Chauffeur.objects.create(
             nom='Test Chauffeur',
-            prénom='Test Prénom',
+            prenom='Test Prénom',
             permis='TEST123456',
-            téléphone='+22501234567'
+            telephone='+22501234567'
         )
         
         self.produit = Produit.objects.create(
+            code='PROD001',
             nom='Test Produit',
             type=TypeProduit.ANACARDE,
             description='Produit de test'
         )
         
         self.fournisseur = Fournisseur.objects.create(
+            code_supplier='FOURN001',
             nom='Test Fournisseur',
-            coopérative='Test Coopérative',
+            cooperative='Test Cooperative',
             adresse='Test Adresse',
             contact='Test Contact',
             email='fournisseur@test.com'
@@ -85,7 +87,7 @@ class FrontendIntegrationTestCase(TestCase):
         self.client.force_authenticate(user=self.user)
         
         # URL de l'endpoint
-        self.pesee_create_url = reverse('weighing:pesees-list')
+        self.pesee_create_url = reverse('weighing:pesee-list')
     
     def test_frontend_data_structure_compatibility(self):
         """Test que l'endpoint accepte la structure de données exacte du frontend."""
@@ -120,7 +122,7 @@ class FrontendIntegrationTestCase(TestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         
         # Vérifier que la pesée a été créée
-        pesee = Pesée.objects.get(poids_brut=Decimal('1500.50'))
+        pesee = Pesee.objects.get(poids_brut=Decimal('1500.50'))
         
         # Vérifier les champs acceptés par le serializer
         self.assertEqual(pesee.poids_brut, Decimal('1500.50'))
@@ -132,7 +134,7 @@ class FrontendIntegrationTestCase(TestCase):
         self.assertEqual(pesee.observations, 'Test intégration frontend')
         
         # Vérifier que les champs non acceptés ne sont pas sauvegardés
-        self.assertEqual(pesee.statut, StatutPesée.EN_COURS)  # Valeur par défaut
+        self.assertEqual(pesee.statut, StatutPesee.EN_COURS)  # Valeur par défaut
         self.assertIsNone(pesee.type_pesee)
         self.assertIsNone(pesee.provenance)
         self.assertIsNone(pesee.destination)
@@ -159,7 +161,7 @@ class FrontendIntegrationTestCase(TestCase):
         # Vérifications
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         
-        pesee = Pesée.objects.get(poids_brut=Decimal('2000.00'))
+        pesee = Pesee.objects.get(poids_brut=Decimal('2000.00'))
         self.assertEqual(pesee.poids_brut, Decimal('2000.00'))
         self.assertEqual(pesee.camion, self.camion)
         self.assertEqual(pesee.chauffeur, self.chauffeur)
@@ -233,7 +235,7 @@ class FrontendIntegrationTestCase(TestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         
         # Vérifier que la pesée a été créée
-        pesee = Pesée.objects.get(poids_brut=Decimal('2500.00'))
+        pesee = Pesee.objects.get(poids_brut=Decimal('2500.00'))
         self.assertEqual(pesee.poids_brut, Decimal('2500.00'))
     
     def test_frontend_data_type_conversion(self):
@@ -255,7 +257,7 @@ class FrontendIntegrationTestCase(TestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         
         # Vérifier que la conversion des types a fonctionné
-        pesee = Pesée.objects.get(poids_brut=Decimal('1500.50'))
+        pesee = Pesee.objects.get(poids_brut=Decimal('1500.50'))
         self.assertEqual(pesee.poids_brut, Decimal('1500.50'))
         self.assertEqual(pesee.camion.id, self.camion.id)
         self.assertEqual(pesee.chauffeur.id, self.chauffeur.id)
@@ -287,7 +289,7 @@ class FrontendIntegrationTestCase(TestCase):
         }
         
         response2 = self.client.patch(
-            reverse('weighing:pesees-detail', args=[pesee_id]),
+            reverse('weighing:pesee-detail', args=[pesee_id]),
             step2_data,
             format='json'
         )
@@ -300,18 +302,18 @@ class FrontendIntegrationTestCase(TestCase):
         }
         
         response3 = self.client.patch(
-            reverse('weighing:pesees-detail', args=[pesee_id]),
+            reverse('weighing:pesee-detail', args=[pesee_id]),
             step3_data,
             format='json'
         )
         self.assertEqual(response3.status_code, status.HTTP_200_OK)
         
         # Vérifier l'état final
-        pesee = Pesée.objects.get(id=pesee_id)
+        pesee = Pesee.objects.get(id=pesee_id)
         self.assertEqual(pesee.poids_brut, Decimal('3000.00'))
         self.assertEqual(pesee.poids_tare, Decimal('1000.00'))
         self.assertEqual(pesee.poids_net, Decimal('2000.00'))  # Auto-calculé
-        self.assertEqual(pesee.statut, StatutPesée.COMPLETEE)
+        self.assertEqual(pesee.statut, StatutPesee.COMPLETEE)
         self.assertEqual(pesee.observations_finales, 'Analyse qualité effectuée')
 
 
@@ -334,7 +336,7 @@ class FrontendDataValidationTestCase(TestCase):
         
         self.site = Site.objects.create(
             name='Test Site',
-            code='TEST_SITE',
+            code='TESTSITE',
             tenant=self.tenant,
             )
         
@@ -349,26 +351,28 @@ class FrontendDataValidationTestCase(TestCase):
             immatriculation='TEST123',
             marque='Test Marque',
             modele='Test Modèle',
-            capacité=Decimal('20000.00'),
-            propriétaire='Test Propriétaire'
+            capacite=Decimal('20000.00'),
+            proprietaire='Test Propriétaire'
         )
         
         self.chauffeur = Chauffeur.objects.create(
             nom='Test Chauffeur',
-            prénom='Test Prénom',
+            prenom='Test Prénom',
             permis='TEST123456',
-            téléphone='+22501234567'
+            telephone='+22501234567'
         )
         
         self.produit = Produit.objects.create(
+            code='PROD001',
             nom='Test Produit',
             type=TypeProduit.ANACARDE,
             description='Produit de test'
         )
         
         self.fournisseur = Fournisseur.objects.create(
+            code_supplier='FOURN001',
             nom='Test Fournisseur',
-            coopérative='Test Coopérative',
+            cooperative='Test Cooperative',
             adresse='Test Adresse',
             contact='Test Contact',
             email='fournisseur@test.com'
@@ -377,7 +381,7 @@ class FrontendDataValidationTestCase(TestCase):
         self.client = APIClient()
         self.client.force_authenticate(user=self.user)
         
-        self.pesee_create_url = reverse('weighing:pesees-list')
+        self.pesee_create_url = reverse('weighing:pesee-list')
     
     def test_frontend_data_edge_cases(self):
         """Test des cas limites avec les données du frontend."""
@@ -426,5 +430,5 @@ class FrontendDataValidationTestCase(TestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         
         # Vérifier que les caractères spéciaux sont préservés
-        pesee = Pesée.objects.get(poids_brut=Decimal('1500.00'))
+        pesee = Pesee.objects.get(poids_brut=Decimal('1500.00'))
         self.assertIn('éèàçù€$£¥@#%&*()[]{}|\\/:;"\'<>,.?/~`', pesee.observations)

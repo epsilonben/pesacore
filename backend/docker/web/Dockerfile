@@ -1,33 +1,33 @@
 FROM python:3.12-slim
 
-# Set environment variables
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
+ENV PYTHONPATH=/app/src
 
-# Set work directory
 WORKDIR /app
 
-# Install system dependencies
+# System deps: build tools, Postgres client (pg_isready), curl (healthchecks)
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         gcc \
+        curl \
         postgresql-client \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Python dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy project
 COPY . .
 
-# Create non-root user
+# Ensure static dir exists (STATICFILES_DIRS) and entrypoint is executable
+RUN mkdir -p /app/src/static \
+    && chmod +x /app/docker/entrypoint.sh
+
 RUN useradd --create-home --shell /bin/bash app \
     && chown -R app:app /app
 USER app
 
-# Expose port
 EXPOSE 8000
 
-# Default command
-CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"] 
+ENTRYPOINT ["/app/docker/entrypoint.sh"]
+CMD ["gunicorn", "core.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "1", "--timeout", "120"]

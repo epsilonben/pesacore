@@ -276,7 +276,7 @@ const ActiveSessionsPage: React.FC = () => {
                       onClick={() => handlePageChange(pageNum)}
                       className={`px-3 py-1 text-sm rounded-md ${
                         currentPage === pageNum
-                          ? 'bg-orange-600 text-white'
+                          ? 'bg-signal-teal text-white'
                           : 'text-gray-700 hover:bg-gray-100'
                       }`}
                     >

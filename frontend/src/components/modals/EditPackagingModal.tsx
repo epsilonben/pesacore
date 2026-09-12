@@ -129,7 +129,7 @@ const EditPackagingModal: React.FC<EditPackagingModalProps> = ({ isOpen, onClose
               type="text"
               value={formData.nom}
               onChange={(e) => handleInputChange('nom', e.target.value)}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                 errors.nom ? 'border-red-300' : 'border-gray-300'
               }`}
               placeholder="Ex: Sac de 50kg"
@@ -145,7 +145,7 @@ const EditPackagingModal: React.FC<EditPackagingModalProps> = ({ isOpen, onClose
             <select
               value={formData.type}
               onChange={(e) => handleInputChange('type', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
             >
               <option value="Sac">Sac</option>
               <option value="Carton">Carton</option>
@@ -169,7 +169,7 @@ const EditPackagingModal: React.FC<EditPackagingModalProps> = ({ isOpen, onClose
               min="0"
               value={formData.capacite}
               onChange={(e) => handleInputChange('capacite', parseFloat(e.target.value) || 0)}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                 errors.capacite ? 'border-red-300' : 'border-gray-300'
               }`}
               placeholder="0.00"
@@ -185,7 +185,7 @@ const EditPackagingModal: React.FC<EditPackagingModalProps> = ({ isOpen, onClose
             <select
               value={formData.unite}
               onChange={(e) => handleInputChange('unite', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
             >
               <option value="Kilogrammes (kg)">Kilogrammes (kg)</option>
               <option value="Grammes (g)">Grammes (g)</option>
@@ -205,7 +205,7 @@ const EditPackagingModal: React.FC<EditPackagingModalProps> = ({ isOpen, onClose
             type="text"
             value={formData.dimensions}
             onChange={(e) => handleInputChange('dimensions', e.target.value)}
-            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
               errors.dimensions ? 'border-red-300' : 'border-gray-300'
             }`}
             placeholder="Ex: 60x40x20 cm"
@@ -227,7 +227,7 @@ const EditPackagingModal: React.FC<EditPackagingModalProps> = ({ isOpen, onClose
               min="0"
               value={formData.poids_tare}
               onChange={(e) => handleInputChange('poids_tare', parseFloat(e.target.value) || 0)}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                 errors.poids_tare ? 'border-red-300' : 'border-gray-300'
               }`}
               placeholder="0.00"
@@ -243,7 +243,7 @@ const EditPackagingModal: React.FC<EditPackagingModalProps> = ({ isOpen, onClose
             <select
               value={formData.statut}
               onChange={(e) => handleInputChange('statut', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
             >
               <option value="Actif">Actif</option>
               <option value="Inactif">Inactif</option>
@@ -262,7 +262,7 @@ const EditPackagingModal: React.FC<EditPackagingModalProps> = ({ isOpen, onClose
           </button>
           <button
             type="submit"
-            className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
+            className="px-4 py-2 bg-signal-teal text-white rounded-lg hover:bg-signal-teal-dark transition-colors"
           >
             Mettre à jour
           </button>

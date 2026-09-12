@@ -146,7 +146,7 @@ const ActivateAccount: React.FC = () => {
   const renderPasswordStep = () => (
     <div className="space-y-6">
       <div className="text-center">
-        <Shield className="h-16 w-16 text-orange-500 mx-auto mb-4" />
+        <Shield className="h-16 w-16 text-signal-teal mx-auto mb-4" />
         <h2 className="text-2xl font-semibold text-gray-900 mb-2">
           Définir votre mot de passe
         </h2>
@@ -240,7 +240,7 @@ const ActivateAccount: React.FC = () => {
   const renderTwoFAStep = () => (
     <div className="space-y-6">
       <div className="text-center">
-        <QrCode className="h-16 w-16 text-orange-500 mx-auto mb-4" />
+        <QrCode className="h-16 w-16 text-signal-teal mx-auto mb-4" />
         <h2 className="text-2xl font-semibold text-gray-900 mb-2">
           Configurer l'authentification à deux facteurs
         </h2>
@@ -274,7 +274,7 @@ const ActivateAccount: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowRecoveryCodes(!showRecoveryCodes)}
-                className="text-orange-600 hover:text-orange-700 text-sm font-medium"
+                className="text-signal-teal hover:text-signal-teal-dark text-sm font-medium"
               >
                 {showRecoveryCodes ? 'Masquer' : 'Afficher'}
               </button>
@@ -405,7 +405,7 @@ const ActivateAccount: React.FC = () => {
           </div>
           <div className="w-full bg-gray-200 rounded-full h-2">
             <div 
-              className="bg-orange-500 h-2 rounded-full transition-all duration-500"
+              className="bg-teal-500 h-2 rounded-full transition-all duration-500"
               style={{ width: `${getStepProgress()}%` }}
             ></div>
           </div>

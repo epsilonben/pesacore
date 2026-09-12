@@ -107,7 +107,7 @@ const ClientManagement: React.FC = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center p-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-signal-teal"></div>
         <span className="ml-2 text-gray-600">Chargement...</span>
       </div>
     );
@@ -124,7 +124,7 @@ const ClientManagement: React.FC = () => {
               placeholder="Rechercher un client..."
               value={searchTerm}
               onChange={(e) => handleSearchChange(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
             />
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -136,7 +136,7 @@ const ClientManagement: React.FC = () => {
         
         <button
           onClick={() => setIsAddModalOpen(true)}
-          className="inline-flex items-center px-4 py-2 bg-orange-600 text-white text-sm font-medium rounded-lg hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 transition-colors"
+          className="inline-flex items-center px-4 py-2 bg-signal-teal text-white text-sm font-medium rounded-lg hover:bg-signal-teal-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-signal-teal transition-colors"
         >
           <PlusIcon className="h-5 w-5 mr-2" />
           Ajouter un client
@@ -247,7 +247,7 @@ const ClientManagement: React.FC = () => {
                           setSelectedClient(client);
                           setIsEditModalOpen(true);
                         }}
-                        className="text-orange-600 hover:text-orange-900 p-1 rounded"
+                        className="text-signal-teal hover:text-signal-teal-dark p-1 rounded"
                         title="Modifier"
                       >
                         <PencilIcon className="h-4 w-4" />
@@ -277,7 +277,7 @@ const ClientManagement: React.FC = () => {
                       {!searchTerm && (
                         <button
                           onClick={() => setIsAddModalOpen(true)}
-                          className="mt-4 inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-orange-600 hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500"
+                          className="mt-4 inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-signal-teal hover:bg-signal-teal-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-signal-teal"
                         >
                           <PlusIcon className="h-5 w-5 mr-2" />
                           Ajouter un client
@@ -347,7 +347,7 @@ const ClientManagement: React.FC = () => {
                         onClick={() => handlePageChange(pageNum)}
                         className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${
                           pageNum === currentPage
-                            ? 'z-10 bg-orange-50 border-orange-500 text-orange-600'
+                            ? 'z-10 bg-teal-50 border-signal-teal text-signal-teal'
                             : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
                         }`}
                       >

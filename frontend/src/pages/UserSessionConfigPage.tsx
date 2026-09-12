@@ -188,7 +188,7 @@ const UserSessionConfigPage: React.FC = () => {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-signal-teal"></div>
       </div>
     );
   }
@@ -245,7 +245,7 @@ const UserSessionConfigPage: React.FC = () => {
                 <button
                   onClick={handleSave}
                   disabled={isSaving}
-                  className="inline-flex items-center space-x-2 px-6 py-3 text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 focus:ring-4 focus:ring-orange-300 disabled:bg-orange-400 disabled:cursor-not-allowed rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 active:translate-y-0"
+                  className="inline-flex items-center space-x-2 px-6 py-3 text-sm font-medium text-white bg-signal-teal hover:bg-signal-teal-dark focus:ring-4 focus:ring-orange-300 disabled:bg-gray-400 disabled:cursor-not-allowed rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 active:translate-y-0"
                 >
                   <CheckIcon className="h-5 w-5" />
                   <span>{isSaving ? 'Sauvegarde...' : 'Sauvegarder'}</span>
@@ -284,8 +284,8 @@ const UserSessionConfigPage: React.FC = () => {
                   <div className="px-6 py-4 border-b bg-gray-50">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-3">
-                        <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                          <MapPinIcon className="h-5 w-5 text-orange-600" />
+                        <div className="w-10 h-10 bg-teal-100 rounded-lg flex items-center justify-center">
+                          <MapPinIcon className="h-5 w-5 text-signal-teal" />
                         </div>
                         <div>
                           <h3 className="text-lg font-medium text-gray-900">{site.site.name}</h3>
@@ -339,7 +339,7 @@ const UserSessionConfigPage: React.FC = () => {
                               
                               updateSessionConfig(parseInt(site.site_id), updates);
                             }}
-                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                           >
                             <option value="temporaire">Temporaire</option>
                             <option value="permanent">Permanent</option>
@@ -361,7 +361,7 @@ const UserSessionConfigPage: React.FC = () => {
                             max="10"
                             value={config.maxSessions}
                             onChange={(e) => updateSessionConfig(parseInt(site.site_id), { maxSessions: parseInt(e.target.value) })}
-                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                           />
                         </div>
                         <div>
@@ -379,7 +379,7 @@ const UserSessionConfigPage: React.FC = () => {
                             value={config.sessionType === 'permanent' ? 0 : config.sessionTimeout}
                             onChange={(e) => updateSessionConfig(parseInt(site.site_id), { sessionTimeout: parseInt(e.target.value) })}
                             disabled={config.sessionType === 'permanent'}
-                            className={`w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 ${
+                            className={`w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal ${
                               config.sessionType === 'permanent' ? 'bg-gray-100 cursor-not-allowed' : ''
                             }`}
                           />
@@ -394,7 +394,7 @@ const UserSessionConfigPage: React.FC = () => {
                             max="5"
                             value={config.restrictions.deviceLimit}
                             onChange={(e) => updateRestrictions(parseInt(site.site_id), 'deviceLimit', parseInt(e.target.value))}
-                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                           />
                         </div>
                       </div>
@@ -414,7 +414,7 @@ const UserSessionConfigPage: React.FC = () => {
                             onChange={(e) => updateSessionConfig(parseInt(site.site_id), { 
                               allowedHours: { ...config.allowedHours, start: e.target.value }
                             })}
-                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                           />
                         </div>
                         <div>
@@ -427,7 +427,7 @@ const UserSessionConfigPage: React.FC = () => {
                             onChange={(e) => updateSessionConfig(parseInt(site.site_id), { 
                               allowedHours: { ...config.allowedHours, end: e.target.value }
                             })}
-                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                           />
                         </div>
                       </div>
@@ -446,7 +446,7 @@ const UserSessionConfigPage: React.FC = () => {
                               type="checkbox"
                               checked={value}
                               onChange={(e) => updatePermissions(parseInt(site.site_id), permission as keyof SessionConfig['permissions'], e.target.checked)}
-                              className="rounded border-gray-300 text-orange-600 focus:ring-orange-500"
+                              className="rounded border-gray-300 text-signal-teal focus:ring-signal-teal"
                             />
                             <span className="text-sm text-gray-700 capitalize">{permission}</span>
                           </label>
@@ -463,7 +463,7 @@ const UserSessionConfigPage: React.FC = () => {
                             type="checkbox"
                             checked={config.restrictions.concurrentSessions}
                             onChange={(e) => updateRestrictions(parseInt(site.site_id), 'concurrentSessions', e.target.checked)}
-                            className="rounded border-gray-300 text-orange-600 focus:ring-orange-500"
+                            className="rounded border-gray-300 text-signal-teal focus:ring-signal-teal"
                           />
                           <span className="text-sm text-gray-700">Autoriser les sessions simultanées</span>
                         </label>
@@ -477,7 +477,7 @@ const UserSessionConfigPage: React.FC = () => {
                             onChange={(e) => updateRestrictions(parseInt(site.site_id), 'ipWhitelist', e.target.value.split('\n').filter(ip => ip.trim()))}
                             placeholder="192.168.1.1&#10;10.0.0.1"
                             rows={3}
-                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                           />
                           <p className="text-xs text-gray-500 mt-1">Laissez vide pour autoriser toutes les IPs</p>
                         </div>
@@ -503,8 +503,8 @@ const UserSessionConfigPage: React.FC = () => {
                 </div>
                 <div className="text-sm text-green-700">Sites avec admin</div>
               </div>
-              <div className="text-center p-4 bg-orange-50 rounded-lg">
-                <div className="text-2xl font-bold text-orange-600">
+              <div className="text-center p-4 bg-teal-50 rounded-lg">
+                <div className="text-2xl font-bold text-signal-teal">
                   {sessionConfigs.reduce((sum, c) => sum + c.maxSessions, 0)}
                 </div>
                 <div className="text-sm text-orange-700">Sessions totales</div>

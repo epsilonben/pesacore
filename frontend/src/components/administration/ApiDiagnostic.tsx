@@ -111,7 +111,7 @@ const ApiDiagnostic: React.FC = () => {
     if (status === 'ERROR') return 'text-red-600';
     if (typeof status === 'number') {
       if (status >= 200 && status < 300) return 'text-green-600';
-      if (status >= 400 && status < 500) return 'text-orange-600';
+      if (status >= 400 && status < 500) return 'text-signal-teal';
       if (status >= 500) return 'text-red-600';
     }
     return 'text-gray-600';

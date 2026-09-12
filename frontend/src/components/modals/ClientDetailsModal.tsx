@@ -64,8 +64,8 @@ const ClientDetailsModal: React.FC<ClientDetailsModalProps> = ({ isOpen, onClose
         {/* Informations principales */}
         <div className="bg-gray-50 rounded-lg p-6">
           <div className="flex items-center space-x-3 mb-4">
-            <div className="p-2 bg-orange-100 rounded-lg">
-              <UserIcon className="h-6 w-6 text-orange-600" />
+            <div className="p-2 bg-teal-100 rounded-lg">
+              <UserIcon className="h-6 w-6 text-signal-teal" />
             </div>
             <div>
               <h3 className="text-lg font-semibold text-gray-900">{client.nom}</h3>

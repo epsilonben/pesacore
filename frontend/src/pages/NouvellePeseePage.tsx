@@ -1867,7 +1867,7 @@ const NouvellePeseePage: React.FC = () => {
                   workflowState.currentStep === 1 ? 'bg-green-100 text-green-800' :
                   workflowState.currentStep === 2 ? 'bg-blue-100 text-blue-800' :
                   workflowState.currentStep === 3 ? 'bg-purple-100 text-purple-800' :
-                  'bg-orange-100 text-orange-800'
+                  'bg-teal-100 text-teal-800'
                 }`}>
                   Étape {workflowState.currentStep}/4
                 </span>
@@ -1904,7 +1904,7 @@ const NouvellePeseePage: React.FC = () => {
                       />
                       {productsLoading && (
                         <div className="mt-2 flex items-center text-sm text-gray-500">
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-orange-500 mr-2"></div>
+                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-signal-teal mr-2"></div>
                           Chargement des produits...
                         </div>
                       )}
@@ -1921,7 +1921,7 @@ const NouvellePeseePage: React.FC = () => {
                       />
                       {conditionnementsLoading && (
                         <div className="mt-2 flex items-center text-sm text-gray-500">
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-orange-500 mr-2"></div>
+                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-signal-teal mr-2"></div>
                           Chargement des conditionnements...
                         </div>
                       )}
@@ -1977,7 +1977,7 @@ const NouvellePeseePage: React.FC = () => {
                               step="1"
                               value={formData.nbSacsDeclares || ''}
                               onChange={(e) => handleInputChange('nbSacsDeclares', parseInt(e.target.value) || 0)}
-                              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                               placeholder="Nombre de sacs déclarés"
                             />
                           </div>
@@ -1991,7 +1991,7 @@ const NouvellePeseePage: React.FC = () => {
                               step="0.01"
                               value={formData.poidsDeclares || ''}
                               onChange={(e) => handleInputChange('poidsDeclares', parseFloat(e.target.value) || 0)}
-                              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                               placeholder="Poids déclaré en kg"
                             />
                           </div>
@@ -2054,7 +2054,7 @@ const NouvellePeseePage: React.FC = () => {
                         handleNextStep();
                       }}
                       disabled={!canProceedToNextStepLocal(1)}
-                      className="px-6 py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="px-6 py-3 bg-signal-teal hover:bg-signal-teal-dark text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                       disabledMessage="Permission insuffisante pour créer une pesée"
                     >
                       <i className="fas fa-arrow-right mr-2"></i>Étape suivante
@@ -2093,10 +2093,10 @@ const NouvellePeseePage: React.FC = () => {
                       {/* Produit */}
                       <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-100">
                         <div className="flex items-center mb-2">
-                          <i className="fas fa-box text-orange-500 mr-2"></i>
+                          <i className="fas fa-box text-signal-teal mr-2"></i>
                           <span className="text-sm text-gray-600">Produit</span>
                         </div>
-                        <p className="text-orange-600 font-semibold text-base">
+                        <p className="text-signal-teal font-semibold text-base">
                           {currentWeighing?.produit_info?.nom || currentWeighing?.produit || formData.produit || ''}
                         </p>
                       </div>
@@ -2388,7 +2388,7 @@ const NouvellePeseePage: React.FC = () => {
                       permission={PERMISSIONS.WEIGHING_COMPLETE}
                       onClick={handleNextStep}
                       disabled={!canProceedToNextStep(3)}
-                      className="px-6 py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="px-6 py-3 bg-signal-teal hover:bg-signal-teal-dark text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                       disabledMessage="Permission insuffisante pour compléter une pesée"
                     >
                       <i className="fas fa-arrow-right mr-2"></i>Voir le ticket
@@ -2480,7 +2480,7 @@ const NouvellePeseePage: React.FC = () => {
                           </div>
                           <div>
                             <span className="text-gray-600">Poids tare:</span>
-                            <p className="font-semibold text-orange-600 text-lg">{getTicketData().tareWeight.toLocaleString()} kg</p>
+                            <p className="font-semibold text-signal-teal text-lg">{getTicketData().tareWeight.toLocaleString()} kg</p>
                           </div>
                           <div>
                             <span className="text-gray-600">Poids net:</span>
@@ -2620,7 +2620,7 @@ const NouvellePeseePage: React.FC = () => {
                             handleArchiveWeighing(true);
                           }
                         }}
-                        className="px-8 py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-colors flex items-center font-medium disabled:bg-gray-400 disabled:cursor-not-allowed"
+                        className="px-8 py-3 bg-signal-teal hover:bg-signal-teal-dark text-white rounded-lg transition-colors flex items-center font-medium disabled:bg-gray-400 disabled:cursor-not-allowed"
                         title={currentWeighing?.statut === 'ACHEVEE' || currentWeighing?.statut === 'COMPLETEE' 
                           ? 'Cette pesée est déjà archivée' 
                           : 'Archiver la pesée (verrouille les modifications)'}
@@ -2667,14 +2667,14 @@ const NouvellePeseePage: React.FC = () => {
                      loadPendingWeighingsCount(); // Rafraîchir le count avant d'ouvrir
                      setShowPendingWeighingsModal(true);
                    }}
-                   className="w-full px-4 py-3 bg-orange-50 hover:bg-orange-100 text-orange-700 rounded-lg transition-colors border border-orange-200 flex items-center justify-between"
+                   className="w-full px-4 py-3 bg-teal-50 hover:bg-teal-100 text-orange-700 rounded-lg transition-colors border border-orange-200 flex items-center justify-between"
                  >
                    <div className="flex items-center">
                      <i className="fas fa-clock mr-2"></i>
                      <span className="font-medium">Pesées en attente</span>
                    </div>
                    <div className="flex items-center">
-                     <span className="bg-orange-200 text-orange-800 px-2 py-1 rounded-full text-sm font-semibold">
+                     <span className="bg-orange-200 text-teal-800 px-2 py-1 rounded-full text-sm font-semibold">
                        {pendingWeighingsCount}
                      </span>
                      <i className="fas fa-chevron-right ml-2"></i>
@@ -2830,7 +2830,7 @@ const NouvellePeseePage: React.FC = () => {
 
                   {/* Analyse qualité si disponible */}
                   {qualityAnalysis && (
-                    <div className="bg-orange-50 rounded-lg p-4">
+                    <div className="bg-teal-50 rounded-lg p-4">
                       <h3 className="font-semibold text-gray-900 mb-3">Analyse Qualité</h3>
                       
                       {/* Paramètres de qualité */}
@@ -2873,8 +2873,8 @@ const NouvellePeseePage: React.FC = () => {
                             <div className="font-semibold text-lg text-blue-600">{formData.nbSacsRecond || 0}</div>
                           </div>
                           <div className="text-center">
-                            <div className="text-orange-600">Humides</div>
-                            <div className="font-semibold text-lg text-orange-600">{formData.nbSacsHumides || 0}</div>
+                            <div className="text-signal-teal">Humides</div>
+                            <div className="font-semibold text-lg text-signal-teal">{formData.nbSacsHumides || 0}</div>
                           </div>
                           <div className="text-center">
                             <div className="text-red-600">Déchirés</div>
@@ -3013,7 +3013,7 @@ const NouvellePeseePage: React.FC = () => {
                 </div>
 
                 {/* Analyse qualité */}
-                <div className="bg-orange-50 rounded-lg p-4">
+                <div className="bg-teal-50 rounded-lg p-4">
                   <h3 className="font-semibold text-gray-900 mb-3">Analyse qualité</h3>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
@@ -3069,7 +3069,7 @@ const NouvellePeseePage: React.FC = () => {
                 <PermissionButton
                   permission={PERMISSIONS.WEIGHING_EDIT}
                   onClick={handleTareSummaryReprendre}
-                  className="px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition-colors flex items-center"
+                  className="px-6 py-3 bg-teal-500 hover:bg-signal-teal text-white rounded-lg transition-colors flex items-center"
                   title="Annuler l'enregistrement et reprendre l'étape 3"
                   disabledMessage="Permission insuffisante pour modifier une pesée"
                 >

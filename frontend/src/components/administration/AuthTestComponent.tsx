@@ -142,7 +142,7 @@ const AuthTestComponent: React.FC = () => {
           <button
             onClick={testEndpoints}
             disabled={isTesting}
-            className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium bg-orange-100 text-orange-700 hover:bg-orange-200 transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium bg-teal-100 text-orange-700 hover:bg-orange-200 transition-colors disabled:opacity-50"
           >
             <MagnifyingGlassIcon className="h-4 w-4" />
             Tester Endpoints
@@ -160,7 +160,7 @@ const AuthTestComponent: React.FC = () => {
               type="text"
               value={testCredentials.username}
               onChange={(e) => setTestCredentials(prev => ({ ...prev, username: e.target.value }))}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
             />
           </div>
           <div>
@@ -169,7 +169,7 @@ const AuthTestComponent: React.FC = () => {
               type="password"
               value={testCredentials.password}
               onChange={(e) => setTestCredentials(prev => ({ ...prev, password: e.target.value }))}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
             />
           </div>
         </div>
@@ -217,7 +217,7 @@ const AuthTestComponent: React.FC = () => {
       {/* Indicateur de chargement */}
       {isTesting && (
         <div className="flex items-center justify-center py-8">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-signal-teal"></div>
           <span className="ml-3 text-gray-600">Test en cours...</span>
         </div>
       )}

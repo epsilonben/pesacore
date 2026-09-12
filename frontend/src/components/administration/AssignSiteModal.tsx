@@ -334,7 +334,7 @@ const AssignSiteModal: React.FC<AssignSiteModalProps> = ({
                 <select
                   value={selectedTenant}
                   onChange={(e) => setSelectedTenant(e.target.value ? Number(e.target.value) : '')}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                   required
                   disabled={loading}
                 >
@@ -368,7 +368,7 @@ const AssignSiteModal: React.FC<AssignSiteModalProps> = ({
               <select
                 value={selectedSite}
                 onChange={(e) => setSelectedSite(e.target.value ? Number(e.target.value) : '')}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                 required
                 disabled={loading}
               >
@@ -401,7 +401,7 @@ const AssignSiteModal: React.FC<AssignSiteModalProps> = ({
               <select
                 value={selectedRole}
                 onChange={(e) => setSelectedRole(e.target.value ? e.target.value : '')}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                 required
                 disabled={loading}
               >
@@ -489,18 +489,18 @@ const AssignSiteModal: React.FC<AssignSiteModalProps> = ({
           </div>
 
           {/* Option site par défaut */}
-          <div className="bg-orange-50 rounded-lg p-4 border border-orange-200">
+          <div className="bg-teal-50 rounded-lg p-4 border border-orange-200">
             <div className="flex items-start">
               <input
                 type="checkbox"
                 id="is_default"
                 checked={isDefault}
                 onChange={(e) => setIsDefault(e.target.checked)}
-                className="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded mt-1"
+                className="h-4 w-4 text-signal-teal focus:ring-signal-teal border-gray-300 rounded mt-1"
                 disabled={loading}
               />
               <div className="ml-3">
-                <label htmlFor="is_default" className="flex items-center text-sm font-medium text-orange-800">
+                <label htmlFor="is_default" className="flex items-center text-sm font-medium text-teal-800">
                   <StarIcon className="h-4 w-4 mr-2" />
                   Définir comme site par défaut
                 </label>
@@ -525,7 +525,7 @@ const AssignSiteModal: React.FC<AssignSiteModalProps> = ({
                   value="PERMANENTE"
                   checked={sessionType === 'PERMANENTE'}
                   onChange={(e) => setSessionType(e.target.value as SessionType)}
-                  className="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300"
+                  className="h-4 w-4 text-signal-teal focus:ring-signal-teal border-gray-300"
                 />
                 <span className="ml-2 text-sm text-gray-700">
                   <ClockIcon className="h-4 w-4 inline mr-1" />
@@ -539,7 +539,7 @@ const AssignSiteModal: React.FC<AssignSiteModalProps> = ({
                   value="TEMPORAIRE"
                   checked={sessionType === 'TEMPORAIRE'}
                   onChange={(e) => setSessionType(e.target.value as SessionType)}
-                  className="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300"
+                  className="h-4 w-4 text-signal-teal focus:ring-signal-teal border-gray-300"
                 />
                 <span className="ml-2 text-sm text-gray-700">
                   <CalendarIcon className="h-4 w-4 inline mr-1" />
@@ -600,11 +600,11 @@ const AssignSiteModal: React.FC<AssignSiteModalProps> = ({
               : selectedSite && selectedRole;
             
             return showSummary && (
-              <div className="bg-orange-50 rounded-lg p-4 border border-orange-200">
+              <div className="bg-teal-50 rounded-lg p-4 border border-orange-200">
                 <h4 className="text-sm font-medium text-orange-900 mb-3">
                   Résumé de l'assignation
                 </h4>
-                <div className="space-y-2 text-sm text-orange-800">
+                <div className="space-y-2 text-sm text-teal-800">
                   {/* Information du tenant pour les utilisateurs PLATFORM */}
                   {platformRoles.includes(userRole) && selectedTenant && (
                     <div className="flex items-center">
@@ -670,7 +670,7 @@ const AssignSiteModal: React.FC<AssignSiteModalProps> = ({
             <button
               type="submit"
               disabled={!canSubmit}
-              className="flex-1 rounded-xl px-4 py-2 text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+              className="flex-1 rounded-xl px-4 py-2 text-sm font-medium text-white bg-signal-teal hover:bg-signal-teal-dark disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
             >
               {isSubmitting ? (
                 <div className="flex items-center justify-center">

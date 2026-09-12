@@ -85,7 +85,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = ({ currentSite }) => {
           <h2 className="text-lg font-semibold text-gray-900">Statistiques du Dashboard</h2>
           <button
             onClick={handleRefresh}
-            className="p-2 text-orange-600 hover:text-orange-700 transition-colors"
+            className="p-2 text-signal-teal hover:text-signal-teal-dark transition-colors"
           >
             <RefreshCw className="w-5 h-5" />
           </button>
@@ -134,9 +134,9 @@ const DashboardStats: React.FC<DashboardStatsProps> = ({ currentSite }) => {
     {
       title: 'Sites Bloqués',
       value: stats.blockedSites,
-      icon: <AlertTriangle className="w-6 h-6 text-orange-600" />,
-      bgColor: 'bg-orange-100',
-      textColor: 'text-orange-600',
+      icon: <AlertTriangle className="w-6 h-6 text-signal-teal" />,
+      bgColor: 'bg-teal-100',
+      textColor: 'text-signal-teal',
       description: 'Sites suspendus'
     }
   ];

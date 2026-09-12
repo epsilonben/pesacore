@@ -3,12 +3,9 @@ Test settings for Pesacore API.
 """
 from .base import *
 
-# Database
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': 'test_db.sqlite3',
-    }
+# Use PostgreSQL in Docker so PostgreSQL-specific migrations can run.
+DATABASES['default']['TEST'] = {
+    'NAME': 'test_pont_bascule',
 }
 
 # Password hashers for faster tests
@@ -29,4 +26,4 @@ TEST_RUNNER = 'django.test.runner.DiscoverRunner'
 CORS_ALLOW_ALL_ORIGINS = True
 
 # Disable CSRF for tests
-CSRF_TRUSTED_ORIGINS = ['http://testserver'] 
+CSRF_TRUSTED_ORIGINS = ['http://testserver']

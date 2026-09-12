@@ -11,7 +11,7 @@ from rest_framework import status
 from sitesmgmt.models import Tenant, Site
 from sitesmgmt.models import UserSiteAssignment
 from accounts.models import Role
-from sitesmgmt.permissions import HasSiteContext, CanSwitchSite
+from sitesmgmt.permissions import CanManageSites, CanViewSiteStatistics
 
 User = get_user_model()
 
@@ -68,8 +68,14 @@ class MultiSiteTestCase(TestCase):
         )
         
         # Create user-site assignments
-        admin_role = Role.objects.get(name='SITE_ADMIN')
-        user_role = Role.objects.get(name='SITE_USER')
+        admin_role, _ = Role.objects.get_or_create(
+            name='SITE_ADMIN',
+            defaults={'description': 'Site administrator', 'is_active': True},
+        )
+        user_role, _ = Role.objects.get_or_create(
+            name='SITE_USER',
+            defaults={'description': 'Site user', 'is_active': True},
+        )
         
         self.user_site1 = UserSiteAssignment.objects.create(
             user=self.user1,
@@ -269,43 +275,34 @@ class ActiveSiteViewTest(MultiSiteTestCase):
 
 
 class PermissionTest(MultiSiteTestCase):
-    """Test custom permissions."""
-    
-    def test_has_site_context_permission(self):
-        """Test HasSiteContext permission."""
-        permission = HasSiteContext()
-        
-        # Mock request with active_site
-        class MockRequest:
-            def __init__(self, user, active_site):
-                self.user = user
-                self.active_site = active_site
-        
-        request = MockRequest(self.user1, self.site1)
-        
-        # Should have permission
-        self.assertTrue(permission.has_permission(request, None))
-        
-        # Should not have permission without active_site
-        request.active_site = None
-        self.assertFalse(permission.has_permission(request, None))
-    
-    def test_can_switch_site_permission(self):
-        """Test CanSwitchSite permission."""
-        permission = CanSwitchSite()
-        
+    """Test current site permission classes."""
+
+    def test_can_manage_sites_superuser(self):
+        """Superusers can manage sites."""
+        permission = CanManageSites()
+
         class MockRequest:
             def __init__(self, user):
                 self.user = user
-        
-        request = MockRequest(self.user1)
-        
-        # User1 has access to 2 sites, should be able to switch
+                self.method = 'GET'
+                self.active_tenant = None
+                self.active_site = None
+
+        request = MockRequest(self.admin_user)
         self.assertTrue(permission.has_permission(request, None))
-        
-        # User2 has no sites, should not be able to switch
-        request.user = self.user2
-        self.assertFalse(permission.has_permission(request, None))
+
+    def test_can_view_site_statistics_superuser(self):
+        """Superusers can view site statistics."""
+        permission = CanViewSiteStatistics()
+
+        class MockRequest:
+            def __init__(self, user):
+                self.user = user
+                self.active_tenant = None
+                self.active_site = None
+
+        request = MockRequest(self.admin_user)
+        self.assertTrue(permission.has_permission(request, None))
 
 
 class SiteStatisticsTest(MultiSiteTestCase):

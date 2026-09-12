@@ -157,7 +157,7 @@ const AddTrailerModal: React.FC<AddTrailerModalProps> = ({ isOpen, onClose, onSa
               type="text"
               value={formData.immatriculation ?? ''}
               onChange={(e) => handleInputChange('immatriculation', e.target.value.toUpperCase())}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                 errors.immatriculation ? 'border-red-300' : 'border-gray-300'
               }`}
               placeholder="12AB345CD"
@@ -175,7 +175,7 @@ const AddTrailerModal: React.FC<AddTrailerModalProps> = ({ isOpen, onClose, onSa
               type="text"
               value={formData.marque || ''}
               onChange={(e) => handleInputChange('marque', e.target.value)}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                 errors.marque ? 'border-red-300' : 'border-gray-300'
               }`}
               placeholder="Schmitz, Krone, Kögel..."
@@ -196,7 +196,7 @@ const AddTrailerModal: React.FC<AddTrailerModalProps> = ({ isOpen, onClose, onSa
               type="text"
               value={formData.modele || ''}
               onChange={(e) => handleInputChange('modele', e.target.value)}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                 errors.modele ? 'border-red-300' : 'border-gray-300'
               }`}
               placeholder="Cargo, Curtainsider, Box..."
@@ -213,7 +213,7 @@ const AddTrailerModal: React.FC<AddTrailerModalProps> = ({ isOpen, onClose, onSa
               type="number"
               value={formData.capacite || ''}
               onChange={(e) => handleInputChange('capacite', parseInt(e.target.value) || 0)}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                 errors.capacite ? 'border-red-300' : 'border-gray-300'
               }`}
               placeholder="24000"
@@ -235,7 +235,7 @@ const AddTrailerModal: React.FC<AddTrailerModalProps> = ({ isOpen, onClose, onSa
               type="text"
               value={formData.proprietaire || ''}
               onChange={(e) => handleInputChange('proprietaire', e.target.value)}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                 errors.proprietaire ? 'border-red-300' : 'border-gray-300'
               }`}
               placeholder="Nom du propriétaire"
@@ -252,7 +252,7 @@ const AddTrailerModal: React.FC<AddTrailerModalProps> = ({ isOpen, onClose, onSa
               type="number"
               value={formData.tare_theorique || ''}
               onChange={(e) => handleInputChange('tare_theorique', e.target.value ? parseInt(e.target.value) : undefined)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
               placeholder="3500"
               min="0"
             />
@@ -314,7 +314,7 @@ const AddTrailerModal: React.FC<AddTrailerModalProps> = ({ isOpen, onClose, onSa
                 step="0.1"
                 value={formData.longueur || ''}
                 onChange={(e) => handleInputChange('longueur', parseFloat(e.target.value) || 0)}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                   errors.longueur ? 'border-red-300' : 'border-gray-300'
                 }`}
                 placeholder="13.6"
@@ -333,7 +333,7 @@ const AddTrailerModal: React.FC<AddTrailerModalProps> = ({ isOpen, onClose, onSa
                 step="0.1"
                 value={formData.largeur || ''}
                 onChange={(e) => handleInputChange('largeur', parseFloat(e.target.value) || 0)}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                   errors.largeur ? 'border-red-300' : 'border-gray-300'
                 }`}
                 placeholder="2.55"
@@ -352,7 +352,7 @@ const AddTrailerModal: React.FC<AddTrailerModalProps> = ({ isOpen, onClose, onSa
                 step="0.1"
                 value={formData.hauteur || ''}
                 onChange={(e) => handleInputChange('hauteur', parseFloat(e.target.value) || 0)}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                   errors.hauteur ? 'border-red-300' : 'border-gray-300'
                 }`}
                 placeholder="2.7"
@@ -374,7 +374,7 @@ const AddTrailerModal: React.FC<AddTrailerModalProps> = ({ isOpen, onClose, onSa
             <select
               value={formData.statut}
               onChange={(e) => handleInputChange('statut', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
             >
               <option value="actif">Actif</option>
               <option value="maintenance">En maintenance</option>
@@ -388,7 +388,7 @@ const AddTrailerModal: React.FC<AddTrailerModalProps> = ({ isOpen, onClose, onSa
             <textarea
               value={formData.notes || ''}
               onChange={(e) => handleInputChange('notes', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
               placeholder="Notes additionnelles..."
               rows={3}
             />
@@ -406,7 +406,7 @@ const AddTrailerModal: React.FC<AddTrailerModalProps> = ({ isOpen, onClose, onSa
           </button>
           <button
             type="submit"
-            className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
+            className="px-4 py-2 bg-signal-teal text-white rounded-lg hover:bg-signal-teal-dark transition-colors"
           >
             Ajouter la remorque
           </button>
@@ -439,7 +439,7 @@ const AddTrailerModal: React.FC<AddTrailerModalProps> = ({ isOpen, onClose, onSa
                   required
                   value={newVehicleData.immatriculation}
                   onChange={(e) => handleNewVehicleInputChange('immatriculation', e.target.value.toUpperCase())}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                   placeholder="12AB345CD"
                 />
               </div>
@@ -453,7 +453,7 @@ const AddTrailerModal: React.FC<AddTrailerModalProps> = ({ isOpen, onClose, onSa
                     type="text"
                     value={newVehicleData.marque}
                     onChange={(e) => handleNewVehicleInputChange('marque', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                     placeholder="Mercedes"
                   />
                 </div>
@@ -465,7 +465,7 @@ const AddTrailerModal: React.FC<AddTrailerModalProps> = ({ isOpen, onClose, onSa
                     type="text"
                     value={newVehicleData.modele}
                     onChange={(e) => handleNewVehicleInputChange('modele', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                     placeholder="Actros"
                   />
                 </div>
@@ -481,7 +481,7 @@ const AddTrailerModal: React.FC<AddTrailerModalProps> = ({ isOpen, onClose, onSa
                     min="0"
                     value={newVehicleData.capacite || ''}
                     onChange={(e) => handleNewVehicleInputChange('capacite', parseInt(e.target.value) || 0)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                     placeholder="24000"
                   />
                 </div>
@@ -494,7 +494,7 @@ const AddTrailerModal: React.FC<AddTrailerModalProps> = ({ isOpen, onClose, onSa
                     min="1"
                     value={newVehicleData.nombre_passages || ''}
                     onChange={(e) => handleNewVehicleInputChange('nombre_passages', parseInt(e.target.value) || 2)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                     placeholder="2"
                   />
                 </div>
@@ -508,7 +508,7 @@ const AddTrailerModal: React.FC<AddTrailerModalProps> = ({ isOpen, onClose, onSa
                   type="text"
                   value={newVehicleData.proprietaire}
                   onChange={(e) => handleNewVehicleInputChange('proprietaire', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                   placeholder="Nom du propriétaire"
                 />
               </div>
@@ -523,7 +523,7 @@ const AddTrailerModal: React.FC<AddTrailerModalProps> = ({ isOpen, onClose, onSa
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
+                  className="px-4 py-2 bg-signal-teal text-white rounded-lg hover:bg-signal-teal-dark transition-colors"
                 >
                   Ajouter le véhicule
                 </button>

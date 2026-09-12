@@ -16,7 +16,7 @@ const AddButton: React.FC<AddButtonProps> = ({ onClick, tooltip = "Ajouter un no
         onClick={onClick}
         onMouseEnter={() => setShowTooltip(true)}
         onMouseLeave={() => setShowTooltip(false)}
-        className={`w-8 h-8 bg-orange-500 text-white rounded flex items-center justify-center hover:bg-orange-600 transition-colors ${className}`}
+        className={`w-8 h-8 bg-teal-500 text-white rounded flex items-center justify-center hover:bg-signal-teal transition-colors ${className}`}
         title={tooltip}
       >
         <i className="fas fa-plus text-xs"></i>

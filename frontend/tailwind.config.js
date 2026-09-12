@@ -10,11 +10,13 @@ export default {
         // Pesacore brand palette
         'core-navy': '#102A43',
         'signal-teal': '#13B8A6',
+        'signal-teal-dark': '#0E9A8B',
         'light-mist': '#F3F6F5',
+        // Secondary accent only (logos / highlights) — not for primary buttons
         'accent-amber': '#E9A23B',
-        // Legacy aliases mapped to new identity
+        // Legacy aliases → primary CTA is teal, not orange
         'forest-green': '#13B8A6',
-        'bright-orange': '#E9A23B',
+        'bright-orange': '#13B8A6',
         'light-gray': '#F3F6F5',
         'pure-white': '#FFFFFF',
         'dark-black': '#102A43'

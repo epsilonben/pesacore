@@ -417,7 +417,7 @@ const SettingsPage: React.FC = () => {
                 onChange={(e) => setSecuritySettings(prev => ({...prev, two_factor_auth: e.target.checked}))}
                 className="sr-only peer" 
               />
-              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-bright-orange rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-bright-orange"></div>
+              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-signal-teal rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-signal-teal"></div>
             </label>
           </div>
           <div className="flex items-center justify-between p-4 bg-light-gray rounded-lg">
@@ -432,7 +432,7 @@ const SettingsPage: React.FC = () => {
                 onChange={(e) => setSecuritySettings(prev => ({...prev, multiple_sessions: e.target.checked}))}
                 className="sr-only peer" 
               />
-              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-bright-orange rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-bright-orange"></div>
+              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-signal-teal rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-signal-teal"></div>
             </label>
           </div>
         </div>
@@ -485,7 +485,7 @@ const SettingsPage: React.FC = () => {
                 onChange={(e) => setNotificationSettings(prev => ({...prev, daily_reports: e.target.checked}))}
                 className="sr-only peer" 
               />
-              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-bright-orange rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-bright-orange"></div>
+              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-signal-teal rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-signal-teal"></div>
             </label>
           </div>
           <div className="flex items-center justify-between p-4 bg-light-gray rounded-lg">
@@ -500,7 +500,7 @@ const SettingsPage: React.FC = () => {
                 onChange={(e) => setNotificationSettings(prev => ({...prev, stock_alerts: e.target.checked}))}
                 className="sr-only peer" 
               />
-              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-bright-orange rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-bright-orange"></div>
+              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-signal-teal rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-signal-teal"></div>
             </label>
           </div>
           <div className="flex items-center justify-between p-4 bg-light-gray rounded-lg">
@@ -515,7 +515,7 @@ const SettingsPage: React.FC = () => {
                 onChange={(e) => setNotificationSettings(prev => ({...prev, quality_alerts: e.target.checked}))}
                 className="sr-only peer" 
               />
-              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-bright-orange rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-bright-orange"></div>
+              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-signal-teal rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-signal-teal"></div>
             </label>
           </div>
         </div>
@@ -700,7 +700,7 @@ const SettingsPage: React.FC = () => {
                         type="checkbox"
                         checked={standard.acceptedQualities.includes(quality)}
                         onChange={() => toggleAcceptedQuality(standard.id, quality)}
-                        className="rounded border-gray-300 text-orange-500 focus:ring-orange-500"
+                        className="rounded border-gray-300 text-signal-teal focus:ring-signal-teal"
                       />
                       <span className="text-sm capitalize font-medium">{quality}</span>
                     </label>
@@ -762,7 +762,7 @@ const SettingsPage: React.FC = () => {
         case 'Critique':
           return 'text-red-600 bg-red-100 border-red-200';
         case 'Haute':
-          return 'text-orange-600 bg-orange-100 border-orange-200';
+          return 'text-signal-teal bg-teal-100 border-orange-200';
         case 'Moyenne':
           return 'text-yellow-600 bg-yellow-100 border-yellow-200';
         case 'Faible':
@@ -837,14 +837,14 @@ const SettingsPage: React.FC = () => {
             
             <div className="bg-gradient-to-br from-orange-50 to-orange-100 border border-orange-200 rounded-lg p-4">
               <div className="flex items-center">
-                <div className="w-10 h-10 bg-orange-500 rounded-lg flex items-center justify-center mr-3">
+                <div className="w-10 h-10 bg-teal-500 rounded-lg flex items-center justify-center mr-3">
                   <i className="fas fa-exclamation-circle text-white"></i>
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-orange-800">
+                  <p className="text-2xl font-bold text-teal-800">
                     {motifs.filter(m => m.criticite === 'Haute').length}
                   </p>
-                  <p className="text-sm text-orange-600">Haute priorité</p>
+                  <p className="text-sm text-signal-teal">Haute priorité</p>
                 </div>
               </div>
             </div>
@@ -904,7 +904,7 @@ const SettingsPage: React.FC = () => {
           
           {motifsLoading ? (
             <div className="p-8 text-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500 mx-auto mb-4"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-signal-teal mx-auto mb-4"></div>
               <p className="text-gray-600">Chargement des motifs...</p>
             </div>
           ) : motifsError ? (
@@ -920,7 +920,7 @@ const SettingsPage: React.FC = () => {
                 <div
                   key={motif.id}
                   className={`p-4 hover:bg-gray-50 cursor-pointer transition-colors ${
-                    selectedMotif === motif.id ? 'bg-orange-50 border-r-4 border-orange-500' : ''
+                    selectedMotif === motif.id ? 'bg-teal-50 border-r-4 border-signal-teal' : ''
                   }`}
                   onClick={() => setSelectedMotif(motif.id)}
                 >
@@ -1027,7 +1027,7 @@ const SettingsPage: React.FC = () => {
                 onChange={(e) => setSystemSettings(prev => ({...prev, maintenance_mode: e.target.checked}))}
                 className="sr-only peer" 
               />
-              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-bright-orange rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-bright-orange"></div>
+              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-signal-teal rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-signal-teal"></div>
             </label>
           </div>
         </div>
@@ -1046,12 +1046,12 @@ const SettingsPage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="group p-6 border-2 border-dashed border-gray-300 rounded-xl text-center hover:border-orange-400 hover:bg-gradient-to-br hover:from-orange-50 hover:to-orange-100 transition-all duration-200 cursor-pointer transform hover:scale-105 shadow-sm hover:shadow-lg"
                onClick={() => navigate('/config/ponts-bascule')}>
-            <ScaleIcon className="h-12 w-12 text-gray-400 group-hover:text-orange-500 mx-auto mb-4 transition-colors" />
-            <h4 className="font-medium text-dark-black mb-2 group-hover:text-orange-700 transition-colors">Gérer les Ponts Bascule</h4>
-            <p className="text-sm text-gray-600 group-hover:text-orange-600 transition-colors">
+            <ScaleIcon className="h-12 w-12 text-gray-400 group-hover:text-signal-teal mx-auto mb-4 transition-colors" />
+            <h4 className="font-medium text-dark-black mb-2 group-hover:text-signal-teal-dark transition-colors">Gérer les Ponts Bascule</h4>
+            <p className="text-sm text-gray-600 group-hover:text-signal-teal transition-colors">
               Configurer les adresses IP, ports, et paramètres de communication
             </p>
-            <div className="mt-4 inline-flex items-center text-orange-600 group-hover:text-orange-700 font-medium transition-colors">
+            <div className="mt-4 inline-flex items-center text-signal-teal group-hover:text-signal-teal-dark font-medium transition-colors">
               Accéder à la configuration
               <ArrowLeftIcon className="h-4 w-4 ml-2 rotate-180 group-hover:translate-x-1 transition-transform" />
             </div>
@@ -1069,7 +1069,7 @@ const SettingsPage: React.FC = () => {
                 <span>Pont Entrée - 192.168.1.101:8080</span>
               </div>
               <div className="flex items-center space-x-2">
-                <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
+                <div className="w-2 h-2 bg-teal-500 rounded-full"></div>
                 <span>Pont Sortie - 192.168.1.102:9091</span>
               </div>
             </div>
@@ -1208,7 +1208,7 @@ const SettingsPage: React.FC = () => {
                     onClick={() => setActiveTab(tab.id)}
                     className={`w-full flex items-center space-x-3 p-3 rounded-lg text-left transition-colors ${
                       activeTab === tab.id
-                        ? 'bg-bright-orange text-white'
+                        ? 'bg-signal-teal text-white'
                         : 'text-gray-600 hover:bg-gray-100'
                     }`}
                   >

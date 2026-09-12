@@ -277,7 +277,7 @@ const StoreManagement: React.FC = () => {
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-signal-teal"></div>
       </div>
     );
   }
@@ -296,7 +296,7 @@ const StoreManagement: React.FC = () => {
             setEditingStore(null);
             setShowModal(true);
           }}
-          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-orange-600 hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500"
+          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-signal-teal hover:bg-signal-teal-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-signal-teal"
         >
           <PlusIcon className="h-4 w-4 mr-2" />
           Nouveau Magasin
@@ -313,13 +313,13 @@ const StoreManagement: React.FC = () => {
               placeholder="Rechercher..."
               value={searchTerm}
               onChange={(e) => handleSearchChange(e.target.value)}
-              className="pl-10 w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              className="pl-10 w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent"
             />
           </div>
           <select
             value={filterType}
             onChange={(e) => handleFilterChange('type', e.target.value)}
-            className="border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+            className="border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent"
           >
             <option value="">Tous les types</option>
             {storeTypes.map(type => (
@@ -329,7 +329,7 @@ const StoreManagement: React.FC = () => {
           <select
             value={filterStatus}
             onChange={(e) => handleFilterChange('status', e.target.value)}
-            className="border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+            className="border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent"
           >
             <option value="">Tous les statuts</option>
             {statusOptions.map(status => (
@@ -371,7 +371,7 @@ const StoreManagement: React.FC = () => {
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="flex items-center">
                       <div className="flex-shrink-0 h-10 w-10">
-                        <div className="h-10 w-10 rounded-full bg-orange-100 flex items-center justify-center">
+                        <div className="h-10 w-10 rounded-full bg-teal-100 flex items-center justify-center">
                           {getStoreIcon(store.type_magasin)}
                         </div>
                       </div>
@@ -415,7 +415,7 @@ const StoreManagement: React.FC = () => {
                     <div className="flex space-x-2">
                       <button
                         onClick={() => handleEdit(store)}
-                        className="text-orange-600 hover:text-orange-900"
+                        className="text-signal-teal hover:text-signal-teal-dark"
                       >
                         <PencilIcon className="h-4 w-4" />
                       </button>
@@ -447,7 +447,7 @@ const StoreManagement: React.FC = () => {
                             setEditingStore(null);
                             setShowModal(true);
                           }}
-                          className="mt-4 inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-orange-600 hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500"
+                          className="mt-4 inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-signal-teal hover:bg-signal-teal-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-signal-teal"
                         >
                           <PlusIcon className="h-5 w-5 mr-2" />
                           Ajouter un magasin
@@ -517,7 +517,7 @@ const StoreManagement: React.FC = () => {
                         onClick={() => handlePageChange(pageNum)}
                         className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${
                           pageNum === currentPage
-                            ? 'z-10 bg-orange-50 border-orange-500 text-orange-600'
+                            ? 'z-10 bg-teal-50 border-signal-teal text-signal-teal'
                             : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
                         }`}
                       >
@@ -566,7 +566,7 @@ const StoreManagement: React.FC = () => {
                       required
                       value={formData.nom}
                       onChange={(e) => setFormData({...formData, nom: e.target.value})}
-                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                     />
                   </div>
                   <div>
@@ -576,7 +576,7 @@ const StoreManagement: React.FC = () => {
                       required
                       value={formData.code}
                       onChange={(e) => setFormData({...formData, code: e.target.value})}
-                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                     />
                   </div>
                 </div>
@@ -587,7 +587,7 @@ const StoreManagement: React.FC = () => {
                     <select
                       value={formData.type_magasin}
                       onChange={(e) => setFormData({...formData, type_magasin: e.target.value})}
-                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                     >
                       {storeTypes.map(type => (
                         <option key={type.value} value={type.value}>{type.label}</option>
@@ -599,7 +599,7 @@ const StoreManagement: React.FC = () => {
                     <select
                       value={formData.statut}
                       onChange={(e) => setFormData({...formData, statut: e.target.value})}
-                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                     >
                       {statusOptions.map(status => (
                         <option key={status.value} value={status.value}>{status.label}</option>
@@ -614,7 +614,7 @@ const StoreManagement: React.FC = () => {
                     rows={2}
                     value={formData.adresse}
                     onChange={(e) => setFormData({...formData, adresse: e.target.value})}
-                    className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                    className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                   />
                 </div>
 
@@ -625,7 +625,7 @@ const StoreManagement: React.FC = () => {
                       type="text"
                       value={formData.ville}
                       onChange={(e) => setFormData({...formData, ville: e.target.value})}
-                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                     />
                   </div>
                   <div>
@@ -634,7 +634,7 @@ const StoreManagement: React.FC = () => {
                       type="text"
                       value={formData.region}
                       onChange={(e) => setFormData({...formData, region: e.target.value})}
-                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                     />
                   </div>
                   <div>
@@ -643,7 +643,7 @@ const StoreManagement: React.FC = () => {
                       type="text"
                       value={formData.code_postal}
                       onChange={(e) => setFormData({...formData, code_postal: e.target.value})}
-                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                     />
                   </div>
                 </div>
@@ -656,7 +656,7 @@ const StoreManagement: React.FC = () => {
                       step="0.01"
                       value={formData.capacite_maximale || ''}
                       onChange={(e) => setFormData({...formData, capacite_maximale: parseFloat(e.target.value) || undefined})}
-                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                     />
                   </div>
                   <div>
@@ -666,7 +666,7 @@ const StoreManagement: React.FC = () => {
                       step="0.01"
                       value={formData.surface || ''}
                       onChange={(e) => setFormData({...formData, surface: parseFloat(e.target.value) || undefined})}
-                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                     />
                   </div>
                   <div>
@@ -676,7 +676,7 @@ const StoreManagement: React.FC = () => {
                       step="0.01"
                       value={formData.hauteur || ''}
                       onChange={(e) => setFormData({...formData, hauteur: parseFloat(e.target.value) || undefined})}
-                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                     />
                   </div>
                 </div>
@@ -688,7 +688,7 @@ const StoreManagement: React.FC = () => {
                       rows={3}
                       value={formData.equipements}
                       onChange={(e) => setFormData({...formData, equipements: e.target.value})}
-                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                     />
                   </div>
                   <div>
@@ -697,7 +697,7 @@ const StoreManagement: React.FC = () => {
                       rows={3}
                       value={formData.installations}
                       onChange={(e) => setFormData({...formData, installations: e.target.value})}
-                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                     />
                   </div>
                 </div>
@@ -709,7 +709,7 @@ const StoreManagement: React.FC = () => {
                       type="text"
                       value={formData.responsable_nom}
                       onChange={(e) => setFormData({...formData, responsable_nom: e.target.value})}
-                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                     />
                   </div>
                   <div>
@@ -718,7 +718,7 @@ const StoreManagement: React.FC = () => {
                       type="tel"
                       value={formData.responsable_telephone}
                       onChange={(e) => setFormData({...formData, responsable_telephone: e.target.value})}
-                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                     />
                   </div>
                   <div>
@@ -727,7 +727,7 @@ const StoreManagement: React.FC = () => {
                       type="email"
                       value={formData.responsable_email}
                       onChange={(e) => setFormData({...formData, responsable_email: e.target.value})}
-                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                     />
                   </div>
                 </div>
@@ -738,7 +738,7 @@ const StoreManagement: React.FC = () => {
                     rows={2}
                     value={formData.horaires_ouverture}
                     onChange={(e) => setFormData({...formData, horaires_ouverture: e.target.value})}
-                    className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                    className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                   />
                 </div>
 
@@ -748,7 +748,7 @@ const StoreManagement: React.FC = () => {
                     rows={3}
                     value={formData.notes}
                     onChange={(e) => setFormData({...formData, notes: e.target.value})}
-                    className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                    className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                   />
                 </div>
 
@@ -758,7 +758,7 @@ const StoreManagement: React.FC = () => {
                     id="est_operational"
                     checked={formData.est_operational}
                     onChange={(e) => setFormData({...formData, est_operational: e.target.checked})}
-                    className="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded"
+                    className="h-4 w-4 text-signal-teal focus:ring-signal-teal border-gray-300 rounded"
                   />
                   <label htmlFor="est_operational" className="ml-2 block text-sm text-gray-900">
                     Magasin opérationnel
@@ -769,13 +769,13 @@ const StoreManagement: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowModal(false)}
-                    className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500"
+                    className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-signal-teal"
                   >
                     Annuler
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500"
+                    className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-signal-teal hover:bg-signal-teal-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-signal-teal"
                   >
                     {editingStore ? 'Modifier' : 'Créer'}
                   </button>

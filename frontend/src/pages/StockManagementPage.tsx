@@ -1250,8 +1250,8 @@ const StockManagementPage: React.FC = () => {
           
         <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
             <div className="flex items-center">
-            <div className="p-3 bg-orange-100 rounded-lg">
-              <BuildingOfficeIcon className="h-6 w-6 text-orange-600" />
+            <div className="p-3 bg-teal-100 rounded-lg">
+              <BuildingOfficeIcon className="h-6 w-6 text-signal-teal" />
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-600">Entrepôts</p>
@@ -1482,7 +1482,7 @@ const StockManagementPage: React.FC = () => {
                             setSelectedStock(item);
                             setShowEditThresholdsModal(true);
                           }}
-                          className="text-orange-600 hover:text-orange-900 p-1"
+                          className="text-signal-teal hover:text-signal-teal-dark p-1"
                           title="Modifier les seuils"
                         >
                           <PencilIcon className="h-4 w-4" />
@@ -1634,7 +1634,7 @@ const StockManagementPage: React.FC = () => {
             }`}
           >
             <div className="text-center">
-              <CubeIcon className="h-8 w-8 mx-auto mb-2 text-orange-600" />
+              <CubeIcon className="h-8 w-8 mx-auto mb-2 text-signal-teal" />
               <h4 className="font-medium text-gray-900">Enregistrements Détaillés</h4>
               <p className="text-sm text-gray-600">Suivi détaillé par camion</p>
             </div>
@@ -1688,7 +1688,7 @@ const StockManagementPage: React.FC = () => {
             {/* Tableau des mouvements */}
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-orange-100">
+                <thead className="bg-teal-100">
                   <tr>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stock Initial (KG)</th>
@@ -2036,7 +2036,7 @@ const StockManagementPage: React.FC = () => {
               </button>
               <Link 
                 to="/stocks"
-                className="px-6 py-3 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors flex items-center font-medium"
+                className="px-6 py-3 bg-signal-teal text-white rounded-lg hover:bg-signal-teal-dark transition-colors flex items-center font-medium"
               >
                 <ArrowRightIcon className="h-5 w-5 mr-2" />
                 Nouveau mouvement

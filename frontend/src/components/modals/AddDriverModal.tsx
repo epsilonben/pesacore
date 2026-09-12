@@ -139,7 +139,7 @@ const AddDriverModal: React.FC<AddDriverModalProps> = ({ isOpen, onClose, onSave
               type="text"
               value={formData.nom}
               onChange={(e) => handleInputChange('nom', e.target.value)}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                 errors.nom ? 'border-red-300' : 'border-gray-300'
               }`}
               placeholder="Nom du chauffeur"
@@ -156,7 +156,7 @@ const AddDriverModal: React.FC<AddDriverModalProps> = ({ isOpen, onClose, onSave
               type="text"
               value={formData.prenom}
               onChange={(e) => handleInputChange('prenom', e.target.value)}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                 errors.prenom ? 'border-red-300' : 'border-gray-300'
               }`}
               placeholder="Prénom du chauffeur"
@@ -176,7 +176,7 @@ const AddDriverModal: React.FC<AddDriverModalProps> = ({ isOpen, onClose, onSave
             <select
               value={formData.permis}
               onChange={(e) => handleInputChange('permis', e.target.value)}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                 errors.permis ? 'border-red-300' : 'border-gray-300'
               }`}
             >
@@ -203,7 +203,7 @@ const AddDriverModal: React.FC<AddDriverModalProps> = ({ isOpen, onClose, onSave
               type="tel"
               value={formData.telephone}
               onChange={(e) => handleInputChange('telephone', e.target.value)}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                 errors.telephone ? 'border-red-300' : 'border-gray-300'
               }`}
               placeholder="01 23 45 67 89"
@@ -223,7 +223,7 @@ const AddDriverModal: React.FC<AddDriverModalProps> = ({ isOpen, onClose, onSave
             type="email"
             value={formData.email}
             onChange={(e) => handleInputChange('email', e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
             placeholder="chauffeur@email.com"
           />
         </div>
@@ -238,7 +238,7 @@ const AddDriverModal: React.FC<AddDriverModalProps> = ({ isOpen, onClose, onSave
             value={formData.nombre_livraisons}
             onChange={(e) => handleInputChange('nombre_livraisons', parseInt(e.target.value) || 0)}
             min="0"
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
             placeholder="0"
           />
         </div>
@@ -256,13 +256,13 @@ const AddDriverModal: React.FC<AddDriverModalProps> = ({ isOpen, onClose, onSave
                 {selectedVehicles.map((vehicle) => (
                   <span
                     key={vehicle.id}
-                    className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-800"
+                    className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-teal-100 text-teal-800"
                   >
                     {vehicle.immatriculation}
                     <button
                       type="button"
                       onClick={() => handleRemoveVehicle(vehicle.id)}
-                      className="ml-2 text-orange-600 hover:text-orange-800"
+                      className="ml-2 text-signal-teal hover:text-teal-800"
                     >
                       ×
                     </button>
@@ -276,7 +276,7 @@ const AddDriverModal: React.FC<AddDriverModalProps> = ({ isOpen, onClose, onSave
           <button
             type="button"
             onClick={() => setShowVehicleSelector(!showVehicleSelector)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-left text-sm text-gray-700 hover:bg-gray-50 focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-left text-sm text-gray-700 hover:bg-gray-50 focus:ring-2 focus:ring-signal-teal focus:border-transparent"
           >
             {showVehicleSelector ? 'Masquer la liste des véhicules' : 'Sélectionner des véhicules'}
             <span className="float-right text-gray-400">
@@ -294,7 +294,7 @@ const AddDriverModal: React.FC<AddDriverModalProps> = ({ isOpen, onClose, onSave
                   placeholder="Rechercher un véhicule (immatriculation, marque, modèle)..."
                   value={vehicleSearchTerm}
                   onChange={(e) => setVehicleSearchTerm(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                 />
               </div>
 
@@ -302,7 +302,7 @@ const AddDriverModal: React.FC<AddDriverModalProps> = ({ isOpen, onClose, onSave
               <div className="max-h-60 overflow-y-auto">
                 {loadingVehicles ? (
                   <div className="text-center py-4">
-                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-orange-500 mx-auto"></div>
+                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-signal-teal mx-auto"></div>
                     <span className="text-sm text-gray-500">Chargement des véhicules...</span>
                   </div>
                 ) : filteredVehicles.length === 0 ? (
@@ -315,14 +315,14 @@ const AddDriverModal: React.FC<AddDriverModalProps> = ({ isOpen, onClose, onSave
                       <label
                         key={vehicle.id}
                         className={`flex items-center space-x-3 p-3 cursor-pointer hover:bg-gray-50 ${
-                          (formData.camions ?? []).includes(vehicle.id) ? 'bg-orange-50' : ''
+                          (formData.camions ?? []).includes(vehicle.id) ? 'bg-teal-50' : ''
                         }`}
                       >
                         <input
                           type="checkbox"
                           checked={(formData.camions ?? []).includes(vehicle.id)}
                           onChange={() => handleVehicleToggle(vehicle.id)}
-                          className="rounded border-gray-300 text-orange-600 focus:ring-orange-500"
+                          className="rounded border-gray-300 text-signal-teal focus:ring-signal-teal"
                         />
                         <div className="flex-1">
                           <div className="text-sm font-medium text-gray-900">
@@ -356,7 +356,7 @@ const AddDriverModal: React.FC<AddDriverModalProps> = ({ isOpen, onClose, onSave
           </button>
           <button
             type="submit"
-            className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
+            className="px-4 py-2 bg-signal-teal text-white rounded-lg hover:bg-signal-teal-dark transition-colors"
           >
             Ajouter le chauffeur
           </button>

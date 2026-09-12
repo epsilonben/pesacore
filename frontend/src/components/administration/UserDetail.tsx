@@ -437,7 +437,7 @@ const UserDetail: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-signal-teal mx-auto mb-4"></div>
           <p className="text-gray-600">Chargement des données utilisateur...</p>
           <p className="text-sm text-gray-500 mt-2">ID: {userId}</p>
         </div>
@@ -452,7 +452,7 @@ const UserDetail: React.FC = () => {
           <h2 className="text-xl font-semibold text-gray-900 mb-2">Utilisateur non trouvé</h2>
           <Link
             to="/administration/users"
-            className="text-orange-600 hover:text-orange-700"
+            className="text-signal-teal hover:text-signal-teal-dark"
           >
             Retour à la liste
           </Link>
@@ -532,7 +532,7 @@ const UserDetail: React.FC = () => {
               >
                 <ArrowLeftIcon className="h-5 w-5" />
               </Link>
-              <UserIcon className="w-8 h-8 text-orange-500 mr-3" />
+              <UserIcon className="w-8 h-8 text-signal-teal mr-3" />
               <div>
                 <h1 className="text-2xl font-bold text-gray-900">{user.name}</h1>
                 <div className="flex items-center gap-3 text-sm text-gray-600">
@@ -593,7 +593,7 @@ const UserDetail: React.FC = () => {
                 onClick={() => setActiveTab(tab.id as TabType)}
                 className={`flex items-center space-x-2 py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
                   activeTab === tab.id
-                    ? 'border-orange-500 text-orange-600'
+                    ? 'border-signal-teal text-signal-teal'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 }`}
               >
@@ -614,8 +614,8 @@ const UserDetail: React.FC = () => {
               <div className="lg:col-span-1">
                 <div className="bg-white rounded-xl shadow-sm p-6">
                   <div className="text-center">
-                    <div className="w-32 h-32 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <UserIcon className="h-16 w-16 text-orange-500" />
+                    <div className="w-32 h-32 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <UserIcon className="h-16 w-16 text-signal-teal" />
                     </div>
                     <h3 className="text-lg font-medium text-gray-900 mb-2">{user.name}</h3>
                     <p className="text-sm text-gray-500">@{user.username}</p>
@@ -633,7 +633,7 @@ const UserDetail: React.FC = () => {
                     ) : (
                       <p className="mt-2 text-xs text-gray-400">Aucun rôle assigné</p>
                     )}
-                    <button className="mt-3 inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium bg-orange-100 text-orange-700 hover:bg-orange-200 transition-colors">
+                    <button className="mt-3 inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium bg-teal-100 text-orange-700 hover:bg-orange-200 transition-colors">
                       <PencilIcon className="h-4 w-4" />
                       Modifier la photo
                     </button>
@@ -763,7 +763,7 @@ const UserDetail: React.FC = () => {
                    <h3 className="text-lg font-medium text-gray-900">Sites assignés et rôles</h3>
                    <button 
                      onClick={openAssignSiteModal}
-                     className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium bg-orange-100 text-orange-700 hover:bg-orange-200 transition-colors"
+                     className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium bg-teal-100 text-orange-700 hover:bg-orange-200 transition-colors"
                    >
                      <PlusIcon className="h-4 w-4" />
                      Assigner un site
@@ -788,7 +788,7 @@ const UserDetail: React.FC = () => {
                              {site.role}
                            </span>
                            {site.is_default && (
-                             <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
+                             <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-teal-100 text-teal-800">
                                Site par défaut
                              </span>
                            )}
@@ -805,7 +805,7 @@ const UserDetail: React.FC = () => {
                      <p className="text-sm text-gray-500">Aucun site assigné</p>
                      <button 
                        onClick={openAssignSiteModal}
-                       className="mt-2 inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium bg-orange-100 text-orange-700 hover:bg-orange-200 transition-colors"
+                       className="mt-2 inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium bg-teal-100 text-orange-700 hover:bg-orange-200 transition-colors"
                      >
                        <PlusIcon className="h-4 w-4" />
                        Assigner un site
@@ -825,7 +825,7 @@ const UserDetail: React.FC = () => {
 
               {historyLoading ? (
                 <div className="text-center py-8">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500 mx-auto mb-3"></div>
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-signal-teal mx-auto mb-3"></div>
                   <p className="text-sm text-gray-500">Chargement de l'historique...</p>
                 </div>
               ) : historyError ? (
@@ -905,7 +905,7 @@ const UserDetail: React.FC = () => {
 
               {historyLoading ? (
                 <div className="text-center py-8">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500 mx-auto mb-3"></div>
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-signal-teal mx-auto mb-3"></div>
                   <p className="text-sm text-gray-500">Chargement de l'historique...</p>
                 </div>
               ) : historyError ? (
@@ -996,7 +996,7 @@ const UserDetail: React.FC = () => {
               value={blockReason}
               onChange={(e) => setBlockReason(e.target.value)}
               placeholder="Expliquez la raison du blocage..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
               rows={3}
               required
             />

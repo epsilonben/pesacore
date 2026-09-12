@@ -69,8 +69,8 @@ const PackagingDetailsModal: React.FC<PackagingDetailsModalProps> = ({ isOpen, o
         {/* En-tête avec nom et statut */}
         <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
           <div className="flex items-center space-x-3">
-                         <div className="p-2 bg-orange-100 rounded-lg">
-               <CubeIcon className="w-6 h-6 text-orange-600" />
+                         <div className="p-2 bg-teal-100 rounded-lg">
+               <CubeIcon className="w-6 h-6 text-signal-teal" />
              </div>
             <div>
               <h3 className="text-lg font-semibold text-gray-900">{packaging.nom}</h3>
@@ -128,9 +128,9 @@ const PackagingDetailsModal: React.FC<PackagingDetailsModalProps> = ({ isOpen, o
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Poids de tare</label>
-              <div className="flex items-center space-x-2 p-3 bg-orange-50 rounded-lg">
-                <ScaleIcon className="w-5 h-5 text-orange-600" />
-                <span className="text-sm font-medium text-orange-800">
+              <div className="flex items-center space-x-2 p-3 bg-teal-50 rounded-lg">
+                <ScaleIcon className="w-5 h-5 text-signal-teal" />
+                <span className="text-sm font-medium text-teal-800">
                   {packaging.poids_tare ? `${packaging.poids_tare} kg` : 'Non défini'}
                 </span>
               </div>

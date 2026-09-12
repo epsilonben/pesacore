@@ -80,7 +80,7 @@ const DashboardExample: React.FC = () => {
                       <span className={`px-2 py-1 rounded text-xs ${
                         permission.access_level === 'ADMIN' ? 'bg-red-100 text-red-800' :
                         permission.access_level === 'WRITE' ? 'bg-yellow-100 text-yellow-800' :
-                        permission.access_level === 'DELETE' ? 'bg-orange-100 text-orange-800' :
+                        permission.access_level === 'DELETE' ? 'bg-teal-100 text-teal-800' :
                         'bg-green-100 text-green-800'
                       }`}>
                         {permission.access_level}
@@ -164,14 +164,14 @@ const DashboardExample: React.FC = () => {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-sm text-gray-600">Produits en stock</span>
-              <span className="text-2xl font-bold text-orange-600">89</span>
+              <span className="text-2xl font-bold text-signal-teal">89</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-sm text-gray-600">Stock faible</span>
               <span className="text-lg font-semibold text-red-600">5</span>
             </div>
             {hasPermission(PERMISSIONS.STOCK_MANAGE_MOVEMENTS) && (
-              <button className="w-full bg-orange-600 text-white py-2 px-4 rounded-lg hover:bg-orange-700 transition-colors">
+              <button className="w-full bg-signal-teal text-white py-2 px-4 rounded-lg hover:bg-signal-teal-dark transition-colors">
                 <Package className="w-4 h-4 inline mr-2" />
                 Gérer les mouvements
               </button>

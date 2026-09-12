@@ -42,7 +42,7 @@ const ForgotPasswordPage: React.FC = () => {
             </p>
             <Link
               to="/login"
-              className="inline-flex items-center text-bright-orange hover:underline"
+              className="inline-flex items-center text-signal-teal hover:underline"
             >
               <ArrowLeftIcon className="h-4 w-4 mr-1" />
               Retour à la connexion
@@ -118,7 +118,7 @@ const ForgotPasswordPage: React.FC = () => {
             <div className="text-center">
               <Link
                 to="/login"
-                className="text-sm text-gray-600 hover:text-bright-orange transition-colors inline-flex items-center"
+                className="text-sm text-gray-600 hover:text-signal-teal transition-colors inline-flex items-center"
               >
                 <ArrowLeftIcon className="h-4 w-4 mr-1" />
                 Retour à la connexion

@@ -9,9 +9,9 @@ from django.contrib.auth import get_user_model
 from rest_framework.test import APIClient
 from rest_framework import status
 from weighing.models import (
-    Pesée, Camion, Chauffeur, Produit, Fournisseur,
+    Pesee, Camion, Chauffeur, Produit, Fournisseur,
     Remorque, Transporteur, Client, Exportateur,
-    StatutPesée, TypeProduit
+    StatutPesee, TypeProduit
 )
 from pont_bascule.models import PontBascule
 from sitesmgmt.models import Site, Tenant
@@ -19,7 +19,7 @@ from sitesmgmt.models import Site, Tenant
 User = get_user_model()
 
 
-class PeséeEndpointsTestCase(TestCase):
+class PeseeEndpointsTestCase(TestCase):
     """Tests pour les endpoints de pesée."""
     
     def setUp(self):
@@ -39,7 +39,7 @@ class PeséeEndpointsTestCase(TestCase):
         
         self.site = Site.objects.create(
             name='Test Site',
-            code='TEST_SITE',
+            code='TESTSITE',
             tenant=self.tenant,
             )
         
@@ -56,26 +56,28 @@ class PeséeEndpointsTestCase(TestCase):
             immatriculation='TEST123',
             marque='Test Marque',
             modele='Test Modèle',
-            capacité=Decimal('20000.00'),
-            propriétaire='Test Propriétaire'
+            capacite=Decimal('20000.00'),
+            proprietaire='Test Propriétaire'
         )
         
         self.chauffeur = Chauffeur.objects.create(
             nom='Test Chauffeur',
-            prénom='Test Prénom',
+            prenom='Test Prénom',
             permis='TEST123456',
-            téléphone='+22501234567'
+            telephone='+22501234567'
         )
         
         self.produit = Produit.objects.create(
+            code='PROD001',
             nom='Test Produit',
             type=TypeProduit.ANACARDE,
             description='Produit de test'
         )
         
         self.fournisseur = Fournisseur.objects.create(
+            code_supplier='FOURN001',
             nom='Test Fournisseur',
-            coopérative='Test Coopérative',
+            cooperative='Test Cooperative',
             adresse='Test Adresse',
             contact='Test Contact',
             email='fournisseur@test.com'
@@ -99,24 +101,20 @@ class PeséeEndpointsTestCase(TestCase):
         )
         
         self.client_obj = Client.objects.create(
+            code_client='CLIENT001',
             nom='Test Client',
             type='particulier',
             adresse='Test Adresse',
             telephone='+22501234567',
             email='client@test.com',
-            secteur='Test Secteur',
-            statut='active'
         )
         
         self.exportateur = Exportateur.objects.create(
             nom='Test Exportateur',
-            type='entreprise',
+            type='entreprise-privee',
             adresse='Test Adresse',
             telephone='+22501234567',
             email='exportateur@test.com',
-            pays='Côte d\'Ivoire',
-            zone='Test Zone',
-            statut='active'
         )
         
         # Client API
@@ -124,8 +122,8 @@ class PeséeEndpointsTestCase(TestCase):
         self.client.force_authenticate(user=self.user)
         
         # URLs
-        self.pesee_list_url = reverse('weighing:pesees-list')
-        self.pesee_detail_url = reverse('weighing:pesees-detail', args=[1])
+        self.pesee_list_url = reverse('weighing:pesee-list')
+        self.pesee_detail_url = reverse('weighing:pesee-detail', args=[1])
     
     def test_create_pesee_with_frontend_data_success(self):
         """Test de création d'une pesée avec les données du frontend (champs valides uniquement)."""
@@ -161,12 +159,12 @@ class PeséeEndpointsTestCase(TestCase):
         
         # Vérifications
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        self.assertTrue(Pesée.objects.filter(poids_brut=Decimal('1093.54')).exists())
+        self.assertTrue(Pesee.objects.filter(poids_brut=Decimal('1093.54')).exists())
         
-        # Vérifier que la référence est auto-générée
-        pesee = Pesée.objects.get(poids_brut=Decimal('1093.54'))
-        self.assertIsNotNone(pesee.référence)
-        self.assertEqual(pesee.statut, StatutPesée.BRUT_ENREGISTRE)
+        # Vérifier que la reference est auto-générée
+        pesee = Pesee.objects.get(poids_brut=Decimal('1093.54'))
+        self.assertIsNotNone(pesee.reference)
+        self.assertEqual(pesee.statut, StatutPesee.BRUT_ENREGISTRE)
     
     def test_create_pesee_with_frontend_data_extra_fields_ignored(self):
         """Test que les champs supplémentaires du frontend sont ignorés."""
@@ -201,7 +199,7 @@ class PeséeEndpointsTestCase(TestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         
         # Vérifier que seuls les champs acceptés sont sauvegardés
-        pesee = Pesée.objects.get(poids_brut=Decimal('2000.00'))
+        pesee = Pesee.objects.get(poids_brut=Decimal('2000.00'))
         self.assertEqual(pesee.poids_brut, Decimal('2000.00'))
         self.assertEqual(pesee.camion, self.camion)
         self.assertEqual(pesee.chauffeur, self.chauffeur)
@@ -211,7 +209,7 @@ class PeséeEndpointsTestCase(TestCase):
         self.assertEqual(pesee.observations, 'Test avec champs supplémentaires')
         
         # Vérifier que les champs non acceptés ne sont pas sauvegardés
-        self.assertEqual(pesee.statut, StatutPesée.EN_COURS)  # Valeur par défaut
+        self.assertEqual(pesee.statut, StatutPesee.EN_COURS)  # Valeur par défaut
         self.assertIsNone(pesee.type_pesee)  # Non sauvegardé
     
     def test_create_pesee_missing_required_fields(self):
@@ -250,10 +248,10 @@ class PeséeEndpointsTestCase(TestCase):
         self.assertIn('poids_brut', response.data)
     
     def test_create_pesee_duplicate_reference(self):
-        """Test de création d'une pesée avec une référence dupliquée."""
+        """Test de création d'une pesée avec une reference dupliquée."""
         # Créer une première pesée
-        pesee1 = Pesée.objects.create(
-            référence='TEST001',
+        pesee1 = Pesee.objects.create(
+            reference='TEST001',
             poids_brut=Decimal('1000.00'),
             camion=self.camion,
             chauffeur=self.chauffeur,
@@ -263,9 +261,9 @@ class PeséeEndpointsTestCase(TestCase):
             agent=self.user
         )
         
-        # Essayer de créer une deuxième pesée avec la même référence
+        # Essayer de créer une deuxième pesée avec la même reference
         data = {
-            'référence': 'TEST001',  # Référence dupliquée
+            'reference': 'TEST001',  # Référence dupliquée
             'poids_brut': '2000.00',
             'camion': self.camion.id,
             'chauffeur': self.chauffeur.id,
@@ -278,13 +276,13 @@ class PeséeEndpointsTestCase(TestCase):
         
         # Vérifications
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn('référence', response.data)
+        self.assertIn('reference', response.data)
     
     def test_update_pesee_success(self):
         """Test de mise à jour d'une pesée existante."""
         # Créer une pesée
-        pesee = Pesée.objects.create(
-            référence='TEST002',
+        pesee = Pesee.objects.create(
+            reference='TEST002',
             poids_brut=Decimal('1000.00'),
             camion=self.camion,
             chauffeur=self.chauffeur,
@@ -297,12 +295,12 @@ class PeséeEndpointsTestCase(TestCase):
         # Données de mise à jour
         update_data = {
             'poids_tare': '500.00',
-            'observations_finales': 'Pesée mise à jour avec succès',
+            'observations_finales': 'Pesee mise à jour avec succès',
             'statut': 'COMPLETEE'
         }
         
         response = self.client.patch(
-            reverse('weighing:pesees-detail', args=[pesee.id]),
+            reverse('weighing:pesee-detail', args=[pesee.id]),
             update_data,
             format='json'
         )
@@ -313,15 +311,15 @@ class PeséeEndpointsTestCase(TestCase):
         # Vérifier les mises à jour
         pesee.refresh_from_db()
         self.assertEqual(pesee.poids_tare, Decimal('500.00'))
-        self.assertEqual(pesee.observations_finales, 'Pesée mise à jour avec succès')
-        self.assertEqual(pesee.statut, StatutPesée.COMPLETEE)
+        self.assertEqual(pesee.observations_finales, 'Pesee mise à jour avec succès')
+        self.assertEqual(pesee.statut, StatutPesee.COMPLETEE)
         self.assertEqual(pesee.poids_net, Decimal('500.00'))  # Auto-calculé
     
     def test_update_pesee_completed_status_requires_tare(self):
         """Test que le statut COMPLETEE nécessite un poids tare."""
         # Créer une pesée
-        pesee = Pesée.objects.create(
-            référence='TEST003',
+        pesee = Pesee.objects.create(
+            reference='TEST003',
             poids_brut=Decimal('1000.00'),
             camion=self.camion,
             chauffeur=self.chauffeur,
@@ -337,7 +335,7 @@ class PeséeEndpointsTestCase(TestCase):
         }
         
         response = self.client.patch(
-            reverse('weighing:pesees-detail', args=[pesee.id]),
+            reverse('weighing:pesee-detail', args=[pesee.id]),
             update_data,
             format='json'
         )
@@ -350,8 +348,8 @@ class PeséeEndpointsTestCase(TestCase):
         """Test de récupération de la liste des pesées."""
         # Créer quelques pesées
         for i in range(3):
-            Pesée.objects.create(
-                référence=f'TEST{i:03d}',
+            Pesee.objects.create(
+                reference=f'TEST{i:03d}',
                 poids_brut=Decimal(f'{1000 + i * 100}.00'),
                 camion=self.camion,
                 chauffeur=self.chauffeur,
@@ -370,7 +368,7 @@ class PeséeEndpointsTestCase(TestCase):
         # Vérifier la structure des données retournées
         first_pesee = response.data['results'][0]
         self.assertIn('id', first_pesee)
-        self.assertIn('référence', first_pesee)
+        self.assertIn('reference', first_pesee)
         self.assertIn('poids_brut', first_pesee)
         self.assertIn('camion_immatriculation', first_pesee)
         self.assertIn('chauffeur_nom', first_pesee)
@@ -378,8 +376,8 @@ class PeséeEndpointsTestCase(TestCase):
     def test_retrieve_pesee_success(self):
         """Test de récupération d'une pesée spécifique."""
         # Créer une pesée
-        pesee = Pesée.objects.create(
-            référence='TEST004',
+        pesee = Pesee.objects.create(
+            reference='TEST004',
             poids_brut=Decimal('1500.00'),
             camion=self.camion,
             chauffeur=self.chauffeur,
@@ -390,19 +388,19 @@ class PeséeEndpointsTestCase(TestCase):
         )
         
         response = self.client.get(
-            reverse('weighing:pesees-detail', args=[pesee.id])
+            reverse('weighing:pesee-detail', args=[pesee.id])
         )
         
         # Vérifications
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data['référence'], 'TEST004')
+        self.assertEqual(response.data['reference'], 'TEST004')
         self.assertEqual(response.data['poids_brut'], '1500.00')
     
     def test_delete_pesee_success(self):
         """Test de suppression d'une pesée."""
         # Créer une pesée
-        pesee = Pesée.objects.create(
-            référence='TEST005',
+        pesee = Pesee.objects.create(
+            reference='TEST005',
             poids_brut=Decimal('1000.00'),
             camion=self.camion,
             chauffeur=self.chauffeur,
@@ -413,20 +411,20 @@ class PeséeEndpointsTestCase(TestCase):
         )
         
         response = self.client.delete(
-            reverse('weighing:pesees-detail', args=[pesee.id])
+            reverse('weighing:pesee-detail', args=[pesee.id])
         )
         
         # Vérifications
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
-        self.assertFalse(Pesée.objects.filter(id=pesee.id).exists())
+        self.assertFalse(Pesee.objects.filter(id=pesee.id).exists())
 
 
-class PeséeActionsTestCase(TestCase):
+class PeseeActionsTestCase(TestCase):
     """Tests pour les actions spéciales des pesées."""
     
     def setUp(self):
         """Configuration initiale pour les tests."""
-        # Configuration similaire à PeséeEndpointsTestCase
+        # Configuration similaire à PeseeEndpointsTestCase
         self.user = User.objects.create_user(
             username='testuser',
             email='test@example.com',
@@ -441,7 +439,7 @@ class PeséeActionsTestCase(TestCase):
         
         self.site = Site.objects.create(
             name='Test Site',
-            code='TEST_SITE',
+            code='TESTSITE',
             tenant=self.tenant,
             )
         
@@ -456,26 +454,28 @@ class PeséeActionsTestCase(TestCase):
             immatriculation='TEST123',
             marque='Test Marque',
             modele='Test Modèle',
-            capacité=Decimal('20000.00'),
-            propriétaire='Test Propriétaire'
+            capacite=Decimal('20000.00'),
+            proprietaire='Test Propriétaire'
         )
         
         self.chauffeur = Chauffeur.objects.create(
             nom='Test Chauffeur',
-            prénom='Test Prénom',
+            prenom='Test Prénom',
             permis='TEST123456',
-            téléphone='+22501234567'
+            telephone='+22501234567'
         )
         
         self.produit = Produit.objects.create(
+            code='PROD001',
             nom='Test Produit',
             type=TypeProduit.ANACARDE,
             description='Produit de test'
         )
         
         self.fournisseur = Fournisseur.objects.create(
+            code_supplier='FOURN001',
             nom='Test Fournisseur',
-            coopérative='Test Coopérative',
+            cooperative='Test Cooperative',
             adresse='Test Adresse',
             contact='Test Contact',
             email='fournisseur@test.com'
@@ -487,8 +487,8 @@ class PeséeActionsTestCase(TestCase):
     def test_marquer_completee_success(self):
         """Test de marquage d'une pesée comme complétée."""
         # Créer une pesée avec poids tare
-        pesee = Pesée.objects.create(
-            référence='TEST006',
+        pesee = Pesee.objects.create(
+            reference='TEST006',
             poids_brut=Decimal('1000.00'),
             poids_tare=Decimal('500.00'),
             camion=self.camion,
@@ -507,13 +507,13 @@ class PeséeActionsTestCase(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         
         pesee.refresh_from_db()
-        self.assertEqual(pesee.statut, StatutPesée.COMPLETEE)
+        self.assertEqual(pesee.statut, StatutPesee.COMPLETEE)
     
     def test_ajouter_observation_success(self):
         """Test d'ajout d'observation à une pesée."""
         # Créer une pesée
-        pesee = Pesée.objects.create(
-            référence='TEST007',
+        pesee = Pesee.objects.create(
+            reference='TEST007',
             poids_brut=Decimal('1000.00'),
             camion=self.camion,
             chauffeur=self.chauffeur,
@@ -542,10 +542,10 @@ class PeséeActionsTestCase(TestCase):
     def test_get_pesees_en_attente_tare_success(self):
         """Test de récupération des pesées en attente de tare."""
         # Créer des pesées avec différents statuts
-        pesee1 = Pesée.objects.create(
-            référence='TEST008',
+        pesee1 = Pesee.objects.create(
+            reference='TEST008',
             poids_brut=Decimal('1000.00'),
-            status=StatutPesée.EN_ATTENTE_TARE,
+            statut=StatutPesee.EN_ATTENTE_TARE,
             camion=self.camion,
             chauffeur=self.chauffeur,
             produit=self.produit,
@@ -554,10 +554,10 @@ class PeséeActionsTestCase(TestCase):
             agent=self.user
         )
         
-        pesee2 = Pesée.objects.create(
-            référence='TEST009',
+        pesee2 = Pesee.objects.create(
+            reference='TEST009',
             poids_brut=Decimal('2000.00'),
-            status=StatutPesée.COMPLETEE,
+            statut=StatutPesee.COMPLETEE,
             camion=self.camion,
             chauffeur=self.chauffeur,
             produit=self.produit,
@@ -567,23 +567,23 @@ class PeséeActionsTestCase(TestCase):
         )
         
         response = self.client.get(
-            reverse('weighing:pesees-en-attente-tare')
+            reverse('weighing:pesee-en-attente-tare')
         )
         
         # Vérifications
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data), 1)
-        self.assertEqual(response.data[0]['référence'], 'TEST008')
+        self.assertEqual(response.data[0]['reference'], 'TEST008')
     
     def test_get_statistiques_pesees_success(self):
         """Test de récupération des statistiques des pesées."""
         # Créer des pesées avec différents statuts
         for i in range(5):
-            statut = StatutPesée.COMPLETEE if i < 3 else StatutPesée.EN_COURS
-            Pesée.objects.create(
-                référence=f'TEST{i:03d}',
+            statut = StatutPesee.COMPLETEE if i < 3 else StatutPesee.EN_COURS
+            Pesee.objects.create(
+                reference=f'TEST{i:03d}',
                 poids_brut=Decimal(f'{1000 + i * 100}.00'),
-                status=statut,
+                statut=statut,
                 camion=self.camion,
                 chauffeur=self.chauffeur,
                 produit=self.produit,
@@ -593,7 +593,7 @@ class PeséeActionsTestCase(TestCase):
             )
         
         response = self.client.get(
-            reverse('weighing:pesees-statistiques')
+            reverse('weighing:pesee-statistiques')
         )
         
         # Vérifications

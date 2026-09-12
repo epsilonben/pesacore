@@ -64,12 +64,12 @@ const UserActionConfirmModal: React.FC<UserActionConfirmModalProps> = ({
       case 'force-password-change':
         return {
           title: 'Forcer le changement de mot de passe',
-          icon: <ClockIcon className="h-8 w-8 text-orange-500" />,
+          icon: <ClockIcon className="h-8 w-8 text-signal-teal" />,
           message: `Forcer le changement de mot de passe pour ${user?.name || user?.username} ?`,
           description: 'L\'utilisateur devra changer son mot de passe lors de sa prochaine connexion.',
           confirmText: 'Forcer le changement',
-          confirmColor: 'bg-orange-600 hover:bg-orange-700',
-          iconColor: 'text-orange-500'
+          confirmColor: 'bg-signal-teal hover:bg-signal-teal-dark',
+          iconColor: 'text-signal-teal'
         };
       case 'delete':
         return {
@@ -126,8 +126,8 @@ const UserActionConfirmModal: React.FC<UserActionConfirmModalProps> = ({
         {/* Informations utilisateur */}
         <div className="bg-gray-50 rounded-lg p-4">
           <div className="flex items-center justify-center space-x-4">
-            <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
-              <span className="text-orange-600 font-medium text-sm">
+            <div className="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center">
+              <span className="text-signal-teal font-medium text-sm">
                 {user.name?.split(' ').map((n: string) => n[0]).join('') || user.username?.charAt(0).toUpperCase()}
               </span>
             </div>

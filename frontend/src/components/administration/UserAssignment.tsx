@@ -263,7 +263,7 @@ const UserAssignment: React.FC<{ sites: Site[] }> = ({ sites }) => {
 
       <div className="mb-8">
         <div className="flex items-center mb-4">
-          <Users className="w-6 h-6 text-orange-500 mr-3" />
+          <Users className="w-6 h-6 text-signal-teal mr-3" />
           <h2 className="text-xl font-semibold text-gray-900">Attribution des Utilisateurs</h2>
         </div>
         <p className="text-gray-600">
@@ -285,7 +285,7 @@ const UserAssignment: React.FC<{ sites: Site[] }> = ({ sites }) => {
         
         <div className="bg-white p-4 rounded-lg border border-gray-200">
           <div className="flex items-center">
-            <Star className="w-8 h-8 text-orange-500" />
+            <Star className="w-8 h-8 text-signal-teal" />
             <div className="ml-3">
               <p className="text-sm font-medium text-gray-600">Sites par défaut</p>
               <p className="text-2xl font-semibold text-gray-900">
@@ -324,7 +324,7 @@ const UserAssignment: React.FC<{ sites: Site[] }> = ({ sites }) => {
        <div className="user-assignment-section">
          <div className="user-assignment-header">
            <h3 className="text-lg font-medium text-gray-900 flex items-center">
-             <UserPlus className="w-5 h-5 text-orange-500 mr-2" />
+             <UserPlus className="w-5 h-5 text-signal-teal mr-2" />
              Attribuer un utilisateur à un site
            </h3>
          </div>
@@ -369,7 +369,7 @@ const UserAssignment: React.FC<{ sites: Site[] }> = ({ sites }) => {
       <div className="user-assignment-section mb-6">
         <div className="user-assignment-header">
           <h3 className="text-lg font-medium text-gray-900 flex items-center">
-            <Filter className="w-5 h-5 text-orange-500 mr-2" />
+            <Filter className="w-5 h-5 text-signal-teal mr-2" />
             Filtres et recherche
           </h3>
         </div>
@@ -441,7 +441,7 @@ const UserAssignment: React.FC<{ sites: Site[] }> = ({ sites }) => {
                   <div className="list-item-content">
                     <div className="flex items-center">
                       <div className="list-item-avatar">
-                        <Users className="h-5 w-5 text-orange-600" />
+                        <Users className="h-5 w-5 text-signal-teal" />
                       </div>
                       
                       <div className="list-item-info">
@@ -450,7 +450,7 @@ const UserAssignment: React.FC<{ sites: Site[] }> = ({ sites }) => {
                             {userSite.user_username || 'Nom non défini'}
                           </p>
                           {userSite.is_default && (
-                            <span className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
+                            <span className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-100 text-teal-800">
                               Défaut
                             </span>
                           )}

@@ -92,7 +92,7 @@ const AddConvoyeurModal: React.FC<AddConvoyeurModalProps> = ({ isOpen, onClose, 
       <div className="bg-white rounded-lg shadow-xl w-full max-w-md mx-4 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-6 border-b border-gray-200">
           <div className="flex items-center space-x-2">
-            <User className="h-5 w-5 text-orange-600" />
+            <User className="h-5 w-5 text-signal-teal" />
             <h2 className="text-lg font-semibold text-gray-900">Ajouter un Convoyeur</h2>
           </div>
           <button
@@ -115,7 +115,7 @@ const AddConvoyeurModal: React.FC<AddConvoyeurModalProps> = ({ isOpen, onClose, 
                 type="text"
                 value={formData.nom}
                 onChange={(e) => handleInputChange('nom', e.target.value)}
-                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 ${
+                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-signal-teal ${
                   errors.nom ? 'border-red-500' : 'border-gray-300'
                 }`}
                 placeholder="Nom du convoyeur"
@@ -132,7 +132,7 @@ const AddConvoyeurModal: React.FC<AddConvoyeurModalProps> = ({ isOpen, onClose, 
                 type="text"
                 value={formData.prenom}
                 onChange={(e) => handleInputChange('prenom', e.target.value)}
-                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 ${
+                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-signal-teal ${
                   errors.prenom ? 'border-red-500' : 'border-gray-300'
                 }`}
                 placeholder="Prénom du convoyeur"
@@ -152,7 +152,7 @@ const AddConvoyeurModal: React.FC<AddConvoyeurModalProps> = ({ isOpen, onClose, 
               type="tel"
               value={formData.telephone}
               onChange={(e) => handleInputChange('telephone', e.target.value)}
-              className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 ${
+              className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-signal-teal ${
                 errors.telephone ? 'border-red-500' : 'border-gray-300'
               }`}
               placeholder="Numéro de téléphone"
@@ -170,7 +170,7 @@ const AddConvoyeurModal: React.FC<AddConvoyeurModalProps> = ({ isOpen, onClose, 
               type="email"
               value={formData.email}
               onChange={(e) => handleInputChange('email', e.target.value)}
-              className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 ${
+              className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-signal-teal ${
                 errors.email ? 'border-red-500' : 'border-gray-300'
               }`}
               placeholder="Email (optionnel)"
@@ -189,7 +189,7 @@ const AddConvoyeurModal: React.FC<AddConvoyeurModalProps> = ({ isOpen, onClose, 
               type="text"
               value={formData.adresse}
               onChange={(e) => handleInputChange('adresse', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-signal-teal"
               placeholder="Adresse (optionnel)"
             />
           </div>
@@ -199,7 +199,7 @@ const AddConvoyeurModal: React.FC<AddConvoyeurModalProps> = ({ isOpen, onClose, 
             <button
               type="button"
               onClick={() => setShowAdvancedFields(!showAdvancedFields)}
-              className="flex items-center space-x-2 px-4 py-2 text-sm font-medium text-orange-600 hover:text-orange-700 border border-orange-300 rounded-md hover:bg-orange-50 transition-colors"
+              className="flex items-center space-x-2 px-4 py-2 text-sm font-medium text-signal-teal hover:text-signal-teal-dark border border-orange-300 rounded-md hover:bg-teal-50 transition-colors"
             >
               <span>Plus d'informations</span>
               {showAdvancedFields ? (
@@ -221,7 +221,7 @@ const AddConvoyeurModal: React.FC<AddConvoyeurModalProps> = ({ isOpen, onClose, 
                   type="text"
                   value={formData.zone}
                   onChange={(e) => handleInputChange('zone', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-signal-teal"
                   placeholder="Zone d'activité (optionnel)"
                 />
               </div>
@@ -233,7 +233,7 @@ const AddConvoyeurModal: React.FC<AddConvoyeurModalProps> = ({ isOpen, onClose, 
                 <textarea
                   value={formData.notes}
                   onChange={(e) => handleInputChange('notes', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-signal-teal"
                   placeholder="Notes supplémentaires (optionnel)"
                   rows={3}
                 />
@@ -251,7 +251,7 @@ const AddConvoyeurModal: React.FC<AddConvoyeurModalProps> = ({ isOpen, onClose, 
             </button>
             <button
               type="submit"
-              className="px-4 py-2 text-sm font-medium text-white bg-orange-600 border border-transparent rounded-md hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="px-4 py-2 text-sm font-medium text-white bg-signal-teal border border-transparent rounded-md hover:bg-signal-teal-dark focus:outline-none focus:ring-2 focus:ring-signal-teal"
             >
               Ajouter le Convoyeur
             </button>

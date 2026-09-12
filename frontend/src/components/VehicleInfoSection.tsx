@@ -191,7 +191,7 @@ const VehicleInfoSection: React.FC<VehicleInfoSectionProps> = ({ formData, onInp
       <div className="space-y-4">
         <h3 className="font-medium text-gray-900 text-sm">Informations Véhicule</h3>
         <div className="flex items-center justify-center p-4">
-          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-orange-500"></div>
+          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-signal-teal"></div>
           <span className="ml-2 text-sm text-gray-600">Chargement...</span>
         </div>
       </div>
@@ -264,8 +264,8 @@ const VehicleInfoSection: React.FC<VehicleInfoSectionProps> = ({ formData, onInp
             <button
               type="button"
               onClick={() => setIsConvoyeurPresent(!isConvoyeurPresent)}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 ${
-                isConvoyeurPresent ? 'bg-orange-600' : 'bg-gray-200'
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-signal-teal focus:ring-offset-2 ${
+                isConvoyeurPresent ? 'bg-signal-teal' : 'bg-gray-200'
               }`}
             >
               <span

@@ -333,7 +333,7 @@ const AgentConfigModal: React.FC<AgentConfigModalProps> = ({
               <button
                 onClick={resetApiSecretKey}
                 disabled={isResetting}
-                className="px-4 py-2 bg-orange-600 text-white rounded-md hover:bg-orange-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
+                className="px-4 py-2 bg-signal-teal text-white rounded-md hover:bg-signal-teal-dark disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
               >
                 <ArrowPathIcon className={`h-4 w-4 ${isResetting ? 'animate-spin' : ''}`} />
                 <span>Reset Clé</span>
@@ -342,8 +342,8 @@ const AgentConfigModal: React.FC<AgentConfigModalProps> = ({
 
             {/* Message de réinitialisation */}
             {resetMessage && (
-              <div className="bg-orange-50 border border-orange-200 rounded-md p-3">
-                <p className="text-sm text-orange-800">{resetMessage}</p>
+              <div className="bg-teal-50 border border-orange-200 rounded-md p-3">
+                <p className="text-sm text-teal-800">{resetMessage}</p>
               </div>
             )}
           </div>

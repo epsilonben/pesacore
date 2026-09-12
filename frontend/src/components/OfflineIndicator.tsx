@@ -76,7 +76,7 @@ export const OfflineIndicator: React.FC<OfflineIndicatorProps> = ({
       return <WifiIcon className="h-5 w-5 text-green-500" />;
     }
     if (isOfflineMode) {
-      return <SignalSlashIcon className="h-5 w-5 text-orange-500" />;
+      return <SignalSlashIcon className="h-5 w-5 text-signal-teal" />;
     }
     if (!isOnline) {
       return <SignalSlashIcon className="h-5 w-5 text-red-500" />;
@@ -87,7 +87,7 @@ export const OfflineIndicator: React.FC<OfflineIndicatorProps> = ({
   const getStatusBgColor = () => {
     switch (statusColor) {
       case 'green': return 'bg-green-500';
-      case 'orange': return 'bg-orange-500';
+      case 'orange': return 'bg-teal-500';
       case 'red': return 'bg-red-500';
       default: return 'bg-gray-500';
     }
@@ -276,7 +276,7 @@ export const OfflineStatusBadge: React.FC<{ className?: string }> = ({ className
     <div className={`flex items-center space-x-2 ${className}`}>
       <div className={`w-2 h-2 rounded-full ${
         isOnline && !isOfflineMode ? 'bg-green-500' :
-        isOfflineMode ? 'bg-orange-500' : 'bg-red-500'
+        isOfflineMode ? 'bg-teal-500' : 'bg-red-500'
       }`} />
       
       <span className="text-sm">

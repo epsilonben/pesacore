@@ -697,7 +697,7 @@ export const WeightCapture: React.FC<WeightCapturePropsType> = ({
               </span>
             )}
             {showRealTimeWeight && (
-              <span className="px-2 py-1 bg-orange-100 text-orange-800 rounded text-xs">
+              <span className="px-2 py-1 bg-teal-100 text-teal-800 rounded text-xs">
                 Temps réel
               </span>
             )}
@@ -795,7 +795,7 @@ export const WeightCapture: React.FC<WeightCapturePropsType> = ({
            <button
              onClick={tare}
              disabled={!selectedPontBascule || connectivityStatus !== 'connected'}
-             className="px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+             className="px-4 py-2 bg-teal-500 text-white rounded-lg hover:bg-signal-teal disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
              title="Mettre la balance à zéro"
            >
              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -939,7 +939,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
             </button>
             <button
               onClick={onContinue}
-              className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
+              className="px-4 py-2 bg-signal-teal text-white rounded-lg hover:bg-signal-teal-dark transition-colors"
             >
               Continuer
             </button>

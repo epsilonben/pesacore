@@ -248,7 +248,7 @@ const EmailRecipientSelector: React.FC<EmailRecipientSelectorProps> = ({
       client: 'text-blue-600',
       fournisseur: 'text-green-600',
       transporteur: 'text-purple-600',
-      chauffeur: 'text-orange-600',
+      chauffeur: 'text-signal-teal',
       convoyeur: 'text-red-600',
       exportateur: 'text-indigo-600',
       operateur: 'text-pink-600',

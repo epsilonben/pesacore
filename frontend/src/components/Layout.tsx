@@ -231,7 +231,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       case 'stock_low':
         return 'fas fa-exclamation-triangle text-yellow-500';
       case 'system_alert':
-        return 'fas fa-bell text-orange-500';
+        return 'fas fa-bell text-signal-teal';
       default:
         return 'fas fa-bell text-gray-500';
     }
@@ -268,23 +268,21 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             </button>
             <div className="flex items-center gap-3">
               <div className="relative group">
-                <div className="absolute inset-0 bg-gradient-to-br from-signal-teal/25 to-accent-amber/20 rounded-xl blur-sm group-hover:blur-md transition-all duration-300"></div>
-                <div className="relative w-11 h-11 rounded-xl shadow-lg overflow-hidden group-hover:shadow-xl transition-all duration-300 group-hover:scale-105 bg-core-navy">
+                <div className="w-11 h-11 rounded-xl overflow-hidden border border-core-navy/10 bg-white shadow-sm group-hover:shadow-md transition-all duration-300 group-hover:scale-105">
                   <img 
-                    src="images/logo-pesacore-icon-sf.png" 
+                    src="images/logo-pesacore-icon.png" 
                     alt="Pesacore" 
-                    className="w-full h-full object-contain p-1.5 drop-shadow-sm"
+                    className="w-full h-full object-contain p-1"
                     onError={(e) => {
-                      e.currentTarget.src = 'images/flavicon.png';
+                      e.currentTarget.src = 'images/logo-pesacore-light-sf.png';
                     }}
                   />
                 </div>
               </div>
-              <div className="hidden sm:block leading-tight">
-                <div className="text-sm font-bold tracking-wide">
+              <div className="hidden sm:flex items-center">
+                <div className="text-sm font-bold tracking-wide leading-none">
                   <span className="text-core-navy">PESA</span><span className="text-signal-teal">CORE</span>
                 </div>
-                <div className="text-[10px] uppercase tracking-wider text-gray-500">Pesées · Stocks · Traçabilité</div>
               </div>
             </div>
           </div>
@@ -424,16 +422,13 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             <div className="relative">
               <button
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
-                className="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-100 transition-colors"
+                className="flex items-center space-x-2 p-1.5 rounded-lg hover:bg-gray-100 transition-colors"
+                aria-label="Menu utilisateur"
               >
                 <div className="w-10 h-10 bg-signal-teal rounded-full flex items-center justify-center">
                   <span className="text-white text-sm font-medium">
                     {user?.full_name?.split(' ').map(n => n[0]).join('') || 'U'}
                   </span>
-                </div>
-                <div className="text-left hidden md:block">
-                  <p className="font-medium text-dark-black text-sm">{user?.full_name || 'Utilisateur'}</p>
-                  <p className="text-xs text-gray-600">{user?.role?.name || 'Rôle'}</p>
                 </div>
                 <ChevronDownIcon className="h-4 w-4 text-gray-400" />
               </button>

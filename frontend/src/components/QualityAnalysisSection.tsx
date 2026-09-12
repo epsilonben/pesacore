@@ -111,7 +111,7 @@ const QualityAnalysisSection: React.FC<QualityAnalysisSectionProps> = ({
             onChange={(e) => {
               onInputChange('nbSacsDeclares', parseInt(e.target.value) || 0);
             }}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent text-sm"
             placeholder="0"
             min="0"
           />
@@ -122,7 +122,7 @@ const QualityAnalysisSection: React.FC<QualityAnalysisSectionProps> = ({
             type="number"
             value={formData.nbSacsSains || 0}
             onChange={(e) => onInputChange('nbSacsSains', parseInt(e.target.value) || 0)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent text-sm"
             placeholder="0"
             min="0"
           />
@@ -133,7 +133,7 @@ const QualityAnalysisSection: React.FC<QualityAnalysisSectionProps> = ({
             type="number"
             value={formData.nbSacsRecond || 0}
             onChange={(e) => onInputChange('nbSacsRecond', parseInt(e.target.value) || 0)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent text-sm"
             placeholder="0"
             min="0"
           />
@@ -144,7 +144,7 @@ const QualityAnalysisSection: React.FC<QualityAnalysisSectionProps> = ({
             type="number"
             value={formData.nbSacsHumides || 0}
             onChange={(e) => onInputChange('nbSacsHumides', parseInt(e.target.value) || 0)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent text-sm"
             placeholder="0"
             min="0"
           />
@@ -155,7 +155,7 @@ const QualityAnalysisSection: React.FC<QualityAnalysisSectionProps> = ({
             type="number"
             value={formData.nbSacsDechires || 0}
             onChange={(e) => onInputChange('nbSacsDechires', parseInt(e.target.value) || 0)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent text-sm"
             placeholder="0"
             min="0"
           />
@@ -166,7 +166,7 @@ const QualityAnalysisSection: React.FC<QualityAnalysisSectionProps> = ({
             type="number"
             value={formData.nbSacsRejetes || 0}
             onChange={(e) => onInputChange('nbSacsRejetes', parseInt(e.target.value) || 0)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent text-sm"
             placeholder="0"
             min="0"
           />

@@ -362,7 +362,7 @@ const RefoulementModal: React.FC<RefoulementModalProps> = ({
     
     switch (criticite.toLowerCase()) {
       case 'critique': return 'text-red-600 bg-red-100';
-      case 'haute': return 'text-orange-600 bg-orange-100';
+      case 'haute': return 'text-signal-teal bg-teal-100';
       case 'moyenne': return 'text-yellow-600 bg-yellow-100';
       case 'faible': return 'text-green-600 bg-green-100';
       default: return 'text-gray-600 bg-gray-100';

@@ -192,8 +192,8 @@ const UserSiteRolesModal: React.FC<UserSiteRolesModalProps> = ({
         {/* En-tête avec informations utilisateur */}
         <div className="bg-gray-50 rounded-lg p-4">
           <div className="flex items-center space-x-4">
-            <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
-              <span className="text-orange-600 font-medium text-sm">
+            <div className="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center">
+              <span className="text-signal-teal font-medium text-sm">
                 {user.name?.split(' ').map((n: string) => n[0]).join('') || user.username?.charAt(0).toUpperCase()}
               </span>
             </div>
@@ -212,7 +212,7 @@ const UserSiteRolesModal: React.FC<UserSiteRolesModalProps> = ({
           <h4 className="text-lg font-medium text-gray-900">Assignations actuelles</h4>
           <button
             onClick={() => setShowAddForm(!showAddForm)}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 rounded-lg transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-signal-teal hover:bg-signal-teal-dark rounded-lg transition-colors"
           >
             <PlusIcon className="h-4 w-4" />
             Ajouter une assignation
@@ -229,7 +229,7 @@ const UserSiteRolesModal: React.FC<UserSiteRolesModalProps> = ({
                 <select
                   value={newAssignment.siteId}
                   onChange={(e) => setNewAssignment(prev => ({ ...prev, siteId: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                   disabled={isLoadingSites}
                 >
                   <option value="">Sélectionner un site</option>
@@ -246,7 +246,7 @@ const UserSiteRolesModal: React.FC<UserSiteRolesModalProps> = ({
                 <select
                   value={newAssignment.roleId}
                   onChange={(e) => setNewAssignment(prev => ({ ...prev, roleId: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                   disabled={isLoadingRoles}
                 >
                   <option value="">Sélectionner un rôle</option>
@@ -266,7 +266,7 @@ const UserSiteRolesModal: React.FC<UserSiteRolesModalProps> = ({
                     ...prev, 
                     sessionType: e.target.value as 'PERMANENTE' | 'TEMPORAIRE' 
                   }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                 >
                   <option value="PERMANENTE">Permanente</option>
                   <option value="TEMPORAIRE">Temporaire</option>
@@ -279,7 +279,7 @@ const UserSiteRolesModal: React.FC<UserSiteRolesModalProps> = ({
                   id="isDefault"
                   checked={newAssignment.isDefault}
                   onChange={(e) => setNewAssignment(prev => ({ ...prev, isDefault: e.target.checked }))}
-                  className="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded"
+                  className="h-4 w-4 text-signal-teal focus:ring-signal-teal border-gray-300 rounded"
                 />
                 <label htmlFor="isDefault" className="ml-2 block text-sm text-gray-700">
                   Site par défaut
@@ -295,7 +295,7 @@ const UserSiteRolesModal: React.FC<UserSiteRolesModalProps> = ({
                     type="date"
                     value={newAssignment.startDate}
                     onChange={(e) => setNewAssignment(prev => ({ ...prev, startDate: e.target.value }))}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                   />
                 </div>
                 <div>
@@ -304,7 +304,7 @@ const UserSiteRolesModal: React.FC<UserSiteRolesModalProps> = ({
                     type="date"
                     value={newAssignment.endDate}
                     onChange={(e) => setNewAssignment(prev => ({ ...prev, endDate: e.target.value }))}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                   />
                 </div>
               </div>
@@ -320,7 +320,7 @@ const UserSiteRolesModal: React.FC<UserSiteRolesModalProps> = ({
               <button
                 onClick={handleAddAssignment}
                 disabled={!newAssignment.siteId || !newAssignment.roleId || isSubmitting}
-                className="px-4 py-2 text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-4 py-2 text-sm font-medium text-white bg-signal-teal hover:bg-signal-teal-dark rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? 'Ajout...' : 'Ajouter'}
               </button>
@@ -332,7 +332,7 @@ const UserSiteRolesModal: React.FC<UserSiteRolesModalProps> = ({
         <div className="space-y-4">
           {isLoadingAssignments ? (
             <div className="text-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600 mx-auto"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-signal-teal mx-auto"></div>
               <p className="mt-2 text-gray-600">Chargement des assignations...</p>
             </div>
           ) : userAssignments.length === 0 ? (
@@ -346,7 +346,7 @@ const UserSiteRolesModal: React.FC<UserSiteRolesModalProps> = ({
               <div
                 key={assignment.id}
                 className={`border rounded-lg p-4 ${
-                  assignment.is_default ? 'border-orange-300 bg-orange-50' : 'border-gray-200 bg-white'
+                  assignment.is_default ? 'border-orange-300 bg-teal-50' : 'border-gray-200 bg-white'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -370,7 +370,7 @@ const UserSiteRolesModal: React.FC<UserSiteRolesModalProps> = ({
                             {assignment.session_type === 'PERMANENTE' ? 'Permanente' : 'Temporaire'}
                           </span>
                           {assignment.is_default && (
-                            <span className="flex items-center px-2 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
+                            <span className="flex items-center px-2 py-1 rounded-full text-xs font-medium bg-teal-100 text-teal-800">
                               <CheckCircleIcon className="h-3 w-3 mr-1" />
                               Site par défaut
                             </span>
@@ -390,7 +390,7 @@ const UserSiteRolesModal: React.FC<UserSiteRolesModalProps> = ({
                     {!assignment.is_default && (
                       <button
                         onClick={() => handleSetDefaultSite(assignment.id)}
-                        className="p-2 text-orange-600 hover:text-orange-700 hover:bg-orange-100 rounded-lg transition-colors"
+                        className="p-2 text-signal-teal hover:text-signal-teal-dark hover:bg-teal-100 rounded-lg transition-colors"
                         title="Définir comme site par défaut"
                       >
                         <CheckCircleIcon className="h-4 w-4" />

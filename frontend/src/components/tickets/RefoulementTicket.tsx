@@ -216,7 +216,7 @@ const RefoulementTicket: React.FC<RefoulementTicketProps> = ({
                 }
               }}
             />
-            <div className="w-12 h-12 bg-orange-600 rounded-full mx-auto flex items-center justify-center" style={{display: 'none'}}>
+            <div className="w-12 h-12 bg-signal-teal rounded-full mx-auto flex items-center justify-center" style={{display: 'none'}}>
               <span className="text-white text-xs font-bold">PC</span>
             </div>
             <p className="text-xs text-gray-600 mt-1">Pesacore</p>

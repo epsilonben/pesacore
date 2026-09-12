@@ -516,7 +516,7 @@ const UsersPage: React.FC = () => {
           <SimplePermissionButton
             permission={PERMISSIONS.USER_MANAGEMENT_CREATE}
             onClick={handleCreateUser}
-            className="inline-flex items-center gap-2 rounded-xl px-4 py-2 font-medium shadow-sm hover:shadow transition bg-bright-orange text-white hover:bg-orange-600 focus:ring-2 focus:ring-orange-500/40 focus:outline-none"
+            className="inline-flex items-center gap-2 rounded-xl px-4 py-2 font-medium shadow-sm hover:shadow transition bg-signal-teal text-white hover:bg-signal-teal focus:ring-2 focus:ring-signal-teal/40 focus:outline-none"
           >
             <PlusIcon className="h-4 w-4" />
             Nouvel utilisateur
@@ -693,7 +693,7 @@ const UsersPage: React.FC = () => {
                 <tr>
                   <td colSpan={6} className="px-6 py-12 text-center">
                     <div className="flex items-center justify-center">
-                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-signal-teal"></div>
                       <span className="ml-3 text-gray-600">Chargement des utilisateurs...</span>
                     </div>
                   </td>
@@ -709,7 +709,7 @@ const UsersPage: React.FC = () => {
                   <tr key={user.id} className="hover:bg-gray-50">
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
-                        <div className="w-10 h-10 bg-bright-orange rounded-full flex items-center justify-center mr-3">
+                        <div className="w-10 h-10 bg-signal-teal rounded-full flex items-center justify-center mr-3">
                           <span className="text-white font-medium text-sm">
                             {user.name.split(' ').map((n: string) => n[0]).join('')}
                           </span>
@@ -883,7 +883,7 @@ const UsersPage: React.FC = () => {
                                         setShowActionsMenu(null);
                                         openConfirmModal(user, 'force-password-change');
                                       }}
-                                      className="flex items-center w-full px-4 py-2 text-sm text-orange-700 hover:bg-orange-50"
+                                      className="flex items-center w-full px-4 py-2 text-sm text-orange-700 hover:bg-teal-50"
                                     >
                                       <ClockIcon className="h-4 w-4 mr-2" />
                                       Forcer changement MDP
@@ -964,7 +964,7 @@ const UsersPage: React.FC = () => {
                 <select
                   value={pageSize}
                   onChange={(e) => handlePageSizeChange(Number(e.target.value))}
-                  className="rounded-lg border border-gray-300 px-3 py-1 text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                  className="rounded-lg border border-gray-300 px-3 py-1 text-sm focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                 >
                   <option value={10}>10</option>
                   <option value={20}>20</option>
@@ -1042,7 +1042,7 @@ const UsersPage: React.FC = () => {
                         onClick={() => handlePageChange(i)}
                         className={`inline-flex items-center justify-center w-8 h-8 rounded-lg transition-colors ${
                           i === currentPage
-                            ? 'bg-bright-orange text-white'
+                            ? 'bg-signal-teal text-white'
                             : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                         }`}
                       >
@@ -1158,7 +1158,7 @@ const UsersPage: React.FC = () => {
                 value={blockReason}
                 onChange={(e) => setBlockReason(e.target.value)}
                 placeholder="Sélectionnez ou saisissez un motif..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                 required
               />
               <datalist id="blockReasons">
@@ -1196,7 +1196,7 @@ const UsersPage: React.FC = () => {
             </label>
             <textarea
               placeholder="Ajoutez des détails, des informations contextuelles ou des instructions pour le déblocage..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
               rows={3}
               value={blockDetails}
               onChange={(e) => setBlockDetails(e.target.value)}

@@ -14,12 +14,12 @@
 }
 
 .action-button.primary {
-  background-color: #ea580c;
+  background-color: #13B8A6;
   color: white;
 }
 
 .action-button.primary:hover {
-  background-color: #c2410c;
+  background-color: #0E9A8B;
 }
 
 .action-button.secondary {

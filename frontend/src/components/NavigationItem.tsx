@@ -23,7 +23,7 @@ const NavigationItem: React.FC<NavigationItemProps> = ({
   isActive,
   onClick,
   className = '',
-  iconClassName = 'h-5 w-5 text-bright-orange',
+  iconClassName = 'h-5 w-5 text-signal-teal',
   textClassName = 'font-medium text-dark-black'
 }) => {
   const { hasPermission } = usePermissions();
@@ -35,10 +35,10 @@ const NavigationItem: React.FC<NavigationItemProps> = ({
 
   const baseClasses = `nav-item flex items-center space-x-3 p-3 rounded-lg cursor-pointer transition-all ${
     isActive
-      ? 'active-nav bg-orange-50 border-l-4 border-bright-orange'
+      ? 'active-nav bg-teal-50 border-l-4 border-signal-teal'
       : item.highlight
-      ? 'bg-gradient-to-r from-bright-orange/10 to-forest-green/10 border-l-4 border-bright-orange shadow-sm hover:from-bright-orange/15 hover:to-forest-green/15'
-      : 'hover:bg-orange-50 hover:border-l-4 hover:border-bright-orange'
+      ? 'bg-gradient-to-r from-signal-teal/10 to-forest-green/10 border-l-4 border-signal-teal shadow-sm hover:from-signal-teal/15 hover:to-forest-green/15'
+      : 'hover:bg-teal-50 hover:border-l-4 hover:border-signal-teal'
   }`;
 
   return (

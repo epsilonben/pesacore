@@ -234,7 +234,7 @@ const PendingWeighingsList: React.FC<PendingWeighingsListProps> = ({
           placeholder="Rechercher par référence, véhicule ou produit..."
           value={searchTerm}
           onChange={(e) => handleSearchChange(e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent text-sm"
         />
       </div>
 

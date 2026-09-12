@@ -149,7 +149,7 @@ const PeseeDetailsForm: React.FC<PeseeDetailsFormProps> = ({
             id="provenance"
             value={formData.provenance}
             onChange={(e) => handleInputChange('provenance', e.target.value)}
-            className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 ${
+            className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-signal-teal ${
               validationErrors.provenance ? 'border-red-300' : 'border-gray-300'
             }`}
             placeholder="Entrez la provenance"
@@ -169,7 +169,7 @@ const PeseeDetailsForm: React.FC<PeseeDetailsFormProps> = ({
             id="connaissement"
             value={formData.connaissement}
             onChange={(e) => handleInputChange('connaissement', e.target.value)}
-            className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 ${
+            className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-signal-teal ${
               validationErrors.connaissement ? 'border-red-300' : 'border-gray-300'
             }`}
             placeholder="Entrez le numéro de connaissement"
@@ -189,7 +189,7 @@ const PeseeDetailsForm: React.FC<PeseeDetailsFormProps> = ({
             id="numero_transfert"
             value={formData.numero_transfert}
             onChange={(e) => handleInputChange('numero_transfert', e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-signal-teal"
             placeholder="Entrez le numéro de transfert"
           />
         </div>
@@ -204,7 +204,7 @@ const PeseeDetailsForm: React.FC<PeseeDetailsFormProps> = ({
             id="sticker"
             value={formData.sticker}
             onChange={(e) => handleInputChange('sticker', e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-signal-teal"
             placeholder="Entrez le numéro de sticker"
           />
         </div>
@@ -219,7 +219,7 @@ const PeseeDetailsForm: React.FC<PeseeDetailsFormProps> = ({
             value={formData.observations}
             onChange={(e) => handleInputChange('observations', e.target.value)}
             rows={4}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-signal-teal"
             placeholder="Ajoutez des observations sur la pesée"
           />
         </div>
@@ -229,7 +229,7 @@ const PeseeDetailsForm: React.FC<PeseeDetailsFormProps> = ({
           <button
             type="submit"
             disabled={isLoading}
-            className="px-6 py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-orange-500"
+            className="px-6 py-3 bg-signal-teal hover:bg-signal-teal-dark text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-signal-teal"
           >
             {isLoading ? (
               <>

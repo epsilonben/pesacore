@@ -24,11 +24,11 @@ makemigrations: ## Create migrations
 superuser: ## Create superuser
 	docker-compose exec web python manage.py bootstrap_admin
 
-test: ## Run tests
-	docker-compose exec web python -m pytest
+test: ## Run tests (SQLite via core.settings.test)
+	docker-compose exec -e SKIP_MIGRATE=1 -e DJANGO_SETTINGS_MODULE=core.settings.test web python -m pytest
 
 test-coverage: ## Run tests with coverage
-	docker-compose exec web python -m pytest --cov=. --cov-report=html
+	docker-compose exec -e SKIP_MIGRATE=1 -e DJANGO_SETTINGS_MODULE=core.settings.test web python -m pytest --cov=src --cov-report=term-missing --cov-report=html
 
 lint: ## Run linting
 	docker-compose exec web ruff check .

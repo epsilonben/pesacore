@@ -135,7 +135,7 @@ const AddVehicleModal: React.FC<AddVehicleModalProps> = ({ isOpen, onClose, onSa
                   value={type}
                   checked={formData.type_vehicule === type}
                   onChange={(e) => handleInputChange('type_vehicule', e.target.value)}
-                  className="text-orange-600 focus:ring-orange-500"
+                  className="text-signal-teal focus:ring-signal-teal"
                 />
                 <span className="text-sm text-gray-700">{type}</span>
               </label>
@@ -153,7 +153,7 @@ const AddVehicleModal: React.FC<AddVehicleModalProps> = ({ isOpen, onClose, onSa
               type="text"
               value={formData.immatriculation}
               onChange={(e) => handleInputChange('immatriculation', e.target.value.toUpperCase())}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                 errors.immatriculation ? 'border-red-300' : 'border-gray-300'
               }`}
               placeholder={formData.type_vehicule === 'Vehicule' ? "12AB345CD" : "Code personnalisé"}
@@ -173,7 +173,7 @@ const AddVehicleModal: React.FC<AddVehicleModalProps> = ({ isOpen, onClose, onSa
               type="text"
               value={formData.marque}
               onChange={(e) => handleInputChange('marque', e.target.value)}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                 errors.marque ? 'border-red-300' : 'border-gray-300'
               }`}
               placeholder="Renault, Mercedes, Volvo..."
@@ -194,7 +194,7 @@ const AddVehicleModal: React.FC<AddVehicleModalProps> = ({ isOpen, onClose, onSa
               type="text"
               value={formData.modele}
               onChange={(e) => handleInputChange('modele', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
               placeholder="Master, Sprinter, Actros..."
             />
           </div>
@@ -206,7 +206,7 @@ const AddVehicleModal: React.FC<AddVehicleModalProps> = ({ isOpen, onClose, onSa
               type="number"
               value={formData.capacite}
               onChange={(e) => handleInputChange('capacite', parseInt(e.target.value) || 0)}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                 errors.capacite ? 'border-red-300' : 'border-gray-300'
               }`}
               placeholder="3500"
@@ -228,7 +228,7 @@ const AddVehicleModal: React.FC<AddVehicleModalProps> = ({ isOpen, onClose, onSa
               type="text"
               value={formData.proprietaire}
               onChange={(e) => handleInputChange('proprietaire', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
               placeholder="Nom du propriétaire"
             />
           </div>
@@ -240,7 +240,7 @@ const AddVehicleModal: React.FC<AddVehicleModalProps> = ({ isOpen, onClose, onSa
               type="number"
               value={formData.nombre_passages}
               onChange={(e) => handleInputChange('nombre_passages', parseInt(e.target.value) || 0)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
               placeholder="0"
               min="0"
             />
@@ -256,7 +256,7 @@ const AddVehicleModal: React.FC<AddVehicleModalProps> = ({ isOpen, onClose, onSa
             type="number"
             value={formData.tare_theorique || ''}
             onChange={(e) => handleInputChange('tare_theorique', e.target.value ? parseInt(e.target.value) : undefined)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
             placeholder="3500"
             min="0"
           />
@@ -295,7 +295,7 @@ const AddVehicleModal: React.FC<AddVehicleModalProps> = ({ isOpen, onClose, onSa
           <PermissionButton
             permission={PERMISSIONS.SYSTEM_CONFIG_MANAGE_SITES}
             type="submit"
-            className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
+            className="px-4 py-2 bg-signal-teal text-white rounded-lg hover:bg-signal-teal-dark transition-colors"
             disabledMessage="Permission insuffisante pour ajouter un véhicule"
           >
             Ajouter le véhicule

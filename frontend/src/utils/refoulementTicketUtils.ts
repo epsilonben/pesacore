@@ -206,7 +206,7 @@ export const generateRefoulementPrintHTML = (ticketData: RefoulementTicketData):
         }
         
         .motif-card.haute {
-          border-color: #ea580c;
+          border-color: #13B8A6;
           background-color: #fff7ed;
         }
         
@@ -251,7 +251,7 @@ export const generateRefoulementPrintHTML = (ticketData: RefoulementTicketData):
         
         .motif-badge.haute {
           background-color: #fed7aa;
-          color: #ea580c;
+          color: #13B8A6;
         }
         
         .motif-badge.moyenne {

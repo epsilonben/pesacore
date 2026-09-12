@@ -198,7 +198,7 @@ const HistoryActionsMenu: React.FC<HistoryActionsMenuProps> = ({
       refouler: 'text-red-600 hover:bg-red-50',
       supprimer: 'text-red-600 hover:bg-red-50',
       voir_acteurs: 'text-purple-600 hover:bg-purple-50',
-      imprimer_ticket: 'text-orange-600 hover:bg-orange-50',
+      imprimer_ticket: 'text-signal-teal hover:bg-teal-50',
       exporter_pdf: 'text-blue-600 hover:bg-blue-50',
       envoyer_email: 'text-indigo-600 hover:bg-indigo-50',
       ajouter_stock: 'text-green-600 hover:bg-green-50',
@@ -515,8 +515,8 @@ const HistoryActionsMenu: React.FC<HistoryActionsMenuProps> = ({
               )}
               
               {pesee.chauffeur_nom && (
-                <div className="flex items-center space-x-3 p-2 bg-orange-50 rounded">
-                  <i className="fas fa-user-tie text-orange-600"></i>
+                <div className="flex items-center space-x-3 p-2 bg-teal-50 rounded">
+                  <i className="fas fa-user-tie text-signal-teal"></i>
                   <div>
                     <div className="font-medium">Chauffeur</div>
                     <div className="text-sm text-gray-600">{pesee.chauffeur_nom}</div>

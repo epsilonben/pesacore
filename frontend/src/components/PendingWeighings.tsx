@@ -131,7 +131,7 @@ const PendingWeighings: React.FC<PendingWeighingsProps> = ({ onSelectWeighing, f
     return (
       <div className="bg-white rounded-xl shadow-sm p-6">
         <div className="flex items-center justify-center p-8">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-signal-teal"></div>
           <span className="ml-3 text-gray-600">Chargement des pesées...</span>
         </div>
       </div>
@@ -146,7 +146,7 @@ const PendingWeighings: React.FC<PendingWeighingsProps> = ({ onSelectWeighing, f
           <h3 className="text-lg font-semibold text-gray-900">
             Pesées en cours ({filteredWeighings.length})
           </h3>
-          <span className="px-2 py-1 bg-orange-100 text-orange-800 text-xs font-medium rounded-full">
+          <span className="px-2 py-1 bg-teal-100 text-teal-800 text-xs font-medium rounded-full">
             {filteredWeighings.length} trouvée(s)
           </span>
         </div>
@@ -166,7 +166,7 @@ const PendingWeighings: React.FC<PendingWeighingsProps> = ({ onSelectWeighing, f
           placeholder="Rechercher par référence, véhicule ou produit..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent text-sm"
         />
       </div>
 

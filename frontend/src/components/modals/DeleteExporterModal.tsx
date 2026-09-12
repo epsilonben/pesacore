@@ -39,8 +39,8 @@ const DeleteExporterModal: React.FC<DeleteExporterModalProps> = ({
         {/* Résumé de l'exportateur à supprimer */}
         <div className="bg-gray-50 rounded-lg p-4">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-orange-100 rounded-lg">
-              <GlobeAltIcon className="h-6 w-6 text-orange-600" />
+            <div className="p-2 bg-teal-100 rounded-lg">
+              <GlobeAltIcon className="h-6 w-6 text-signal-teal" />
             </div>
             <div className="flex-1">
               <h4 className="font-medium text-gray-900">{exporter.nom}</h4>

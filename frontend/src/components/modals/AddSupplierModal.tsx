@@ -78,7 +78,7 @@ const AddSupplierModal: React.FC<AddSupplierModalProps> = ({ isOpen, onClose, on
             type="text"
             value={formData.code_supplier || ''}
             onChange={(e) => handleInputChange('code_supplier', e.target.value.toUpperCase())}
-            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
               errors.code_supplier ? 'border-red-300' : 'border-gray-300'
             }`}
             placeholder="SUP-001 ou SUP_001"
@@ -98,7 +98,7 @@ const AddSupplierModal: React.FC<AddSupplierModalProps> = ({ isOpen, onClose, on
               type="text"
               value={formData.nom || ''}
               onChange={(e) => handleInputChange('nom', e.target.value)}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                 errors.nom ? 'border-red-300' : 'border-gray-300'
               }`}
               placeholder="Nom du fournisseur"
@@ -115,7 +115,7 @@ const AddSupplierModal: React.FC<AddSupplierModalProps> = ({ isOpen, onClose, on
               type="text"
               value={formData.contact || ''}
               onChange={(e) => handleInputChange('contact', e.target.value)}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                 errors.contact ? 'border-red-300' : 'border-gray-300'
               }`}
               placeholder="Nom du contact principal"
@@ -135,7 +135,7 @@ const AddSupplierModal: React.FC<AddSupplierModalProps> = ({ isOpen, onClose, on
             type="text"
             value={formData.cooperative || ''}
             onChange={(e) => handleInputChange('cooperative', e.target.value)}
-            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
               errors.cooperative ? 'border-red-300' : 'border-gray-300'
             }`}
             placeholder="Nom de la cooperative"
@@ -154,7 +154,7 @@ const AddSupplierModal: React.FC<AddSupplierModalProps> = ({ isOpen, onClose, on
             value={formData.adresse}
             onChange={(e) => handleInputChange('adresse', e.target.value)}
             rows={3}
-            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
               errors.adresse ? 'border-red-300' : 'border-gray-300'
             }`}
             placeholder="Adresse complète du fournisseur"
@@ -173,7 +173,7 @@ const AddSupplierModal: React.FC<AddSupplierModalProps> = ({ isOpen, onClose, on
             type="email"
             value={formData.email || ''}
             onChange={(e) => handleInputChange('email', e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
             placeholder="fournisseur@email.com"
           />
         </div>
@@ -189,7 +189,7 @@ const AddSupplierModal: React.FC<AddSupplierModalProps> = ({ isOpen, onClose, on
           </button>
           <button
             type="submit"
-            className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
+            className="px-4 py-2 bg-signal-teal text-white rounded-lg hover:bg-signal-teal-dark transition-colors"
           >
             Ajouter le fournisseur
           </button>

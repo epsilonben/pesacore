@@ -111,7 +111,7 @@ const EditCarrierModal: React.FC<EditCarrierModalProps> = ({
               name="nom"
               value={formData.nom}
               onChange={handleInputChange}
-              className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                 errors.nom ? 'border-red-500' : 'border-gray-300'
               }`}
               placeholder="Nom du transporteur"
@@ -132,7 +132,7 @@ const EditCarrierModal: React.FC<EditCarrierModalProps> = ({
               name="adresse"
               value={formData.adresse}
               onChange={handleInputChange}
-              className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                 errors.adresse ? 'border-red-500' : 'border-gray-300'
               }`}
               placeholder="Adresse complète"
@@ -153,7 +153,7 @@ const EditCarrierModal: React.FC<EditCarrierModalProps> = ({
               name="telephone"
               value={formData.telephone}
               onChange={handleInputChange}
-              className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                 errors.telephone ? 'border-red-500' : 'border-gray-300'
               }`}
               placeholder="Numéro de téléphone"
@@ -174,7 +174,7 @@ const EditCarrierModal: React.FC<EditCarrierModalProps> = ({
               name="email"
               value={formData.email}
               onChange={handleInputChange}
-              className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                 errors.email ? 'border-red-500' : 'border-gray-300'
               }`}
               placeholder="adresse@email.com"
@@ -195,7 +195,7 @@ const EditCarrierModal: React.FC<EditCarrierModalProps> = ({
               name="zone"
               value={formData.zone}
               onChange={handleInputChange}
-              className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                 errors.zone ? 'border-red-500' : 'border-gray-300'
               }`}
               placeholder="Zone géographique"
@@ -215,7 +215,7 @@ const EditCarrierModal: React.FC<EditCarrierModalProps> = ({
               name="statut"
               value={formData.statut}
               onChange={handleInputChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent"
             >
               <option value="actif">Actif</option>
               <option value="inactif">Inactif</option>
@@ -233,7 +233,7 @@ const EditCarrierModal: React.FC<EditCarrierModalProps> = ({
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 transition-colors"
+              className="px-4 py-2 bg-signal-teal text-white rounded-lg hover:bg-signal-teal-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-signal-teal transition-colors"
             >
               Mettre à jour
             </button>

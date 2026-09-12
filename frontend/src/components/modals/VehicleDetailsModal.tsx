@@ -28,8 +28,8 @@ const VehicleDetailsModal: React.FC<VehicleDetailsModalProps> = ({ isOpen, onClo
         {/* En-tête avec icône */}
         <div className="flex items-center space-x-4">
           <div className="flex-shrink-0">
-            <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center">
-              <TruckIcon className="w-8 h-8 text-orange-600" />
+            <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center">
+              <TruckIcon className="w-8 h-8 text-signal-teal" />
             </div>
           </div>
           <div>

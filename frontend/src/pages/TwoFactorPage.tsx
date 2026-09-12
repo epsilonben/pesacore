@@ -105,7 +105,7 @@ const TwoFactorPage: React.FC = () => {
           {/* User Info - Affichage des vraies informations */}
           <div className="bg-light-gray rounded-lg p-4 mb-6">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-bright-orange rounded-full flex items-center justify-center">
+              <div className="w-10 h-10 bg-signal-teal rounded-full flex items-center justify-center">
                 <span className="text-white font-medium text-sm">
                   {userProfile?.first_name && userProfile?.last_name 
                     ? `${userProfile.first_name[0]}${userProfile.last_name[0]}` 
@@ -155,7 +155,7 @@ const TwoFactorPage: React.FC = () => {
                     value={digit}
                     onChange={(e) => handleCodeChange(index, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(index, e)}
-                    className="w-12 h-12 text-center text-xl font-bold border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange focus:border-transparent transition-all"
+                    className="w-12 h-12 text-center text-xl font-bold border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent transition-all"
                     placeholder="0"
                   />
                 ))}
@@ -189,7 +189,7 @@ const TwoFactorPage: React.FC = () => {
                 type="button"
                 onClick={handleResendCode}
                 disabled={resendCountdown > 0}
-                className="text-sm text-bright-orange hover:underline disabled:opacity-50 disabled:cursor-not-allowed"
+                className="text-sm text-signal-teal hover:underline disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <ArrowPathIcon className="inline-block h-4 w-4 mr-1" />
                 {resendCountdown > 0 
@@ -216,7 +216,7 @@ const TwoFactorPage: React.FC = () => {
           <div className="mt-6 text-center">
             <Link
               to="/login"
-              className="text-sm text-gray-600 hover:text-bright-orange transition-colors inline-flex items-center"
+              className="text-sm text-gray-600 hover:text-signal-teal transition-colors inline-flex items-center"
             >
               <ArrowLeftIcon className="h-4 w-4 mr-1" />
               Retour à la connexion

@@ -294,15 +294,15 @@ const DashboardPage: React.FC = () => {
         {/* Stock total */}
         <div className="bg-white rounded-xl p-6 shadow-sm card-hover">
           <div className="flex items-center mb-2">
-            <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mr-4">
-              <CubeIcon className="h-6 w-6 text-bright-orange" />
+            <div className="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center mr-4">
+              <CubeIcon className="h-6 w-6 text-signal-teal" />
             </div>
             <div>
               <p className="text-sm text-gray-600">Stock total</p>
               <p className="text-3xl font-bold text-dark-black">{stats.total_stock.toLocaleString()}t</p>
             </div>
           </div>
-          <p className="text-sm text-bright-orange">
+          <p className="text-sm text-signal-teal">
             Poids net total: {generalStats ? `${Math.round(generalStats.poids_total_net / 1000)}t` : 'Aucune donnée'}
           </p>
         </div>
@@ -464,8 +464,8 @@ const DashboardPage: React.FC = () => {
                 </div>
               </div>
               <div className="flex items-center space-x-3">
-                <div className="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center">
-                  <BeakerIcon className="h-5 w-5 text-orange-600" />
+                <div className="w-8 h-8 bg-teal-100 rounded-lg flex items-center justify-center">
+                  <BeakerIcon className="h-5 w-5 text-signal-teal" />
                 </div>
                 <div>
                   <p className="text-sm font-medium">Poids moyen</p>

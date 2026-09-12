@@ -829,7 +829,7 @@ const HistoryPage: React.FC = () => {
     const statut = weighing.statut;
     const statusMap: { [key: string]: { label: string; color: string; icon: string } } = {
       'EN_COURS': { label: 'En cours', color: 'bg-yellow-100 text-yellow-800', icon: 'fas fa-play' },
-      'EN_ATTENTE_TARE': { label: 'En attente tare', color: 'bg-orange-100 text-orange-800', icon: 'fas fa-clock' },
+      'EN_ATTENTE_TARE': { label: 'En attente tare', color: 'bg-teal-100 text-teal-800', icon: 'fas fa-clock' },
       'TARE_ENREGISTREE': { label: 'Tare enregistrée', color: 'bg-blue-100 text-blue-800', icon: 'fas fa-weight' },
       'BRUT_ENREGISTRE': { label: 'Brut enregistré', color: 'bg-indigo-100 text-indigo-800', icon: 'fas fa-weight-hanging' },
       'COMPLETEE': { label: 'Complétée', color: 'bg-green-100 text-green-800', icon: 'fas fa-check' },
@@ -877,7 +877,7 @@ const HistoryPage: React.FC = () => {
               onClick={() => setActiveTab('list')}
               className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors ${
                 activeTab === 'list'
-                  ? 'border-orange-500 text-orange-600'
+                  ? 'border-signal-teal text-signal-teal'
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
               }`}
             >
@@ -888,7 +888,7 @@ const HistoryPage: React.FC = () => {
               onClick={() => setActiveTab('bordereau')}
               className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors ${
                 activeTab === 'bordereau'
-                  ? 'border-orange-500 text-orange-600'
+                  ? 'border-signal-teal text-signal-teal'
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
               }`}
             >
@@ -914,7 +914,7 @@ const HistoryPage: React.FC = () => {
                     placeholder="Rechercher..."
                     value={filters.search}
                     onChange={(e) => handleFilterChange('search', e.target.value)}
-                    className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 text-sm"
+                    className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal text-sm"
                   />
                   <i className="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
                 </div>
@@ -928,7 +928,7 @@ const HistoryPage: React.FC = () => {
                 <select
                   value={filters.statut}
                   onChange={(e) => handleFilterChange('statut', e.target.value)}
-                  className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 text-sm"
+                  className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal text-sm"
                 >
                   <option value="">Tous statuts</option>
                   <option value="EN_COURS">En cours</option>
@@ -1183,7 +1183,7 @@ const HistoryPage: React.FC = () => {
                         }));
                         setCurrentPage(1);
                       }}
-                      className="px-2 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-orange-500"
+                      className="px-2 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-signal-teal"
                     >
                       <option value={10}>10</option>
                       <option value={20}>20</option>
@@ -1257,7 +1257,7 @@ const HistoryPage: React.FC = () => {
                             onClick={() => handlePageChange(i)}
                             className={`px-3 py-2 border rounded-lg text-sm transition-colors ${
                               i === currentPage
-                                ? 'bg-orange-500 text-white border-orange-500'
+                                ? 'bg-teal-500 text-white border-signal-teal'
                                 : 'border-gray-300 hover:bg-gray-50'
                             }`}
                           >
@@ -1332,7 +1332,7 @@ const HistoryPage: React.FC = () => {
                           }
                         }
                       }}
-                      className="w-16 px-2 py-1 border border-gray-300 rounded text-sm text-center focus:ring-2 focus:ring-orange-500"
+                      className="w-16 px-2 py-1 border border-gray-300 rounded text-sm text-center focus:ring-2 focus:ring-signal-teal"
                     />
                     <span className="text-sm text-gray-600">sur {totalPages}</span>
                   </div>
@@ -1343,7 +1343,7 @@ const HistoryPage: React.FC = () => {
               <div className="mt-3">
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div 
-                    className="bg-orange-500 h-2 rounded-full transition-all duration-300"
+                    className="bg-teal-500 h-2 rounded-full transition-all duration-300"
                     style={{ 
                       width: `${(currentPage / totalPages) * 100}%` 
                     }}
@@ -1398,7 +1398,7 @@ const HistoryPage: React.FC = () => {
                 <button
                   onClick={printBordereau}
                   disabled={bordereauWeighings.length === 0}
-                  className="px-4 py-2 bg-orange-600 hover:bg-orange-700 disabled:bg-gray-400 text-white rounded-lg text-sm transition-colors flex items-center"
+                  className="px-4 py-2 bg-signal-teal hover:bg-signal-teal-dark disabled:bg-gray-400 text-white rounded-lg text-sm transition-colors flex items-center"
                 >
                   <i className="fas fa-print mr-2"></i>
                   Imprimer
@@ -1414,7 +1414,7 @@ const HistoryPage: React.FC = () => {
                   type="date"
                   value={bordereauFilters.dateFrom}
                   onChange={(e) => handleBordereauFilterChange('dateFrom', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 text-sm"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal text-sm"
                 />
               </div>
               <div>
@@ -1423,7 +1423,7 @@ const HistoryPage: React.FC = () => {
                   type="date"
                   value={bordereauFilters.dateTo}
                   onChange={(e) => handleBordereauFilterChange('dateTo', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 text-sm"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal text-sm"
                 />
               </div>
               <div>
@@ -1443,7 +1443,7 @@ const HistoryPage: React.FC = () => {
                   value={bordereauFilters.fournisseur}
                   onChange={(e) => handleBordereauFilterChange('fournisseur', e.target.value)}
                   placeholder="Nom du fournisseur"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 text-sm"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal text-sm"
                 />
               </div>
               <div>
@@ -1453,7 +1453,7 @@ const HistoryPage: React.FC = () => {
                   value={bordereauFilters.provenance}
                   onChange={(e) => handleBordereauFilterChange('provenance', e.target.value)}
                   placeholder="Lieu de provenance"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 text-sm"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal text-sm"
                 />
               </div>
               <div>
@@ -1461,7 +1461,7 @@ const HistoryPage: React.FC = () => {
                 <select
                   value={bordereauFilters.type_pesee}
                   onChange={(e) => handleBordereauFilterChange('type_pesee', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 text-sm"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal text-sm"
                 >
                   <option value="">Tous types</option>
                   <option value="reception">Réception</option>
@@ -1474,7 +1474,7 @@ const HistoryPage: React.FC = () => {
                 <select
                   value={bordereauFilters.statut}
                   onChange={(e) => handleBordereauFilterChange('statut', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 text-sm"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal text-sm"
                 >
                   <option value="">Tous les statuts</option>
                   <option value="COMPLETEE">Complétée</option>
@@ -1776,7 +1776,7 @@ const HistoryPage: React.FC = () => {
               <div className="flex space-x-3">
                 <button
                   onClick={printBordereau}
-                  className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700"
+                  className="px-4 py-2 bg-signal-teal text-white rounded-lg hover:bg-signal-teal-dark"
                 >
                   <i className="fas fa-print mr-2"></i>
                   Imprimer

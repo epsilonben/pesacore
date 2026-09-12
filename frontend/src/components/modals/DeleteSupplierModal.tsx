@@ -39,8 +39,8 @@ const DeleteSupplierModal: React.FC<DeleteSupplierModalProps> = ({
         {/* Résumé du fournisseur à supprimer */}
         <div className="bg-gray-50 rounded-lg p-4">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-orange-100 rounded-lg">
-              <BuildingOfficeIcon className="h-6 w-6 text-orange-600" />
+            <div className="p-2 bg-teal-100 rounded-lg">
+              <BuildingOfficeIcon className="h-6 w-6 text-signal-teal" />
             </div>
             <div className="flex-1">
               <h4 className="font-medium text-gray-900">{supplier.nom}</h4>

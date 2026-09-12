@@ -52,7 +52,7 @@ const SiteSelector: React.FC<SiteSelectorProps> = ({ sites, currentSite, onSiteS
       'INDUSTRIAL': 'bg-blue-100 text-blue-800',
       'STANDARD': 'bg-green-100 text-green-800',
       'MOBILE': 'bg-purple-100 text-purple-800',
-      'WAREHOUSE': 'bg-orange-100 text-orange-800'
+      'WAREHOUSE': 'bg-teal-100 text-teal-800'
     };
     return colors[type] || 'bg-gray-100 text-gray-800';
   };
@@ -61,7 +61,7 @@ const SiteSelector: React.FC<SiteSelectorProps> = ({ sites, currentSite, onSiteS
     <div className="p-6">
       <div className="mb-8">
         <div className="flex items-center mb-4">
-          <ArrowLeftRight className="w-6 h-6 text-orange-500 mr-3" />
+          <ArrowLeftRight className="w-6 h-6 text-signal-teal mr-3" />
           <h2 className="text-xl font-semibold text-gray-900">Sélecteur de Sites</h2>
         </div>
         <p className="text-gray-600">
@@ -71,9 +71,9 @@ const SiteSelector: React.FC<SiteSelectorProps> = ({ sites, currentSite, onSiteS
 
       {/* Site Actuel */}
       {currentSite && (
-        <div className="mb-8 p-4 bg-orange-50 border border-orange-200 rounded-lg">
+        <div className="mb-8 p-4 bg-teal-50 border border-orange-200 rounded-lg">
           <div className="flex items-center">
-            <CheckCircle className="w-5 h-5 text-orange-500 mr-3" />
+            <CheckCircle className="w-5 h-5 text-signal-teal mr-3" />
             <div>
               <h3 className="font-medium text-orange-900">Site Actuel</h3>
               <p className="text-sm text-orange-700">
@@ -108,7 +108,7 @@ const SiteSelector: React.FC<SiteSelectorProps> = ({ sites, currentSite, onSiteS
           <button
             onClick={handleSwitch}
             disabled={!selectedSite || isSwitching}
-            className="px-4 py-2 bg-orange-600 text-white rounded-md hover:bg-orange-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+            className="px-4 py-2 bg-signal-teal text-white rounded-md hover:bg-signal-teal-dark disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
           >
             {isSwitching ? (
               <>
@@ -134,7 +134,7 @@ const SiteSelector: React.FC<SiteSelectorProps> = ({ sites, currentSite, onSiteS
               key={site.id}
               className={`p-4 border rounded-lg transition-all ${
                 currentSite?.id === site.id
-                  ? 'border-orange-300 bg-orange-50'
+                  ? 'border-orange-300 bg-teal-50'
                   : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-sm'
               }`}
             >
@@ -144,7 +144,7 @@ const SiteSelector: React.FC<SiteSelectorProps> = ({ sites, currentSite, onSiteS
                   <span className="font-medium text-gray-900">{site.name}</span>
                 </div>
                 {currentSite?.id === site.id && (
-                  <CheckCircle className="w-5 h-5 text-orange-500" />
+                  <CheckCircle className="w-5 h-5 text-signal-teal" />
                 )}
               </div>
               

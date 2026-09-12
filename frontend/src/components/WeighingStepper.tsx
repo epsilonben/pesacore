@@ -82,7 +82,7 @@ const WeighingStepper: React.FC<WeighingStepperProps> = ({
           currentStep === 1 ? 'bg-green-100 text-green-800' :
           currentStep === 2 ? 'bg-blue-100 text-blue-800' :
           currentStep === 3 ? 'bg-purple-100 text-purple-800' :
-          'bg-orange-100 text-orange-800'
+          'bg-teal-100 text-teal-800'
         }`}>
           Étape {currentStep}/4
         </span>

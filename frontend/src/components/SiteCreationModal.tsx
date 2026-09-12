@@ -137,7 +137,7 @@ const SiteCreationModal: React.FC<SiteCreationModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-gray-200">
           <div className="flex items-center space-x-3">
-            <BuildingOfficeIcon className="w-6 h-6 text-orange-500" />
+            <BuildingOfficeIcon className="w-6 h-6 text-signal-teal" />
             <h2 className="text-xl font-semibold text-gray-900">
               Créer un nouveau site
             </h2>
@@ -173,7 +173,7 @@ const SiteCreationModal: React.FC<SiteCreationModalProps> = ({
                   type="text"
                   value={formData.name}
                   onChange={(e) => handleInputChange('name', e.target.value)}
-                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                     errors.name ? 'border-red-300' : 'border-gray-300'
                   }`}
                   placeholder="Ex: Site de Daloa"
@@ -191,7 +191,7 @@ const SiteCreationModal: React.FC<SiteCreationModalProps> = ({
                   type="text"
                   value={formData.code}
                   onChange={(e) => handleInputChange('code', e.target.value.toUpperCase())}
-                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                     errors.code ? 'border-red-300' : 'border-gray-300'
                   }`}
                   placeholder="Ex: DALOA"
@@ -209,7 +209,7 @@ const SiteCreationModal: React.FC<SiteCreationModalProps> = ({
                 <select
                   value={formData.site_type}
                   onChange={(e) => handleInputChange('site_type', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                 >
                   {siteTypes.map(type => (
                     <option key={type.value} value={type.value}>
@@ -226,7 +226,7 @@ const SiteCreationModal: React.FC<SiteCreationModalProps> = ({
                 <select
                   value={formData.timezone}
                   onChange={(e) => handleInputChange('timezone', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                 >
                   {timezones.map(tz => (
                     <option key={tz.value} value={tz.value}>
@@ -252,7 +252,7 @@ const SiteCreationModal: React.FC<SiteCreationModalProps> = ({
                 value={formData.address}
                 onChange={(e) => handleInputChange('address', e.target.value)}
                 rows={3}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                 placeholder="Adresse complète du site"
               />
             </div>
@@ -273,7 +273,7 @@ const SiteCreationModal: React.FC<SiteCreationModalProps> = ({
                   type="tel"
                   value={formData.contact_phone}
                   onChange={(e) => handleInputChange('contact_phone', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                   placeholder="+225 XX XX XX XX XX"
                 />
               </div>
@@ -286,7 +286,7 @@ const SiteCreationModal: React.FC<SiteCreationModalProps> = ({
                   type="email"
                   value={formData.contact_email}
                   onChange={(e) => handleInputChange('contact_email', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
                   placeholder="contact@site.com"
                 />
               </div>
@@ -307,7 +307,7 @@ const SiteCreationModal: React.FC<SiteCreationModalProps> = ({
                 type="text"
                 value={formData.tenant_code}
                 onChange={(e) => handleInputChange('tenant_code', e.target.value.toUpperCase())}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                   errors.tenant_code ? 'border-red-300' : 'border-gray-300'
                 }`}
                 placeholder="Ex: PESACORE"
@@ -331,7 +331,7 @@ const SiteCreationModal: React.FC<SiteCreationModalProps> = ({
               type="submit"
               disabled={loading}
               className={`
-                px-6 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 
+                px-6 py-2 bg-signal-teal text-white rounded-lg hover:bg-signal-teal-dark 
                 transition-colors disabled:opacity-50 disabled:cursor-not-allowed
                 flex items-center space-x-2
               `}

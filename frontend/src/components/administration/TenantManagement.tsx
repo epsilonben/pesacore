@@ -431,7 +431,7 @@ const TenantManagement: React.FC<TenantManagementProps> = ({ onTenantsUpdate }) 
                 style={{
                   height: '20px',
                   width: '20px',
-                  color: '#ea580c',
+                  color: '#13B8A6',
                   border: '1px solid #d1d5db',
                   borderRadius: '4px',
                   cursor: 'pointer'
@@ -450,9 +450,9 @@ const TenantManagement: React.FC<TenantManagementProps> = ({ onTenantsUpdate }) 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-1 bg-orange-600 text-white px-6 py-3 rounded-md hover:bg-orange-700 disabled:opacity-50 font-medium transition-colors"
+                className="flex-1 bg-signal-teal text-white px-6 py-3 rounded-md hover:bg-signal-teal-dark disabled:opacity-50 font-medium transition-colors"
                 style={{
-                  backgroundColor: isSubmitting ? '#9ca3af' : '#ea580c',
+                  backgroundColor: isSubmitting ? '#9ca3af' : '#13B8A6',
                   color: '#ffffff',
                   padding: '12px 24px',
                   borderRadius: '6px',
@@ -495,13 +495,13 @@ const TenantManagement: React.FC<TenantManagementProps> = ({ onTenantsUpdate }) 
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center">
-          <Globe className="w-6 h-6 text-orange-500 mr-3" />
+          <Globe className="w-6 h-6 text-signal-teal mr-3" />
           <h2 className="text-xl font-semibold text-gray-900">Gestion des Tenants</h2>
         </div>
         <PermissionButton
           permission={PERMISSIONS.TENANT_MANAGEMENT_CREATE}
           onClick={openCreateForm}
-          className="bg-orange-600 text-white px-4 py-2 rounded-md hover:bg-orange-700 flex items-center"
+          className="bg-signal-teal text-white px-4 py-2 rounded-md hover:bg-signal-teal-dark flex items-center"
           disabledMessage="Permission insuffisante pour créer un tenant"
         >
           <Plus className="w-4 h-4 mr-2" />
@@ -512,7 +512,7 @@ const TenantManagement: React.FC<TenantManagementProps> = ({ onTenantsUpdate }) 
       {/* Liste des tenants */}
       {loading ? (
         <div className="flex items-center justify-center py-12">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-signal-teal"></div>
         </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -668,7 +668,7 @@ const TenantManagement: React.FC<TenantManagementProps> = ({ onTenantsUpdate }) 
                 <PermissionButton
                   permission={PERMISSIONS.TENANT_MANAGEMENT_CREATE}
                   onClick={openCreateForm}
-                  className="bg-orange-600 text-white px-4 py-2 rounded-md hover:bg-orange-700"
+                  className="bg-signal-teal text-white px-4 py-2 rounded-md hover:bg-signal-teal-dark"
                   disabledMessage="Permission insuffisante pour créer un tenant"
                 >
                   Créer le premier tenant
@@ -689,7 +689,7 @@ const TenantManagement: React.FC<TenantManagementProps> = ({ onTenantsUpdate }) 
           <PermissionButton
             permission={PERMISSIONS.TENANT_MANAGEMENT_CREATE}
             onClick={openCreateForm}
-            className="bg-orange-600 text-white px-4 py-2 rounded-md hover:bg-orange-700"
+            className="bg-signal-teal text-white px-4 py-2 rounded-md hover:bg-signal-teal-dark"
             disabledMessage="Permission insuffisante pour créer un tenant"
           >
             Créer le premier tenant

@@ -4,9 +4,15 @@ Base Django settings for Pesacore API.
 import os
 from pathlib import Path
 from datetime import timedelta
+from urllib.parse import urlparse
+
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent.parent.parent
+
+# Load backend/.env when present (compose also injects env vars)
+load_dotenv(BASE_DIR / '.env')
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-change-me-in-production')
@@ -82,16 +88,30 @@ WSGI_APPLICATION = 'core.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
-DATABASES = {
-    'default': {
+def _postgres_config():
+    """Prefer POSTGRES_* env vars; fall back to DATABASE_URL if set."""
+    if os.environ.get('POSTGRES_DB') or not os.environ.get('DATABASE_URL'):
+        return {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.environ.get('POSTGRES_DB', 'pont_bascule'),
+            'USER': os.environ.get('POSTGRES_USER', 'pont_bascule'),
+            'PASSWORD': os.environ.get('POSTGRES_PASSWORD', 'pont_bascule'),
+            'HOST': os.environ.get('POSTGRES_HOST', 'db'),
+            'PORT': os.environ.get('POSTGRES_PORT', '5432'),
+        }
+
+    parsed = urlparse(os.environ['DATABASE_URL'])
+    return {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.environ.get('POSTGRES_DB', 'pont_bascule'),
-        'USER': os.environ.get('POSTGRES_USER', 'pont_bascule'),
-        'PASSWORD': os.environ.get('POSTGRES_PASSWORD', 'pont_bascule'),
-        'HOST': os.environ.get('POSTGRES_HOST', 'db'),
-        'PORT': os.environ.get('POSTGRES_PORT', '5432'),
+        'NAME': (parsed.path or '/pont_bascule').lstrip('/') or 'pont_bascule',
+        'USER': parsed.username or 'pont_bascule',
+        'PASSWORD': parsed.password or 'pont_bascule',
+        'HOST': parsed.hostname or 'db',
+        'PORT': str(parsed.port or 5432),
     }
-}
+
+
+DATABASES = {'default': _postgres_config()}
 
 # Password validation
 # https://docs.djangoproject.com/en/5.0/ref/settings/#auth-password-validators
@@ -122,10 +142,9 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-# Additional locations of static files
-STATICFILES_DIRS = [
-    BASE_DIR / 'src' / 'static',
-]
+# Additional locations of static files (only if directory exists)
+_STATIC_DIR = BASE_DIR / 'src' / 'static'
+STATICFILES_DIRS = [_STATIC_DIR] if _STATIC_DIR.is_dir() else []
 
 # Media files
 MEDIA_URL = 'media/'

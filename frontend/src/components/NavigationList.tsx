@@ -25,7 +25,7 @@ const NavigationList: React.FC<NavigationListProps> = ({
   onItemClick,
   className = '',
   itemClassName = '',
-  iconClassName = 'h-5 w-5 text-bright-orange',
+  iconClassName = 'h-5 w-5 text-signal-teal',
   textClassName = 'font-medium text-dark-black'
 }) => {
   const location = useLocation();

@@ -56,8 +56,8 @@ const ProductDetailsModal: React.FC<ProductDetailsModalProps> = ({ isOpen, onClo
         {/* En-tête avec nom et statut */}
         <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-orange-100 rounded-lg">
-              <CubeIcon className="w-6 h-6 text-orange-600" />
+            <div className="p-2 bg-teal-100 rounded-lg">
+              <CubeIcon className="w-6 h-6 text-signal-teal" />
             </div>
             <div>
               <h3 className="text-lg font-semibold text-gray-900">{product.nom}</h3>

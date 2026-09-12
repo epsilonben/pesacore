@@ -469,7 +469,7 @@ const CreateUserFormContent: React.FC<CreateUserFormContentProps> = ({
         
         <SubmitButton
           isLoading={isLoading}
-          className="bg-orange-600 hover:bg-orange-700 focus:ring-orange-500"
+          className="bg-signal-teal hover:bg-signal-teal-dark focus:ring-signal-teal"
         >
           <Plus className="h-4 w-4" />
           Créer l'utilisateur

@@ -70,7 +70,7 @@ const ProductSelect: React.FC<ProductSelectProps> = ({
         type="button"
         onClick={() => !disabled && setIsOpen(!isOpen)}
         disabled={disabled}
-        className={`relative w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+        className={`relative w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
           disabled ? 'bg-gray-100 cursor-not-allowed' : 'hover:border-gray-400'
         }`}
       >
@@ -102,7 +102,7 @@ const ProductSelect: React.FC<ProductSelectProps> = ({
                 placeholder="Rechercher un produit..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
+                className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent text-sm"
                 autoFocus
               />
             </div>
@@ -112,7 +112,7 @@ const ProductSelect: React.FC<ProductSelectProps> = ({
           <div className="max-h-60 overflow-auto">
             {loading ? (
               <div className="p-4 text-center text-gray-500">
-                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-orange-500 mx-auto"></div>
+                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-signal-teal mx-auto"></div>
                 <p className="mt-2">Chargement...</p>
               </div>
             ) : filteredProducts.length === 0 ? (
@@ -124,7 +124,7 @@ const ProductSelect: React.FC<ProductSelectProps> = ({
                 <button
                   key={product.id}
                   onClick={() => handleSelect(product.id.toString())}
-                  className="w-full text-left px-3 py-2 hover:bg-orange-50 focus:bg-orange-50 focus:outline-none"
+                  className="w-full text-left px-3 py-2 hover:bg-teal-50 focus:bg-teal-50 focus:outline-none"
                 >
                   <div className="font-medium text-gray-900">{product.nom}</div>
                   <div className="text-sm text-gray-500">

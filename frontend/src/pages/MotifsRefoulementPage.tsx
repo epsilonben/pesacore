@@ -56,7 +56,7 @@ const MotifsRefoulementPage: React.FC = () => {
       case 'Critique':
         return 'text-red-600 bg-red-100 border-red-200';
       case 'Haute':
-        return 'text-orange-600 bg-orange-100 border-orange-200';
+        return 'text-signal-teal bg-teal-100 border-orange-200';
       case 'Moyenne':
         return 'text-yellow-600 bg-yellow-100 border-yellow-200';
       case 'Faible':
@@ -100,7 +100,7 @@ const MotifsRefoulementPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-signal-teal mx-auto mb-4"></div>
           <p className="text-gray-600">Chargement des motifs de refoulement...</p>
         </div>
       </div>
@@ -135,7 +135,7 @@ const MotifsRefoulementPage: React.FC = () => {
           <div className="flex items-center space-x-4">
             <button
               onClick={loadMotifs}
-              className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
+              className="px-4 py-2 bg-signal-teal text-white rounded-lg hover:bg-signal-teal-dark transition-colors"
             >
               <i className="fas fa-sync-alt mr-2"></i>
               Actualiser
@@ -175,7 +175,7 @@ const MotifsRefoulementPage: React.FC = () => {
                     placeholder="Rechercher un motif..."
                     value={searchQuery}
                     onChange={(e) => handleSearch(e.target.value)}
-                    className="w-full px-3 py-2 pl-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                    className="w-full px-3 py-2 pl-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                   />
                   <i className="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
                 </div>
@@ -189,7 +189,7 @@ const MotifsRefoulementPage: React.FC = () => {
                 <select
                   value={selectedCategory}
                   onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                 >
                   <option value="">Toutes les catégories</option>
                   {categories.map(category => (
@@ -208,7 +208,7 @@ const MotifsRefoulementPage: React.FC = () => {
                 <select
                   value={selectedCriticite}
                   onChange={(e) => setSelectedCriticite(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
                 >
                   <option value="">Tous les niveaux</option>
                   {criticites.map(criticite => (
@@ -264,7 +264,7 @@ const MotifsRefoulementPage: React.FC = () => {
                   <div
                     key={motif.id}
                     className={`p-4 hover:bg-gray-50 cursor-pointer transition-colors ${
-                      selectedMotif === motif.id ? 'bg-orange-50 border-r-4 border-orange-500' : ''
+                      selectedMotif === motif.id ? 'bg-teal-50 border-r-4 border-signal-teal' : ''
                     }`}
                     onClick={() => setSelectedMotif(motif.id)}
                   >

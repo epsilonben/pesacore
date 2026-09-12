@@ -98,7 +98,7 @@ const PeseeDetailsModal: React.FC<PeseeDetailsModalProps> = ({
                       pesee.statut === 'TERMINE' ? 'bg-blue-100 text-blue-800' :
                       pesee.statut === 'ARCHIVE' ? 'bg-gray-100 text-gray-800' :
                       pesee.statut === 'EN_COURS' ? 'bg-yellow-100 text-yellow-800' :
-                      'bg-orange-100 text-orange-800'
+                      'bg-teal-100 text-teal-800'
                     }`}>
                       {pesee.statut || ''}
                     </span>
@@ -149,7 +149,7 @@ const PeseeDetailsModal: React.FC<PeseeDetailsModalProps> = ({
             <div className="space-y-6">
               <div className="bg-gray-50 rounded-lg p-4">
                 <h4 className="text-md font-semibold text-gray-900 mb-4 flex items-center">
-                  <i className="fas fa-weight text-orange-500 mr-2"></i>
+                  <i className="fas fa-weight text-signal-teal mr-2"></i>
                   Poids et Mesures
                 </h4>
                 <div className="space-y-3 text-sm">

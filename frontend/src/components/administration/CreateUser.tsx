@@ -442,7 +442,7 @@ const CreateUser: React.FC = () => {
               >
                 <ArrowLeft className="h-5 w-5" />
               </button>
-              <Users className="w-8 h-8 text-orange-500 mr-3" />
+              <Users className="w-8 h-8 text-signal-teal mr-3" />
               <h1 className="text-2xl font-bold text-gray-900">Créer un Utilisateur</h1>
             </div>
           </div>
@@ -613,7 +613,7 @@ const CreateUser: React.FC = () => {
                   // Réinitialiser le formulaire pour créer un autre utilisateur
                   window.location.reload();
                 }}
-                className="flex-1 rounded-xl px-4 py-2 text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 transition-colors"
+                className="flex-1 rounded-xl px-4 py-2 text-sm font-medium text-white bg-signal-teal hover:bg-signal-teal-dark transition-colors"
               >
                 Créer un autre utilisateur
             </button>

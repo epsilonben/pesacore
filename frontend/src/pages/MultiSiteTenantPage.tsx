@@ -132,7 +132,7 @@ const MultiSiteTenantPage: React.FC = () => {
                 onClick={() => setActiveTab(tab.id)}
                 className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
                   activeTab === tab.id
-                    ? 'border-orange-500 text-orange-600'
+                    ? 'border-signal-teal text-signal-teal'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 }`}
                 data-tab={tab.id}
@@ -210,7 +210,7 @@ const OverviewTab: React.FC<OverviewTabProps> = ({ onQuickAction }) => {
         <div className="bg-white rounded-lg shadow p-6">
           <div className="flex items-center">
             <div className="flex-shrink-0">
-              <div className="w-8 h-8 bg-orange-500 rounded-md flex items-center justify-center">
+              <div className="w-8 h-8 bg-teal-500 rounded-md flex items-center justify-center">
                 <Cog6ToothIcon className="w-5 h-5 text-white" />
               </div>
             </div>
@@ -332,7 +332,7 @@ const SettingsTab: React.FC = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Site par défaut
                 </label>
-                <select className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                <select className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-signal-teal">
                   <option>Abidjan (ABJ)</option>
                   <option>Bouaké (BOU)</option>
                   <option>San Pedro (SP)</option>
@@ -342,7 +342,7 @@ const SettingsTab: React.FC = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Fuseau horaire par défaut
                 </label>
-                <select className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                <select className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-signal-teal">
                   <option>Africa/Abidjan</option>
                   <option>UTC</option>
                 </select>
@@ -355,25 +355,25 @@ const SettingsTab: React.FC = () => {
             <h4 className="text-md font-medium text-gray-900 mb-4">Permissions</h4>
             <div className="space-y-3">
               <div className="flex items-center">
-                <input type="checkbox" id="create_sites" className="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded" />
+                <input type="checkbox" id="create_sites" className="h-4 w-4 text-signal-teal focus:ring-signal-teal border-gray-300 rounded" />
                 <label htmlFor="create_sites" className="ml-2 text-sm text-gray-700">
                   Permettre la création de sites
                 </label>
               </div>
               <div className="flex items-center">
-                <input type="checkbox" id="create_tenants" className="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded" />
+                <input type="checkbox" id="create_tenants" className="h-4 w-4 text-signal-teal focus:ring-signal-teal border-gray-300 rounded" />
                 <label htmlFor="create_tenants" className="ml-2 text-sm text-gray-700">
                   Permettre la création de tenants
                 </label>
               </div>
               <div className="flex items-center">
-                <input type="checkbox" id="block_sites" className="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded" />
+                <input type="checkbox" id="block_sites" className="h-4 w-4 text-signal-teal focus:ring-signal-teal border-gray-300 rounded" />
                 <label htmlFor="block_sites" className="ml-2 text-sm text-gray-700">
                   Permettre le blocage des sites
                 </label>
               </div>
               <div className="flex items-center">
-                <input type="checkbox" id="block_tenants" className="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded" />
+                <input type="checkbox" id="block_tenants" className="h-4 w-4 text-signal-teal focus:ring-signal-teal border-gray-300 rounded" />
                 <label htmlFor="block_tenants" className="ml-2 text-sm text-gray-700">
                   Permettre le blocage des tenants
                 </label>
@@ -386,19 +386,19 @@ const SettingsTab: React.FC = () => {
             <h4 className="text-md font-medium text-gray-900 mb-4">Notifications</h4>
             <div className="space-y-3">
               <div className="flex items-center">
-                <input type="checkbox" id="notify_site_creation" className="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded" />
+                <input type="checkbox" id="notify_site_creation" className="h-4 w-4 text-signal-teal focus:ring-signal-teal border-gray-300 rounded" />
                 <label htmlFor="notify_site_creation" className="ml-2 text-sm text-gray-700">
                   Notifier lors de la création d'un site
                 </label>
               </div>
               <div className="flex items-center">
-                <input type="checkbox" id="notify_site_blocking" className="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded" />
+                <input type="checkbox" id="notify_site_blocking" className="h-4 w-4 text-signal-teal focus:ring-signal-teal border-gray-300 rounded" />
                 <label htmlFor="notify_site_blocking" className="ml-2 text-sm text-gray-700">
                   Notifier lors du blocage d'un site
                 </label>
               </div>
               <div className="flex items-center">
-                <input type="checkbox" id="notify_tenant_changes" className="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded" />
+                <input type="checkbox" id="notify_tenant_changes" className="h-4 w-4 text-signal-teal focus:ring-signal-teal border-gray-300 rounded" />
                 <label htmlFor="notify_tenant_changes" className="ml-2 text-sm text-gray-700">
                   Notifier les changements de tenants
                 </label>
@@ -408,7 +408,7 @@ const SettingsTab: React.FC = () => {
 
           {/* Boutons d'action */}
           <div className="flex space-x-3 pt-4">
-            <button className="bg-orange-600 text-white px-4 py-2 rounded-md hover:bg-orange-700 transition-colors">
+            <button className="bg-signal-teal text-white px-4 py-2 rounded-md hover:bg-signal-teal-dark transition-colors">
               Sauvegarder les paramètres
             </button>
             <button className="bg-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-400 transition-colors">

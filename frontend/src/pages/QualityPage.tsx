@@ -357,13 +357,13 @@ const QualityPage: React.FC<QualityPageProps> = ({
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
           <div className="bg-white p-3 rounded-md border border-blue-100">
             <div className="flex items-center mb-1">
-              <i className="fas fa-box text-orange-500 mr-1 text-sm"></i>
+              <i className="fas fa-box text-signal-teal mr-1 text-sm"></i>
               <span className="text-xs font-medium text-gray-600">Produit</span>
             </div>
             <p className="font-semibold text-gray-900 text-sm">
               {currentWeighing?.produit_info?.nom || currentWeighing?.produit || 'Non spécifié'}
               {currentWeighing?.produit_info?.type_display && (
-                <span className="text-orange-600 ml-1">({currentWeighing.produit_info.type_display})</span>
+                <span className="text-signal-teal ml-1">({currentWeighing.produit_info.type_display})</span>
               )}
             </p>
           </div>
@@ -422,8 +422,8 @@ const QualityPage: React.FC<QualityPageProps> = ({
       {/* Quality Criteria */}
       <div className="bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-200 rounded-xl p-6 shadow-sm">
         <div className="flex items-center mb-6">
-          <div className="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center mr-3">
-            <i className="fas fa-flask text-orange-600"></i>
+          <div className="w-8 h-8 bg-teal-100 rounded-lg flex items-center justify-center mr-3">
+            <i className="fas fa-flask text-signal-teal"></i>
           </div>
           <h3 className="text-lg font-semibold text-orange-900">Analyse Qualité</h3>
         </div>
@@ -448,7 +448,7 @@ const QualityPage: React.FC<QualityPageProps> = ({
                 name="grainnage"
                 value={formData.grainnage}
                 onChange={handleInputChange}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                   validationErrors.grainnage ? 'border-red-300 bg-red-50' : 'border-gray-300'
                 }`}
                 placeholder="Ex: 180/200, 240/280, etc."
@@ -470,7 +470,7 @@ const QualityPage: React.FC<QualityPageProps> = ({
                 name="quality_level"
                 value={formData.quality_level}
                 onChange={handleInputChange}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                   validationErrors.quality_level ? 'border-red-300 bg-red-50' : 'border-gray-300'
                 }`}
               >
@@ -501,7 +501,7 @@ const QualityPage: React.FC<QualityPageProps> = ({
                   step="0.01"
                   min="0"
                   max="100"
-                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                     validationErrors.humidite ? 'border-red-300 bg-red-50' : 'border-gray-300'
                   }`}
                   placeholder="Ex: 8.5"
@@ -527,7 +527,7 @@ const QualityPage: React.FC<QualityPageProps> = ({
                   step="0.01"
                   min="0"
                   max="100"
-                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent ${
                     validationErrors.quality ? 'border-red-300 bg-red-50' : 'border-gray-300'
                   }`}
                   placeholder="Ex: 52.0"
@@ -571,7 +571,7 @@ const QualityPage: React.FC<QualityPageProps> = ({
           onChange={handleInputChange}
           rows={4}
           placeholder="Remarques sur la qualité, défauts observés..."
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent"
         />
       </div>
 
@@ -703,7 +703,7 @@ const QualityPage: React.FC<QualityPageProps> = ({
             type="submit"
             form="quality-form"
             disabled={isLoading}
-            className="px-6 py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-orange-500"
+            className="px-6 py-3 bg-signal-teal hover:bg-signal-teal-dark text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-signal-teal"
             disabledMessage="Permission insuffisante pour créer une analyse qualité"
           >
             {isLoading ? (

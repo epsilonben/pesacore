@@ -110,16 +110,26 @@ const LoginPage: React.FC = () => {
 
 
   return (
-    <div className="min-h-screen gradient-bg flex items-center justify-center p-4">
-      <div className="max-w-md w-full">
+    <div className="relative min-h-screen flex items-center justify-center p-4 overflow-hidden">
+      {/* Image d'arrière-plan + dégradé */}
+      <div
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat scale-105"
+        style={{ backgroundImage: "url('/images/login-bg-weighbridge.png')" }}
+        aria-hidden="true"
+      />
+      <div
+        className="absolute inset-0 bg-gradient-to-br from-core-navy/55 via-core-navy/35 to-signal-teal/40"
+        aria-hidden="true"
+      />
+      <div className="relative z-10 max-w-md w-full">
         {/* Bouton d'installation PWA */}
         <PWAInstallButton />
-        <div className="bg-white rounded-2xl shadow-2xl p-8">
+        <div className="bg-white rounded-2xl shadow-2xl p-8 border border-white/60">
           {/* Logo Pesacore */}
           <div className="text-center mb-8">
             <div className="mx-auto mb-6 relative group max-w-[240px]">
-              <div className="absolute inset-0 bg-gradient-to-br from-signal-teal/20 to-accent-amber/20 rounded-2xl blur-sm group-hover:blur-md transition-all duration-300"></div>
-              <div className="relative rounded-2xl bg-light-mist/80 border border-core-navy/10 p-4 group-hover:shadow-xl transition-all duration-300 group-hover:scale-[1.02]">
+              <div className="absolute inset-0 bg-gradient-to-br from-signal-teal/20 to-signal-teal/10 rounded-2xl blur-sm group-hover:blur-md transition-all duration-300"></div>
+              <div className="relative rounded-2xl bg-light-mist border border-core-navy/10 p-4 group-hover:shadow-xl transition-all duration-300 group-hover:scale-[1.02]">
                 <img 
                   src="images/logo-pesacore-light-sf.png" 
                   alt="Pesacore" 
@@ -127,11 +137,7 @@ const LoginPage: React.FC = () => {
                 />
               </div>
             </div>
-            <h1 className="text-2xl font-poppins font-semibold text-core-navy">
-              <span className="text-core-navy">PESA</span><span className="text-signal-teal">CORE</span>
-            </h1>
-            <p className="text-sm text-gray-600 mt-2">Pesées · Stocks · Traçabilité</p>
-            <p className="text-sm text-gray-500 mt-1">Connectez-vous à votre compte</p>
+            <p className="text-sm text-core-navy/70 mt-1">Connectez-vous à votre compte</p>
           </div>
 
           {/* Error Message */}
@@ -155,13 +161,13 @@ const LoginPage: React.FC = () => {
                 Nom d'utilisateur
               </label>
               <div className="relative">
-                <UserIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <UserIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-500" />
                 <input
                   type="text"
                   name="username"
                   value={formData.username}
                   onChange={handleInputChange}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange focus:border-transparent transition-all"
+                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg bg-white text-core-navy placeholder:text-gray-400 focus:ring-2 focus:ring-signal-teal focus:border-transparent transition-all"
                   placeholder="Votre identifiant"
                   required
                   disabled={isLoading}
@@ -174,13 +180,13 @@ const LoginPage: React.FC = () => {
                 Mot de passe
               </label>
               <div className="relative">
-                <LockClosedIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <LockClosedIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-500" />
                 <input
                   type={showPassword ? "text" : "password"}
                   name="password"
                   value={formData.password}
                   onChange={handleInputChange}
-                  className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-orange focus:border-transparent transition-all"
+                  className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg bg-white text-core-navy placeholder:text-gray-400 focus:ring-2 focus:ring-signal-teal focus:border-transparent transition-all"
                   placeholder="Votre mot de passe"
                   required
                   disabled={isLoading}
@@ -188,7 +194,7 @@ const LoginPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-core-navy focus:outline-none"
                   disabled={isLoading}
                 >
                   {showPassword ? (
@@ -207,14 +213,14 @@ const LoginPage: React.FC = () => {
                   name="remember_me"
                   checked={formData.remember_me}
                   onChange={handleInputChange}
-                  className="rounded border-gray-300 text-bright-orange focus:ring-bright-orange"
+                  className="rounded border-gray-300 text-signal-teal focus:ring-signal-teal"
                   disabled={isLoading}
                 />
-                <span className="ml-2 text-sm text-gray-600">Se souvenir de moi</span>
+                <span className="ml-2 text-sm text-core-navy/80">Se souvenir de moi</span>
               </label>
               <Link
                 to="/forgot-password"
-                className="text-sm text-bright-orange hover:underline"
+                className="text-sm font-medium text-signal-teal hover:text-signal-teal-dark hover:underline"
               >
                 Mot de passe oublié ?
               </Link>
@@ -241,7 +247,7 @@ const LoginPage: React.FC = () => {
           </form>
 
 
-          <div className="mt-6 text-center text-xs text-gray-500">
+          <div className="mt-6 text-center text-xs text-core-navy/65">
             <div className="flex items-center justify-center gap-2 mb-2">
               <span>Un produit du</span>
               <img 

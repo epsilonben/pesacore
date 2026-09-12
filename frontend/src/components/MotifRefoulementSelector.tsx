@@ -74,7 +74,7 @@ const MotifRefoulementSelector: React.FC<MotifRefoulementSelectorProps> = ({
       case 'Critique':
         return 'text-red-600 bg-red-100';
       case 'Haute':
-        return 'text-orange-600 bg-orange-100';
+        return 'text-signal-teal bg-teal-100';
       case 'Moyenne':
         return 'text-yellow-600 bg-yellow-100';
       case 'Faible':
@@ -101,7 +101,7 @@ const MotifRefoulementSelector: React.FC<MotifRefoulementSelectorProps> = ({
       <div className={`relative ${className}`}>
         <div className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50">
           <div className="flex items-center">
-            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-orange-500 mr-2"></div>
+            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-signal-teal mr-2"></div>
             <span className="text-gray-500">Chargement des motifs...</span>
           </div>
         </div>
@@ -128,7 +128,7 @@ const MotifRefoulementSelector: React.FC<MotifRefoulementSelectorProps> = ({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full px-3 py-2 text-left border border-gray-300 rounded-lg bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+        className="w-full px-3 py-2 text-left border border-gray-300 rounded-lg bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
       >
         {selectedMotif ? (
           <div className="flex items-center justify-between">
@@ -166,7 +166,7 @@ const MotifRefoulementSelector: React.FC<MotifRefoulementSelectorProps> = ({
                 placeholder="Rechercher un motif..."
                 value={searchQuery}
                 onChange={(e) => handleSearch(e.target.value)}
-                className="w-full px-3 py-2 pl-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                className="w-full px-3 py-2 pl-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-signal-teal"
               />
               <i className="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
             </div>
@@ -189,7 +189,7 @@ const MotifRefoulementSelector: React.FC<MotifRefoulementSelectorProps> = ({
                         setIsOpen(false);
                       }}
                       className={`w-full px-3 py-2 text-left hover:bg-gray-50 ${
-                        selectedMotif === motif.id ? 'bg-orange-50 border-r-4 border-orange-500' : ''
+                        selectedMotif === motif.id ? 'bg-teal-50 border-r-4 border-signal-teal' : ''
                       }`}
                     >
                       <div className="flex items-center justify-between">
@@ -222,7 +222,7 @@ const MotifRefoulementSelector: React.FC<MotifRefoulementSelectorProps> = ({
                     setIsOpen(false);
                   }}
                   className={`w-full px-3 py-2 text-left hover:bg-gray-50 border-b border-gray-100 last:border-b-0 ${
-                    selectedMotif === motif.id ? 'bg-orange-50 border-r-4 border-orange-500' : ''
+                    selectedMotif === motif.id ? 'bg-teal-50 border-r-4 border-signal-teal' : ''
                   }`}
                 >
                   <div className="flex items-center justify-between">
