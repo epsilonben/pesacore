@@ -9,8 +9,9 @@ from .models import (
     RôleAgent, StatutPont, Remorque, Client, Exportateur, 
     Transporteur, Fiche, WeighingWorkflow, WeighingAnalysis, WeighingStep,
     Magasin, Convoyeur, AnalyseQualite, Email, Refoulement, Stock, MouvementStock,
-    AutocompleteValue
+    AutocompleteValue, Campagne, CampagneEvenement, StatutCampagne,
 )
+from sitesmgmt.models import Site as SiteMgmt, Tenant as TenantMgmt
 from django.core.validators import MinValueValidator
 from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
@@ -644,7 +645,7 @@ class PeseeSerializer(serializers.ModelSerializer):
     statut_display = serializers.CharField(source='get_statut_display', read_only=True)
     type_pesee_display = serializers.CharField(source='get_type_pesee_display', read_only=True)
     processus_display = serializers.CharField(source='get_processus_display', read_only=True)
-    processus_display = serializers.CharField(source='get_processus_display', read_only=True)
+    lot_code = serializers.CharField(source='lot.code', read_only=True, default=None)
     
     # Champs de compatibilite (pour l'ancien format)
     camion_immatriculation = serializers.CharField(source='camion.immatriculation', read_only=True)
@@ -659,6 +660,8 @@ class PeseeSerializer(serializers.ModelSerializer):
     exportateur_nom = serializers.CharField(source='exportateur.nom', read_only=True)
     convoyeur_nom = serializers.CharField(source='convoyeur.__str__', read_only=True)
     magasin_nom = serializers.CharField(source='magasin.nom', read_only=True)
+    campagne_code = serializers.CharField(source='campagne.code', read_only=True, default=None)
+    campagne_nom = serializers.CharField(source='campagne.nom', read_only=True, default=None)
     
     # Champs pour les agents
     agent_premiere_pesee_nom = serializers.CharField(source='agent_premiere_pesee.get_full_name', read_only=True)
@@ -713,19 +716,21 @@ class PeseeSerializer(serializers.ModelSerializer):
             'type_pesee', 'type_pesee_display', 'processus', 'processus_display', 'poids_brut', 'poids_tare', 'poids_net',
             'heure_entree', 'heure_sortie', 'date_heure_premiere_pesee', 'date_heure_deuxieme_pesee',
             'observations', 'observations_finales',
-            'duree_totale', 'provenance', 'connaissement', 'destination', 'magasin', 'numero_lot',
+            'duree_totale', 'provenance', 'connaissement', 'destination', 'magasin', 'numero_lot', 'lot',
             'numero_transfert', 'sticker', 'nb_sacs_declares', 'nb_sacs_sains',
             'nb_sacs_recond', 'nb_sacs_humides', 'nb_sacs_dechires', 'nb_sacs_rejetes',
             'nb_sacs_acceptes', 'poids_declares', 'poids_acceptes',
             # IDs des relations (pour la compatibilite)
             'camion', 'chauffeur', 'produit', 'fournisseur', 'agent', 'pont_bascule',
             'remorque', 'transporteur', 'client', 'exportateur', 'convoyeur', 'fiche',
+            'campagne',
             # Champs pour les agents
             'agent_premiere_pesee', 'agent_analyse_qualite', 'agent_deuxieme_pesee',
             # Champs de compatibilite (noms simples)
             'camion_immatriculation', 'chauffeur_nom', 'produit_nom', 'fournisseur_nom',
             'agent_nom', 'pont_bascule_numéro', 'remorque_numero', 'transporteur_nom',
             'client_nom', 'exportateur_nom', 'convoyeur_nom', 'magasin_nom',
+            'campagne_code', 'campagne_nom',
             # Noms des agents
             'agent_premiere_pesee_nom', 'agent_analyse_qualite_nom', 'agent_deuxieme_pesee_nom',
             # Objets complets des relations
@@ -770,6 +775,8 @@ class PeseeCreateSerializer(serializers.ModelSerializer):
     exportateur_nom = serializers.CharField(source='exportateur.nom', read_only=True)
     convoyeur_nom = serializers.CharField(source='convoyeur.__str__', read_only=True)
     magasin_nom = serializers.CharField(source='magasin.nom', read_only=True)
+    campagne_code = serializers.CharField(source='campagne.code', read_only=True, default=None)
+    campagne_nom = serializers.CharField(source='campagne.nom', read_only=True, default=None)
     
     # Champs pour les agents - en lecture seule
     agent_premiere_pesee_nom = serializers.CharField(source='agent_premiere_pesee.get_full_name', read_only=True)
@@ -801,19 +808,22 @@ class PeseeCreateSerializer(serializers.ModelSerializer):
             'type_pesee', 'type_pesee_display', 'processus', 'processus_display', 'poids_brut', 'poids_tare', 'poids_net',
             'heure_entree', 'heure_sortie', 'date_heure_premiere_pesee', 'date_heure_deuxieme_pesee',
             'observations', 'observations_finales',
-            'duree_totale', 'provenance', 'connaissement', 'destination', 'magasin', 'numero_lot',
+            'duree_totale', 'provenance', 'connaissement', 'destination', 'magasin', 'numero_lot', 'lot',
+            'lot', 'lot_code',
             'numero_transfert', 'sticker', 'nb_sacs_declares', 'nb_sacs_sains',
             'nb_sacs_recond', 'nb_sacs_humides', 'nb_sacs_dechires', 'nb_sacs_rejetes',
             'nb_sacs_acceptes', 'poids_declares', 'poids_acceptes',
             # IDs des relations (pour la compatibilite)
             'camion', 'chauffeur', 'produit', 'fournisseur', 'agent', 'pont_bascule',
             'remorque', 'transporteur', 'client', 'exportateur', 'convoyeur', 'fiche',
+            'campagne',
             # Champs pour les agents
             'agent_premiere_pesee', 'agent_analyse_qualite', 'agent_deuxieme_pesee',
             # Champs de compatibilite (noms simples)
             'camion_immatriculation', 'chauffeur_nom', 'produit_nom', 'fournisseur_nom',
             'agent_nom', 'pont_bascule_numéro', 'remorque_numero', 'transporteur_nom',
             'client_nom', 'exportateur_nom', 'convoyeur_nom', 'magasin_nom',
+            'campagne_code', 'campagne_nom',
             # Noms des agents
             'agent_premiere_pesee_nom', 'agent_analyse_qualite_nom', 'agent_deuxieme_pesee_nom',
             # Objets complets des relations
@@ -844,6 +854,7 @@ class PeseeCreateSerializer(serializers.ModelSerializer):
             'convoyeur': {'required': False},  # Optionnel
             'pont_bascule': {'required': False},  # Optionnel
             'type_pesee': {'required': False},  # Optionnel
+            'campagne': {'required': False},
             # Tous les agents sont optionnels - remplis automatiquement
             'agent': {'required': False},
             'agent_premiere_pesee': {'required': False},
@@ -974,6 +985,28 @@ class PeseeCreateSerializer(serializers.ModelSerializer):
             validated_data.setdefault('date_heure_premiere_pesee', now)
             validated_data.setdefault('heure_entree', now.time())
 
+        # Rattacher à la campagne active si non fournie
+        if not validated_data.get('campagne'):
+            request = self.context.get('request')
+            tenant = getattr(request, 'active_tenant', None) if request else None
+            site = getattr(request, 'active_site', None) if request else None
+            from weighing.services.campagne_service import get_campagne_active
+            active = get_campagne_active(tenant, site)
+            if active:
+                if not active.accepte_operations:
+                    raise serializers.ValidationError(
+                        'La campagne active est suspendue. '
+                        'Réouvrez-la ou clôturez-la avant de créer une pesée.'
+                    )
+                validated_data['campagne'] = active
+        else:
+            campagne = validated_data['campagne']
+            if not campagne.accepte_operations:
+                raise serializers.ValidationError(
+                    f'La campagne {campagne.code} n\'accepte pas de nouvelles opérations '
+                    f'(statut : {campagne.get_statut_display()}).'
+                )
+
         pesee = super().create(validated_data)
         
         return pesee
@@ -1092,7 +1125,7 @@ class PeseeUpdateSerializer(serializers.ModelSerializer):
             'type_pesee', 'type_pesee_display', 'processus', 'processus_display', 'poids_brut', 'poids_tare', 'poids_net',
             'heure_entree', 'heure_sortie', 'date_heure_premiere_pesee', 'date_heure_deuxieme_pesee',
             'observations', 'observations_finales',
-            'duree_totale', 'provenance', 'connaissement', 'destination', 'magasin', 'numero_lot',
+            'duree_totale', 'provenance', 'connaissement', 'destination', 'magasin', 'numero_lot', 'lot',
             'numero_transfert', 'sticker', 'nb_sacs_declares', 'nb_sacs_sains',
             'nb_sacs_recond', 'nb_sacs_humides', 'nb_sacs_dechires', 'nb_sacs_rejetes',
             'nb_sacs_acceptes', 'poids_declares', 'poids_acceptes',
@@ -1289,6 +1322,8 @@ class PeseeListSerializer(serializers.ModelSerializer):
     exportateur_nom = serializers.CharField(source='exportateur.nom', read_only=True)
     convoyeur_nom = serializers.CharField(source='convoyeur.__str__', read_only=True)
     magasin_nom = serializers.CharField(source='magasin.nom', read_only=True)
+    campagne_code = serializers.CharField(source='campagne.code', read_only=True, default=None)
+    campagne_nom = serializers.CharField(source='campagne.nom', read_only=True, default=None)
     
     # Champs pour les agents
     agent_premiere_pesee_nom = serializers.CharField(source='agent_premiere_pesee.get_full_name', read_only=True)
@@ -1343,19 +1378,21 @@ class PeseeListSerializer(serializers.ModelSerializer):
             'type_pesee', 'type_pesee_display', 'processus', 'processus_display', 'poids_brut', 'poids_tare', 'poids_net',
             'heure_entree', 'heure_sortie', 'date_heure_premiere_pesee', 'date_heure_deuxieme_pesee',
             'observations', 'observations_finales',
-            'duree_totale', 'provenance', 'connaissement', 'destination', 'magasin', 'numero_lot',
+            'duree_totale', 'provenance', 'connaissement', 'destination', 'magasin', 'numero_lot', 'lot',
             'numero_transfert', 'sticker', 'nb_sacs_declares', 'nb_sacs_sains',
             'nb_sacs_recond', 'nb_sacs_humides', 'nb_sacs_dechires', 'nb_sacs_rejetes',
             'nb_sacs_acceptes', 'poids_declares', 'poids_acceptes',
             # IDs des relations (pour la compatibilite)
             'camion', 'chauffeur', 'produit', 'fournisseur', 'agent', 'pont_bascule',
             'remorque', 'transporteur', 'client', 'exportateur', 'convoyeur', 'fiche',
+            'campagne',
             # Champs pour les agents
             'agent_premiere_pesee', 'agent_analyse_qualite', 'agent_deuxieme_pesee',
             # Champs de compatibilite (noms simples)
             'camion_immatriculation', 'chauffeur_nom', 'produit_nom', 'fournisseur_nom',
             'agent_nom', 'pont_bascule_numéro', 'remorque_numero', 'transporteur_nom',
             'client_nom', 'exportateur_nom', 'convoyeur_nom', 'magasin_nom',
+            'campagne_code', 'campagne_nom',
             # Noms des agents
             'agent_premiere_pesee_nom', 'agent_analyse_qualite_nom', 'agent_deuxieme_pesee_nom',
             # Objets complets des relations
@@ -1594,7 +1631,7 @@ class WeighingWorkflowSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'code', 'tenant_id', 'site_id', 'type_pesee', 'type_pesee_display',
             'vehicule', 'remorque', 'transporteur', 'chauffeur', 'provenance', 'connaissement',
-            'destination', 'magasin', 'numero_lot', 'client', 'fournisseur', 'exportateur',
+            'destination', 'magasin', 'numero_lot', 'lot', 'client', 'fournisseur', 'exportateur',
             'numero_transfert', 'sticker', 'produit', 'gross_weight', 'tare_weight', 'net_weight',
             'current_step', 'current_step_display', 'workflow_status', 'workflow_status_display',
             'observations', 'gross_weight_at', 'gross_weight_user', 'quality_analysis_at',
@@ -1634,7 +1671,7 @@ class WeighingWorkflowCreateSerializer(serializers.ModelSerializer):
         model = WeighingWorkflow
         fields = [
             'tenant_id', 'site_id', 'type_pesee', 'vehicule', 'remorque', 'transporteur',
-            'chauffeur', 'provenance', 'connaissement', 'destination', 'magasin', 'numero_lot',
+            'chauffeur', 'provenance', 'connaissement', 'destination', 'magasin', 'numero_lot', 'lot',
             'client', 'fournisseur', 'exportateur', 'numero_transfert', 'sticker', 'produit',
             'observations'
         ]
@@ -1665,7 +1702,7 @@ class WeighingWorkflowUpdateSerializer(serializers.ModelSerializer):
         model = WeighingWorkflow
         fields = [
             'type_pesee', 'vehicule', 'remorque', 'transporteur', 'chauffeur', 'provenance',
-            'connaissement', 'destination', 'magasin', 'numero_lot', 'client', 'fournisseur',
+            'connaissement', 'destination', 'magasin', 'numero_lot', 'lot', 'client', 'fournisseur',
             'exportateur', 'numero_transfert', 'sticker', 'produit', 'observations'
         ]
 
@@ -2152,10 +2189,11 @@ class StatisticsSerializer(serializers.Serializer):
     pesees_completees = serializers.IntegerField()
     pesees_refoulees = serializers.IntegerField()
     pesees_en_attente = serializers.IntegerField()
-    poids_total_brut = serializers.DecimalField(max_digits=10, decimal_places=2, allow_null=True, required=False)
-    poids_total_net = serializers.DecimalField(max_digits=10, decimal_places=2, allow_null=True, required=False)
-    poids_moyen_brut = serializers.DecimalField(max_digits=10, decimal_places=2, allow_null=True, required=False)
-    poids_moyen_net = serializers.DecimalField(max_digits=10, decimal_places=2, allow_null=True, required=False)
+    # Totaux/moyennes agrégés peuvent dépasser le max_digits d'une pesée unitaire (10).
+    poids_total_brut = serializers.DecimalField(max_digits=16, decimal_places=2, allow_null=True, required=False)
+    poids_total_net = serializers.DecimalField(max_digits=16, decimal_places=2, allow_null=True, required=False)
+    poids_moyen_brut = serializers.DecimalField(max_digits=16, decimal_places=2, allow_null=True, required=False)
+    poids_moyen_net = serializers.DecimalField(max_digits=16, decimal_places=2, allow_null=True, required=False)
 
 
 class TimeSeriesDataSerializer(serializers.Serializer):
@@ -2445,5 +2483,260 @@ class RefoulementListSerializer(serializers.ModelSerializer):
         if obj.date_refoulement:
             return obj.date_refoulement.strftime('%d/%m/%Y %H:%M')
         return None
+
+
+# ---------------------------------------------------------------------------
+# Campagnes agricoles
+# ---------------------------------------------------------------------------
+
+
+class CampagneEvenementSerializer(serializers.ModelSerializer):
+    type_evenement_display = serializers.CharField(
+        source='get_type_evenement_display', read_only=True
+    )
+    auteur_nom = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CampagneEvenement
+        fields = [
+            'id', 'type_evenement', 'type_evenement_display', 'message',
+            'metadata', 'auteur', 'auteur_nom', 'created_at',
+        ]
+        read_only_fields = fields
+
+    def get_auteur_nom(self, obj):
+        if not obj.auteur:
+            return None
+        full = obj.auteur.get_full_name()
+        return full or obj.auteur.email
+
+
+class CampagneListSerializer(serializers.ModelSerializer):
+    statut_display = serializers.CharField(source='get_statut_display', read_only=True)
+    perimetre = serializers.SerializerMethodField()
+    sites_ids = serializers.PrimaryKeyRelatedField(
+        source='sites', many=True, read_only=True
+    )
+    sites_noms = serializers.SerializerMethodField()
+    est_active = serializers.BooleanField(read_only=True)
+    accepte_operations = serializers.BooleanField(read_only=True)
+    produits_count = serializers.SerializerMethodField()
+    pesees_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Campagne
+        fields = [
+            'id', 'code', 'nom', 'description', 'statut', 'statut_display',
+            'date_debut_prevue', 'date_fin_prevue',
+            'date_ouverture_reelle', 'date_cloture_reelle',
+            'tonnage_objectif_kg', 'tenant',
+            'tous_les_sites', 'sites_ids', 'sites_noms', 'perimetre',
+            'est_active', 'accepte_operations',
+            'produits_count', 'pesees_count',
+            'created_at', 'updated_at',
+        ]
+
+    def get_produits_count(self, obj):
+        return obj.produits.count()
+
+    def get_pesees_count(self, obj):
+        return obj.pesees.count()
+
+    def get_perimetre(self, obj):
+        return obj.perimetre_label()
+
+    def get_sites_noms(self, obj):
+        if obj.tous_les_sites:
+            return []
+        return list(obj.sites.values_list('name', flat=True))
+
+
+class CampagneSiteBriefSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    code = serializers.CharField()
+    name = serializers.CharField()
+
+
+class CampagneSerializer(serializers.ModelSerializer):
+    statut_display = serializers.CharField(source='get_statut_display', read_only=True)
+    perimetre = serializers.SerializerMethodField()
+    sites_ids = serializers.PrimaryKeyRelatedField(
+        source='sites',
+        many=True,
+        queryset=SiteMgmt.objects.all(),
+        required=False,
+    )
+    sites_detail = serializers.SerializerMethodField()
+    produits_ids = serializers.PrimaryKeyRelatedField(
+        source='produits',
+        many=True,
+        queryset=Produit.objects.all(),
+        required=False,
+    )
+    produits_detail = ProduitListSerializer(source='produits', many=True, read_only=True)
+    evenements = CampagneEvenementSerializer(many=True, read_only=True)
+    stats = serializers.SerializerMethodField()
+    created_by_nom = serializers.SerializerMethodField()
+    est_active = serializers.BooleanField(read_only=True)
+    accepte_operations = serializers.BooleanField(read_only=True)
+    multi_sites = serializers.BooleanField(write_only=True, required=False, default=False)
+    tenant_id_write = serializers.IntegerField(
+        source='tenant_id', write_only=True, required=False, allow_null=True
+    )
+
+    class Meta:
+        model = Campagne
+        fields = [
+            'id', 'code', 'nom', 'description', 'statut', 'statut_display',
+            'date_debut_prevue', 'date_fin_prevue',
+            'date_ouverture_reelle', 'date_cloture_reelle',
+            'tonnage_objectif_kg', 'motif_cloture', 'notes',
+            'tenant', 'tenant_id_write',
+            'tous_les_sites', 'sites_ids', 'sites_detail', 'perimetre',
+            'produits_ids', 'produits_detail',
+            'est_active', 'accepte_operations',
+            'evenements', 'stats',
+            'multi_sites',
+            'created_by', 'created_by_nom',
+            'created_at', 'updated_at',
+        ]
+        read_only_fields = [
+            'id', 'statut', 'date_ouverture_reelle', 'date_cloture_reelle',
+            'motif_cloture', 'tenant', 'created_by', 'created_at', 'updated_at',
+        ]
+
+    def get_stats(self, obj):
+        from weighing.services.campagne_service import stats_campagne
+        return stats_campagne(obj)
+
+    def get_created_by_nom(self, obj):
+        if not obj.created_by:
+            return None
+        full = obj.created_by.get_full_name()
+        return full or obj.created_by.email
+
+    def get_perimetre(self, obj):
+        return obj.perimetre_label()
+
+    def get_sites_detail(self, obj):
+        if obj.tous_les_sites:
+            return []
+        return [
+            {'id': s.id, 'code': s.code, 'name': s.name}
+            for s in obj.sites.all()
+        ]
+
+    def validate(self, attrs):
+        debut = attrs.get('date_debut_prevue') or getattr(self.instance, 'date_debut_prevue', None)
+        fin = attrs.get('date_fin_prevue') or getattr(self.instance, 'date_fin_prevue', None)
+        if debut and fin and fin < debut:
+            raise serializers.ValidationError({
+                'date_fin_prevue': 'La fin doit être postérieure au début.',
+            })
+
+        request = self.context.get('request')
+        tenant = None
+        if attrs.get('tenant_id'):
+            try:
+                tenant = TenantMgmt.objects.get(pk=attrs['tenant_id'])
+            except TenantMgmt.DoesNotExist:
+                raise serializers.ValidationError({'tenant_id_write': 'Tenant introuvable.'})
+        elif self.instance:
+            tenant = self.instance.tenant
+        elif request and getattr(request, 'active_tenant', None):
+            tenant = request.active_tenant
+
+        multi = attrs.pop('multi_sites', None)
+        sites = attrs.get('sites', None)
+
+        # multi_sites=False (défaut) => tous les sites du tenant
+        # multi_sites=True => sélection explicite obligatoire
+        if multi is False:
+            attrs['tous_les_sites'] = True
+            attrs['sites'] = []
+        elif multi is True:
+            attrs['tous_les_sites'] = False
+            if sites is None:
+                sites = list(self.instance.sites.all()) if self.instance else []
+            if len(sites) < 1:
+                raise serializers.ValidationError({
+                    'sites_ids': 'Sélectionnez au moins un site.',
+                })
+            attrs['sites'] = sites
+        else:
+            # Pas de flag : respecter tous_les_sites / sites fournis
+            tous = attrs.get(
+                'tous_les_sites',
+                getattr(self.instance, 'tous_les_sites', True) if self.instance else True,
+            )
+            if tous:
+                attrs['tous_les_sites'] = True
+                attrs['sites'] = []
+            elif sites is not None and len(sites) < 1:
+                raise serializers.ValidationError({
+                    'sites_ids': 'Sélectionnez au moins un site.',
+                })
+
+        # Valider que les sites appartiennent au tenant
+        final_sites = attrs.get('sites')
+        if final_sites is not None and tenant:
+            bad = [s for s in final_sites if s.tenant_id != tenant.id]
+            if bad:
+                raise serializers.ValidationError({
+                    'sites_ids': 'Tous les sites doivent appartenir au même tenant.',
+                })
+
+        return attrs
+
+    def create(self, validated_data):
+        validated_data.pop('multi_sites', None)
+        tenant_id = validated_data.pop('tenant_id', None)
+        sites = validated_data.pop('sites', [])
+        produits = validated_data.pop('produits', [])
+        if tenant_id and not validated_data.get('tenant'):
+            validated_data['tenant'] = TenantMgmt.objects.get(pk=tenant_id)
+        campagne = Campagne.objects.create(**validated_data)
+        if not campagne.tous_les_sites and sites:
+            campagne.sites.set(sites)
+        if produits:
+            campagne.produits.set(produits)
+        return campagne
+
+    def update(self, instance, validated_data):
+        if instance.statut in (StatutCampagne.CLOTUREE, StatutCampagne.ARCHIVEE):
+            raise serializers.ValidationError(
+                'Impossible de modifier une campagne clôturée ou archivée.'
+            )
+        validated_data.pop('multi_sites', None)
+        validated_data.pop('tenant_id', None)
+        sites = validated_data.pop('sites', None)
+        produits = validated_data.pop('produits', None)
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+        instance.save()
+        if instance.tous_les_sites:
+            instance.sites.clear()
+        elif sites is not None:
+            instance.sites.set(sites)
+        if produits is not None:
+            instance.produits.set(produits)
+        return instance
+
+
+class CampagneCreateSerializer(CampagneSerializer):
+    """Alias création — mêmes champs que CampagneSerializer."""
+
+    class Meta(CampagneSerializer.Meta):
+        pass
+
+
+class CampagneActionSerializer(serializers.Serializer):
+    motif = serializers.CharField(required=False, allow_blank=True, default='')
+    forcer = serializers.BooleanField(required=False, default=False)
+    message = serializers.CharField(required=False, allow_blank=True, default='')
+
+
+class CampagneNoteSerializer(serializers.Serializer):
+    message = serializers.CharField(required=True, allow_blank=False)
 
 

@@ -76,8 +76,10 @@ class ApiService {
           if (siteInfo) {
             try {
               const site = JSON.parse(siteInfo);
-              config.headers['x-tenant-id'] = site.tenant.id.toString();
-              config.headers['x-site-id'] = site.id.toString();
+              if (site?.tenant?.id && site?.id) {
+                config.headers['x-tenant-id'] = site.tenant.id.toString();
+                config.headers['x-site-id'] = site.id.toString();
+              }
             } catch (error) {
               console.warn('Erreur lors du parsing des informations du site:', error);
             }

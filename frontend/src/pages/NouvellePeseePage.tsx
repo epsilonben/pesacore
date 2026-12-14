@@ -3,11 +3,8 @@ import { useSearchParams } from 'react-router-dom';
 import weighingService from '@/services/weighing';
 import { Pesée, Produit } from '@/types';
 import { useWeighing, useCurrentWeighing } from '@/contexts';
-import VehicleInfoSection from '@/components/VehicleInfoSection';
 import OriginSection from '@/components/OriginSection';
 import { useAutocomplete } from '@/hooks/useAutocomplete';
-
-import ClientSupplierSection from '@/components/ClientSupplierSection';
 
 import HeaderTabs from '@/components/HeaderTabs';
 import { WeighingProcess } from '@/components/modals/WeighingProcessModal';
@@ -33,7 +30,7 @@ import {
 } from '@/utils/weighingNetCalc';
 
 import DestinationSection from '@/components/DestinationSection';
-import TransferStickerSection from '@/components/TransferStickerSection';
+import WeighingIdentityForm from '@/components/weighing/WeighingIdentityForm';
 import QualityAnalysisSection from '@/components/QualityAnalysisSection';
 import CurrentWeighingInfo from '@/components/CurrentWeighingInfo';
 import PendingWeighingsList from '@/components/PendingWeighingsList';
@@ -68,7 +65,8 @@ const NouvellePeseePage: React.FC = () => {
   const [destinationFormData, setDestinationFormData] = useState({
     destination: '',
     magasin: '',
-    numeroLot: ''
+    numeroLot: '',
+    lotId: ''
   });
   
   // weighingDetails est maintenant remplacé par currentWeighing du contexte
@@ -90,6 +88,8 @@ const NouvellePeseePage: React.FC = () => {
   // États pour le modal des pesées en attente
   const [showPendingWeighingsModal, setShowPendingWeighingsModal] = useState(false);
   const [pendingWeighingsCount, setPendingWeighingsCount] = useState(0);
+  // true = reprise / modification d'une pesée existante (masque le bouton d'inversion)
+  const [isResumedOrEditedWeighing, setIsResumedOrEditedWeighing] = useState(false);
   
   // Référence pour éviter les déclenchements multiples du useEffect de copie des valeurs
   const hasCopiedValuesRef = useRef<{step: number, typePesee: string}>({step: 0, typePesee: ''});
@@ -97,6 +97,7 @@ const NouvellePeseePage: React.FC = () => {
   // Fonction pour charger une pesée existante et déterminer l'étape
   const loadExistingWeighing = async (weighingId: string, forcedStep?: number) => {
     try {
+      setIsResumedOrEditedWeighing(true);
       setIsLoadingExistingWeighing(true);
       setLoadingStep('Récupération des données de la pesée...');
       // Récupérer les détails de la pesée
@@ -442,8 +443,20 @@ const NouvellePeseePage: React.FC = () => {
     getStepLabel,
     getCurrentWeighingType,
     initializeWeighingProcess,
+    switchWeighingProcess,
     weighingProcess
   } = useWeighingWorkflow(selectedPontBasculeId);
+
+  const canToggleWeighingProcess = !isResumedOrEditedWeighing;
+
+  const handleToggleWeighingProcess = () => {
+    if (!canToggleWeighingProcess) return;
+    const next = weighingProcess === 'inverted' ? 'standard' : 'inverted';
+    switchWeighingProcess(next);
+    if (currentWeighing) {
+      updateWeighing({ processus: next });
+    }
+  };
 
   // Fonction pour synchroniser complètement les données de la pesée avec le formulaire
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -516,7 +529,8 @@ const NouvellePeseePage: React.FC = () => {
     const destinationData = {
       destination: weighing.destination || '',
       magasin: weighing.magasin ? weighing.magasin.toString() : '',
-      numeroLot: weighing.numero_lot || ''
+      numeroLot: weighing.numero_lot || '',
+      lotId: (weighing as any).lot ? String((weighing as any).lot) : ''
     };
     
     setDestinationFormData(destinationData);
@@ -525,6 +539,7 @@ const NouvellePeseePage: React.FC = () => {
     updateFormData('destination', weighing.destination || '');
     updateFormData('magasin', weighing.magasin ? weighing.magasin.toString() : '');
     updateFormData('numeroLot', weighing.numero_lot || '');
+    updateFormData('lotId', destinationData.lotId);
     
     // Synchroniser le poids actuel
     if (weighing.poids_brut) {
@@ -1548,6 +1563,7 @@ const NouvellePeseePage: React.FC = () => {
   // Fonction pour commencer une nouvelle pesée
   const handleNewWeighing = (selectedProcess: WeighingProcess = 'standard') => {
     // D'abord vider le contexte pesée et les refs pour éviter que des effets ne repassent à l'étape 4
+    setIsResumedOrEditedWeighing(false);
     setLoadedWeighingId(null);
     setCurrentWeighing(null);
 
@@ -1564,7 +1580,8 @@ const NouvellePeseePage: React.FC = () => {
     setDestinationFormData({
       destination: '',
       magasin: '',
-      numeroLot: ''
+      numeroLot: '',
+      lotId: ''
     });
 
     // Réinitialiser l'analyse qualité
@@ -1729,34 +1746,60 @@ const NouvellePeseePage: React.FC = () => {
       
       {/* Header simplifié */}
       <div className="bg-white border-b border-gray-200 p-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-4">
-            <button className="p-2 text-gray-400 hover:text-gray-600 mr-4">
-              <i className="fas fa-arrow-left"></i>
-            </button>
-        <HeaderTabs 
-          onNewWeighing={handleNewWeighing}
-          disabled={workflowState.currentStep > 1 && !currentWeighing}
-          defaultProcess="standard"
-        />
-        
-      
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div className="flex items-center gap-3">
+            <HeaderTabs 
+              onNewWeighing={handleNewWeighing}
+              disabled={workflowState.currentStep > 1 && !currentWeighing}
+              defaultProcess="standard"
+            />
+            <PermissionGuard permission={PERMISSIONS.WEIGHING_VIEW}>
+              <button
+                type="button"
+                onClick={() => {
+                  loadPendingWeighingsCount();
+                  setShowPendingWeighingsModal(true);
+                }}
+                className="px-4 py-3 bg-teal-50 hover:bg-teal-100 text-orange-700 rounded-lg transition-colors border border-orange-200 flex items-center gap-2"
+              >
+                <i className="fas fa-clock"></i>
+                <span className="font-medium">Pesées en attente</span>
+                <span className="bg-orange-200 text-teal-800 px-2 py-0.5 rounded-full text-sm font-semibold">
+                  {pendingWeighingsCount}
+                </span>
+              </button>
+            </PermissionGuard>
+            {canToggleWeighingProcess && (
+              <button
+                type="button"
+                onClick={handleToggleWeighingProcess}
+                title={
+                  weighingProcess === 'inverted'
+                    ? 'Passer en mode standard (brut puis tare)'
+                    : 'Passer en mode inversé (tare puis brut)'
+                }
+                aria-label={
+                  weighingProcess === 'inverted'
+                    ? 'Passer en mode standard'
+                    : 'Inverser la pesée'
+                }
+                className={`p-3 rounded-lg border transition-colors ${
+                  weighingProcess === 'inverted'
+                    ? 'bg-purple-50 border-purple-200 text-purple-700 hover:bg-purple-100'
+                    : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <i className="fas fa-exchange-alt" aria-hidden="true" />
+              </button>
+            )}
           </div>
           <div className="text-right">
-            <div className="flex items-center space-x-6">
-              {/* État du pont bascule */}
-              
-              
-              {/* Poids actuel */}
-              <div>
-                <p className="text-sm text-gray-600">Poids actuel</p>
-                <div className="flex items-center">
-                  <span className="text-2xl font-bold text-green-600 mr-2">
-                    {currentWeight ? `${currentWeight.toLocaleString()} kg` : '-- kg'}
-                  </span>
-                  <div className={`w-3 h-3 rounded-full ${currentWeight ? 'bg-green-500 animate-pulse' : 'bg-gray-400'}`}></div>
-                </div>
-              </div>
+            <p className="text-sm text-gray-600">Poids actuel</p>
+            <div className="flex items-center justify-end">
+              <span className="text-2xl font-bold text-green-600 mr-2">
+                {currentWeight ? `${currentWeight.toLocaleString()} kg` : '-- kg'}
+              </span>
+              <div className={`w-3 h-3 rounded-full ${currentWeight ? 'bg-green-500 animate-pulse' : 'bg-gray-400'}`}></div>
             </div>
           </div>
         </div>
@@ -1835,9 +1878,9 @@ const NouvellePeseePage: React.FC = () => {
               </div>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className={`grid grid-cols-1 gap-8 ${workflowState.currentStep === 1 ? '' : 'lg:grid-cols-3'}`}>
           {/* Main Form */}
-          <div className="lg:col-span-2">
+          <div className={workflowState.currentStep === 1 ? '' : 'lg:col-span-2'}>
             <div className="bg-white rounded-xl shadow-sm p-6">
               {/*<div className="flex justify-between items-center mb-6">
                 <div className="flex items-center space-x-4">
@@ -1874,172 +1917,44 @@ const NouvellePeseePage: React.FC = () => {
               </div>*/}
 
               {workflowState.currentStep === 1 && (
-                // Étape 1: Formulaire avec onglets
-                <div className="space-y-6">
-                  {/* Type de Pesée, Produit et Conditionnement */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div>
-                      <SearchableSelect
-                        value={formData.typePesee}
-                        onChange={(value) => handleInputChange('typePesee', value)}
-                        options={[
-                          { value: 'reception', label: 'Réception' },
-                          { value: 'expedition', label: 'Expédition' },
-                          { value: 'transfert', label: 'Transfert' }
-                        ]}
-                        placeholder="Sélectionner le type"
-                        label="Type *"
-                        className="w-full"
-                      />
-                    </div>
-                    <div>
-                      <SearchableSelect
-                        value={formData.produit}
-                        onChange={(value) => handleInputChange('produit', value)}
-                        options={productOptions}
-                        placeholder={productsLoading ? "Chargement..." : "Sélectionner un produit"}
-                        label="Produit *"
-                        className="w-full"
-                        disabled={productsLoading}
-                      />
-                      {productsLoading && (
-                        <div className="mt-2 flex items-center text-sm text-gray-500">
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-signal-teal mr-2"></div>
-                          Chargement des produits...
-                        </div>
-                      )}
-                    </div>
-                    <div>
-                      <SearchableSelect
-                        value={formData.conditionnement}
-                        onChange={(value) => handleInputChange('conditionnement', value)}
-                        options={conditionnementOptions}
-                        placeholder={conditionnementsLoading ? "Chargement..." : "Sélectionner un conditionnement"}
-                        label="Sac/conditionnement"
-                        className="w-full"
-                        disabled={conditionnementsLoading}
-                      />
-                      {conditionnementsLoading && (
-                        <div className="mt-2 flex items-center text-sm text-gray-500">
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-signal-teal mr-2"></div>
-                          Chargement des conditionnements...
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Section unifiée - Informations Véhicule et Acteurs */}
-                  <div className="bg-gradient-to-r from-orange-50 to-amber-50 rounded-xl border-2 border-orange-200 shadow-lg mb-4">
-                    <div className="p-4">
-                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        {/* Colonne gauche - Informations Véhicule */}
-                        <div>
-                          <VehicleInfoSection 
-                            formData={{
-                              vehicule: formData.vehicule,
-                              remorque: formData.remorque,
-                              transporteur: formData.transporteur,
-                              chauffeur: formData.chauffeur,
-                              convoyeur: formData.convoyeur
-                            }}
-                            onInputChange={handleInputChange}
-                          />
-                        </div>
-                        
-                        {/* Colonne droite - Informations Acteurs */}
-                        <div>
-                          <ClientSupplierSection 
-                            formData={{
-                              client: formData.client,
-                              fournisseur: formData.fournisseur,
-                              exportateur: formData.exportateur
-                            }}
-                            onInputChange={handleInputChange}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  {/* Section unifiée - Déclarations et Documents */}
-                  <div className="bg-white border border-orange-200 rounded-lg p-4 mb-4">
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                      {/* Colonne gauche - Champs de déclaration */}
-                      <div>
-                        <div className="space-y-3">
-                          <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                              Nb de sacs déclarés
-                            </label>
-                            <input
-                              type="number"
-                              min="0"
-                              step="1"
-                              value={formData.nbSacsDeclares || ''}
-                              onChange={(e) => handleInputChange('nbSacsDeclares', parseInt(e.target.value) || 0)}
-                              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent"
-                              placeholder="Nombre de sacs déclarés"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                              Poids déclarés (kg)
-                            </label>
-                            <input
-                              type="number"
-                              min="0"
-                              step="0.01"
-                              value={formData.poidsDeclares || ''}
-                              onChange={(e) => handleInputChange('poidsDeclares', parseFloat(e.target.value) || 0)}
-                              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-signal-teal focus:border-transparent"
-                              placeholder="Poids déclaré en kg"
-                            />
-                          </div>
-                        </div>
-                      </div>
-                      
-                      {/* Colonne droite - Documents et Références */}
-                      <div>
-                        <TransferStickerSection 
-                          formData={{
-                            numeroTransfert: formData.numeroTransfert,
-                            sticker: formData.sticker
-                          }}
-                          onInputChange={handleInputChange}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  
-                  {/* Capture du poids - Intégré avec sélection de pont bascule */}
-                  <WeightCapture
-                    siteId={user?.sites?.[0]?.id}
-                    onWeightCaptured={handleWeightCapture}
-                    onWeightChange={setCurrentWeight}
-                    onStatusChange={setPontBasculeStatus}
-                    onPontBasculeChange={handlePontBasculeChange}
-                    mode={getCurrentWeighingType(1, weighingProcess) === 'tare' ? 'tare' : 'gross'}
-                    hasExistingWeight={(() => {
-                      const hasWeight = !!(workflowState.grossWeight || currentWeighing?.poids_brut);
-                      return hasWeight;
-                    })()}
-                    existingWeight={currentWeighing?.poids_brut || workflowState.grossWeight}
-                    className="mb-6"
+                <div className="space-y-4">
+                  <WeighingIdentityForm
+                    formData={formData}
+                    destinationFormData={destinationFormData}
+                    onInputChange={handleInputChange}
+                    onDestinationChange={handleDestinationInputChange}
+                    productOptions={productOptions}
+                    conditionnementOptions={conditionnementOptions}
+                    productsLoading={productsLoading}
+                    conditionnementsLoading={conditionnementsLoading}
                   />
 
-                  {/* Affichage du code de pesée si créé */}
-                  {workflowState.weighingCode && (
-                    <WeighingCodeDisplay
-                      weighingCode={getDisplayPeseeCode(currentWeighing) || workflowState.weighingCode}
-                      weighingId={workflowState.weighingId}
-                      tenantId={workflowState.tenantId}
-                      siteId={workflowState.siteId}
-                      className="mb-6"
+                  {/* Bloc 3 — Capture du poids */}
+                  <div className="rounded-xl border border-slate-200 bg-white p-4">
+                    <WeightCapture
+                      siteId={user?.sites?.[0]?.id}
+                      onWeightCaptured={handleWeightCapture}
+                      onWeightChange={setCurrentWeight}
+                      onStatusChange={setPontBasculeStatus}
+                      onPontBasculeChange={handlePontBasculeChange}
+                      mode={getCurrentWeighingType(1, weighingProcess) === 'tare' ? 'tare' : 'gross'}
+                      hasExistingWeight={!!(workflowState.grossWeight || currentWeighing?.poids_brut)}
+                      existingWeight={currentWeighing?.poids_brut || workflowState.grossWeight}
                     />
-                  )}
+                    {workflowState.weighingCode && (
+                      <div className="mt-4">
+                        <WeighingCodeDisplay
+                          weighingCode={getDisplayPeseeCode(currentWeighing) || workflowState.weighingCode}
+                          weighingId={workflowState.weighingId}
+                          tenantId={workflowState.tenantId}
+                          siteId={workflowState.siteId}
+                        />
+                      </div>
+                    )}
+                  </div>
 
-                  {/* Boutons d'action */}
-                  <div className="flex justify-between pt-4">
+                  {/* Bloc 4 — Actions */}
+                  <div className="rounded-xl border border-slate-200 bg-white p-4 flex justify-between items-center gap-3">
                     <PermissionButton 
                       permission={PERMISSIONS.WEIGHING_CANCEL}
                       onClick={handleCancelWeighing}
@@ -2425,7 +2340,7 @@ const NouvellePeseePage: React.FC = () => {
                             <p className="font-semibold text-gray-900">{getTicketData().weighingDate || new Date().toLocaleDateString('fr-FR')}</p>
                           </div>
                           <div>
-                            <span className="text-gray-600">Année campagne:</span>
+                            <span className="text-gray-600">Campagne:</span>
                             <p className="font-semibold text-gray-900">{getTicketData().campaignYear}</p>
                           </div>
                           <div>
@@ -2646,44 +2561,7 @@ const NouvellePeseePage: React.FC = () => {
 
                      {/* Sidebar */}
            <div className="lg:col-span-1 space-y-4">
-             {/* Bouton Pesées en attente */}
-             <PermissionGuard 
-               permission={PERMISSIONS.WEIGHING_VIEW}
-               fallback={
-                 <div className="bg-white rounded-xl shadow-sm p-6">
-                   <button 
-                     disabled
-                     className="w-full px-4 py-3 bg-gray-100 text-gray-400 rounded-lg cursor-not-allowed"
-                   >
-                     <i className="fas fa-clock mr-2"></i>
-                     Pesées en attente (0)
-                   </button>
-                 </div>
-               }
-             >
-               <div className="bg-white rounded-xl shadow-sm p-6">
-                 <button 
-                   onClick={() => {
-                     loadPendingWeighingsCount(); // Rafraîchir le count avant d'ouvrir
-                     setShowPendingWeighingsModal(true);
-                   }}
-                   className="w-full px-4 py-3 bg-teal-50 hover:bg-teal-100 text-orange-700 rounded-lg transition-colors border border-orange-200 flex items-center justify-between"
-                 >
-                   <div className="flex items-center">
-                     <i className="fas fa-clock mr-2"></i>
-                     <span className="font-medium">Pesées en attente</span>
-                   </div>
-                   <div className="flex items-center">
-                     <span className="bg-orange-200 text-teal-800 px-2 py-1 rounded-full text-sm font-semibold">
-                       {pendingWeighingsCount}
-                     </span>
-                     <i className="fas fa-chevron-right ml-2"></i>
-                   </div>
-                 </button>
-               </div>
-             </PermissionGuard>
-
-             {/* Sections Origin et Destination - Sans cartes */}
+             {workflowState.currentStep !== 1 && (
              <div className="space-y-4">
                <OriginSection 
                  formData={{
@@ -2697,12 +2575,13 @@ const NouvellePeseePage: React.FC = () => {
                  formData={{
                    destination: destinationFormData.destination,
                    magasin: destinationFormData.magasin,
-                   numeroLot: destinationFormData.numeroLot
+                   numeroLot: destinationFormData.numeroLot,
+                   lotId: destinationFormData.lotId
                  }}
                  onInputChange={handleDestinationInputChange}
                />
              </div>
-
+             )}
            </div>
         </div>
           </>
@@ -2910,183 +2789,62 @@ const NouvellePeseePage: React.FC = () => {
         </div>
       )}
 
-      {/* Modal de récapitulatif après enregistrement du poids tare */}
+      {/* Modal simple après 2e pesée */}
       {showTareSummaryModal && tareSummaryData && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[10000]">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-            <div className="p-6">
-              <div className="flex justify-between items-center mb-6">
-                <div>
-                  <h2 className="text-xl font-bold text-gray-900">Récapitulatif de la pesée</h2>
-                  <p className="text-sm text-gray-600 mt-1">Vérifiez les informations avant de finaliser</p>
-                </div>
-                <button
-                  onClick={() => setShowTareSummaryModal(false)}
-                  className="text-gray-400 hover:text-gray-600 transition-colors"
-                >
-                  <i className="fas fa-times text-xl"></i>
-                </button>
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[10000] p-4">
+          <div className="bg-white rounded-xl shadow-xl max-w-sm w-full p-6 text-center">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-green-100">
+              <i className="fas fa-check text-green-600 text-lg" />
+            </div>
+            <h2 className="text-lg font-semibold text-gray-900">Pesée enregistrée</h2>
+            {tareSummaryData.reference && (
+              <p className="mt-1 text-xs text-slate-500">{tareSummaryData.reference}</p>
+            )}
+            <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+              <div>
+                <p className="text-[11px] text-slate-500">Brut</p>
+                <p className="text-sm font-semibold text-slate-800">
+                  {tareSummaryData.poids_brut
+                    ? `${parseFloat(tareSummaryData.poids_brut.toString()).toLocaleString()}`
+                    : '—'}
+                </p>
               </div>
-
-              <div className="space-y-6">
-                {/* Informations principales */}
-                <div className="bg-green-50 rounded-lg p-4">
-                  <h3 className="font-semibold text-gray-900 mb-3 text-center">Pesée terminée avec succès</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
-                    <div>
-                      <p className="text-sm text-gray-600 mb-1">Poids Brut</p>
-                      <p className="text-lg font-bold text-green-600">
-                        {tareSummaryData.poids_brut ? `${parseFloat(tareSummaryData.poids_brut.toString()).toLocaleString()} kg` : 'N/A'}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600 mb-1">Poids Tare</p>
-                      <p className="text-lg font-bold text-blue-600">
-                        {tareSummaryData.poids_tare ? `${parseFloat(tareSummaryData.poids_tare.toString()).toLocaleString()} kg` : 'N/A'}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600 mb-1">Poids Net</p>
-                      <p className="text-2xl font-bold text-green-700">
-                        {tareSummaryData.poids_net ? `${parseFloat(tareSummaryData.poids_net.toString()).toLocaleString()} kg` : 'N/A'}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Détails de la pesée */}
-                <div className="bg-gray-50 rounded-lg p-4">
-                  <h3 className="font-semibold text-gray-900 mb-3">Détails de la pesée</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <span className="text-sm text-gray-600">Référence:</span>
-                      <p className="font-medium">{tareSummaryData.reference}</p>
-                    </div>
-                    <div>
-                      <span className="text-sm text-gray-600">Produit:</span>
-                      <p className="font-medium">{tareSummaryData.produit || 'N/A'}</p>
-                    </div>
-                    <div>
-                      <span className="text-sm text-gray-600">Véhicule:</span>
-                      <p className="font-medium">{tareSummaryData.vehicule || 'N/A'}</p>
-                    </div>
-                    <div>
-                      <span className="text-sm text-gray-600">Chauffeur:</span>
-                      <p className="font-medium">{tareSummaryData.chauffeur || 'N/A'}</p>
-                    </div>
-                    <div>
-                      <span className="text-sm text-gray-600">Destination:</span>
-                      <p className="font-medium">{tareSummaryData.destination || 'N/A'}</p>
-                    </div>
-                    <div>
-                      <span className="text-sm text-gray-600">N° Lot:</span>
-                      <p className="font-medium">{tareSummaryData.numero_lot || 'N/A'}</p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Informations complémentaires */}
-                <div className="bg-yellow-50 rounded-lg p-4">
-                  <h3 className="font-semibold text-gray-900 mb-3">Informations complémentaires</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <span className="text-sm text-gray-600">Provenance:</span>
-                      <p className="font-medium">{tareSummaryData.provenance || 'N/A'}</p>
-                    </div>
-                    <div>
-                      <span className="text-sm text-gray-600">Connaissement:</span>
-                      <p className="font-medium">{tareSummaryData.connaissement || 'N/A'}</p>
-                    </div>
-                    <div>
-                      <span className="text-sm text-gray-600">N° Transfert:</span>
-                      <p className="font-medium">{tareSummaryData.numero_transfert || 'N/A'}</p>
-                    </div>
-                    <div>
-                      <span className="text-sm text-gray-600">Sticker:</span>
-                      <p className="font-medium">{tareSummaryData.sticker || 'N/A'}</p>
-                    </div>
-                    <div className="md:col-span-2">
-                      <span className="text-sm text-gray-600">Observations:</span>
-                      <p className="font-medium">{tareSummaryData.observations || 'N/A'}</p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Analyse qualité */}
-                <div className="bg-teal-50 rounded-lg p-4">
-                  <h3 className="font-semibold text-gray-900 mb-3">Analyse qualité</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div>
-                      <span className="text-sm text-gray-600">Sacs déclarés:</span>
-                      <p className="font-medium text-lg">{tareSummaryData.nb_sacs_declares || 0}</p>
-                    </div>
-                    <div>
-                      <span className="text-sm text-gray-600">Sacs sains:</span>
-                      <p className="font-medium text-lg text-green-600">{tareSummaryData.nb_sacs_sains || 0}</p>
-                    </div>
-                    <div>
-                      <span className="text-sm text-gray-600">Sacs reconditionnés:</span>
-                      <p className="font-medium text-lg text-blue-600">{tareSummaryData.nb_sacs_recond || 0}</p>
-                    </div>
-                    <div>
-                      <span className="text-sm text-gray-600">Sacs humides:</span>
-                      <p className="font-medium text-lg text-yellow-600">{tareSummaryData.nb_sacs_humides || 0}</p>
-                    </div>
-                    <div>
-                      <span className="text-sm text-gray-600">Sacs déchirés:</span>
-                      <p className="font-medium text-lg text-red-600">{tareSummaryData.nb_sacs_dechires || 0}</p>
-                    </div>
-                    <div>
-                      <span className="text-sm text-gray-600">Total analysé:</span>
-                      <p className="font-medium text-lg text-purple-600">
-                        {(tareSummaryData.nb_sacs_sains || 0) + 
-                         (tareSummaryData.nb_sacs_recond || 0) + 
-                         (tareSummaryData.nb_sacs_humides || 0) + 
-                         (tareSummaryData.nb_sacs_dechires || 0)}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Partenaires */}
-                <div className="bg-blue-50 rounded-lg p-4">
-                  <h3 className="font-semibold text-gray-900 mb-3">Partenaires</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <span className="text-sm text-gray-600">Fournisseur:</span>
-                      <p className="font-medium">{tareSummaryData.fournisseur || 'N/A'}</p>
-                    </div>
-                    <div>
-                      <span className="text-sm text-gray-600">Client:</span>
-                      <p className="font-medium">{tareSummaryData.client || 'N/A'}</p>
-                    </div>
-                  </div>
-                </div>
+              <div>
+                <p className="text-[11px] text-slate-500">Tare</p>
+                <p className="text-sm font-semibold text-slate-800">
+                  {tareSummaryData.poids_tare
+                    ? `${parseFloat(tareSummaryData.poids_tare.toString()).toLocaleString()}`
+                    : '—'}
+                </p>
               </div>
-
-              {/* Boutons d'action */}
-              <div className="flex justify-center space-x-4 mt-8">
-                <PermissionButton
-                  permission={PERMISSIONS.WEIGHING_EDIT}
-                  onClick={handleTareSummaryReprendre}
-                  className="px-6 py-3 bg-teal-500 hover:bg-signal-teal text-white rounded-lg transition-colors flex items-center"
-                  title="Annuler l'enregistrement et reprendre l'étape 3"
-                  disabledMessage="Permission insuffisante pour modifier une pesée"
-                >
-                  <i className="fas fa-undo mr-2"></i>
-                  Reprendre
-                </PermissionButton>
-                <PermissionButton
-                  permission={PERMISSIONS.WEIGHING_COMPLETE}
-                  onClick={handleTareSummaryTerminer}
-                  className="px-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors flex items-center"
-                  title="Finaliser la pesée et passer à l'impression du reçu"
-                  disabledMessage="Permission insuffisante pour compléter une pesée"
-                >
-                  <i className="fas fa-check-circle mr-2"></i>
-                  Terminer la pesée
-                </PermissionButton>
+              <div>
+                <p className="text-[11px] text-slate-500">Net</p>
+                <p className="text-base font-bold text-green-700">
+                  {tareSummaryData.poids_net
+                    ? `${parseFloat(tareSummaryData.poids_net.toString()).toLocaleString()}`
+                    : '—'}
+                </p>
               </div>
+            </div>
+            <div className="mt-5 flex gap-2">
+              <PermissionButton
+                permission={PERMISSIONS.WEIGHING_EDIT}
+                onClick={handleTareSummaryReprendre}
+                className="flex-1 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-medium"
+                title="Reprendre l'étape"
+                disabledMessage="Permission insuffisante"
+              >
+                Reprendre
+              </PermissionButton>
+              <PermissionButton
+                permission={PERMISSIONS.WEIGHING_COMPLETE}
+                onClick={handleTareSummaryTerminer}
+                className="flex-1 px-3 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium"
+                title="Finaliser"
+                disabledMessage="Permission insuffisante"
+              >
+                Terminer
+              </PermissionButton>
             </div>
           </div>
         </div>

@@ -13,7 +13,7 @@ interface WeightCapturePropsType {
   /** Callback appelé quand le statut change */
   onStatusChange?: (status: 'connected' | 'disconnected' | 'error' | 'checking') => void;
   /** Callback appelé quand le poids change (pour mise à jour en temps réel) */
-  onWeightChange?: (weight: number) => void;
+  onWeightChange?: (weight: number | null) => void;
   /** Callback appelé quand le pont bascule change */
   onPontBasculeChange?: (pontBasculeId: string) => void;
   /** Mode de fonctionnement */
@@ -85,6 +85,11 @@ export const WeightCapture: React.FC<WeightCapturePropsType> = ({
   // État pour gérer l'affichage du poids enregistré vs temps réel
   const [showRealTimeWeight, setShowRealTimeWeight] = useState(false);
   const [registeredWeight, setRegisteredWeight] = useState<any>(null);
+
+  // Capture pont bascule (auto) OU saisie manuelle — défaut = scale (comportement existant)
+  const [inputMode, setInputMode] = useState<'scale' | 'manual'>('scale');
+  const [manualWeightInput, setManualWeightInput] = useState('');
+  const [isSavingManual, setIsSavingManual] = useState(false);
 
   // Utiliser le hook useScaleAgent pour la connexion en temps réel
   const {
@@ -511,12 +516,46 @@ export const WeightCapture: React.FC<WeightCapturePropsType> = ({
     }
   }, [hasExistingWeight, weightData, registeredWeight]);
 
-    // Capturer manuellement le poids actuel
+  const commitCapturedWeight = useCallback(async (
+    rawWeight: number,
+    meta?: { unit?: string; status?: string; raw?: string; timestamp?: string; device?: string }
+  ) => {
+    const roundedWeight = Math.round(rawWeight * 100) / 100;
+    if (!Number.isFinite(roundedWeight) || roundedWeight <= 0) {
+      setCaptureError('Veuillez saisir un poids valide (supérieur à 0).');
+      setTimeout(() => setCaptureError(null), 8000);
+      return false;
+    }
+
+    const weightToCapture = {
+      weight: roundedWeight,
+      gross_weight: roundedWeight,
+      unit: meta?.unit || 'kg',
+      stable: true,
+      status: meta?.status || 'OK',
+      raw: meta?.raw || String(roundedWeight),
+      timestamp: meta?.timestamp || new Date().toISOString(),
+      device: meta?.device || 'manual',
+    };
+
+    if (onSaveTareWeight) {
+      await onSaveTareWeight(roundedWeight);
+    } else if (onWeightCaptured) {
+      onWeightCaptured(weightToCapture);
+      setLastCapturedWeight(weightToCapture);
+      setShowConfirmationModal(true);
+    }
+
+    if (onWeightChange) {
+      onWeightChange(roundedWeight);
+    }
+    return true;
+  }, [onSaveTareWeight, onWeightCaptured, onWeightChange]);
+
+  // Capturer le poids lu sur le pont (confirmation manuelle de la lecture auto)
   const handleManualCapture = useCallback(async () => {
-    // Si un poids est déjà enregistré et qu'on n'affiche pas le temps réel, utiliser le poids enregistré
     let currentWeightData;
     if (hasExistingWeight && !showRealTimeWeight) {
-      // Utiliser le poids existant passé en paramètre ou le poids enregistré
       if (existingWeight) {
         currentWeightData = { gross_weight: parseFloat(existingWeight.toString()), unit: 'kg' };
       } else if (registeredWeight) {
@@ -531,40 +570,58 @@ export const WeightCapture: React.FC<WeightCapturePropsType> = ({
     }
 
     try {
-      // Arrondir le poids à 2 décimales pour respecter la contrainte du modèle
-      const rawWeight = currentWeightData.gross_weight || 0;
-      const roundedWeight = Math.round(rawWeight * 100) / 100;
-      
-      const weightToCapture = {
-        weight: roundedWeight,
-        gross_weight: roundedWeight,
+      await commitCapturedWeight(currentWeightData.gross_weight || 0, {
         unit: currentWeightData.unit || 'kg',
-        stable: true,
         status: currentWeightData.status || 'OK',
         raw: currentWeightData.raw || '',
         timestamp: currentWeightData.measure_ts || new Date().toISOString(),
-        device: currentWeightData.device_id || 'unknown'
-      };
-      
-      // Enregistrer le poids via le callback parent
-      // onSaveTareWeight = sauvegarde complète étape 3 (sacs + net), pour tare standard OU brut inversé
-      if (onSaveTareWeight) {
-        await onSaveTareWeight(roundedWeight);
-      } else if (onWeightCaptured) {
-        // Étape 1 : callback standard
-        onWeightCaptured(weightToCapture);
-        setLastCapturedWeight(weightToCapture);
-        setShowConfirmationModal(true);
-      }
-      
+        device: currentWeightData.device_id || 'scale',
+      });
     } catch (error: any) {
-      // Gestion des erreurs de capture
       console.error('❌ Erreur lors de la capture du poids:', error);
       setCaptureError('Erreur lors de la capture du poids. Veuillez réessayer.');
-      // Auto-masquer l'erreur après 8 secondes
       setTimeout(() => setCaptureError(null), 8000);
     }
-  }, [weightData, isWeightStable, onWeightCaptured, hasExistingWeight, showRealTimeWeight, registeredWeight, mode, onSaveTareWeight]);
+  }, [
+    weightData,
+    isWeightStable,
+    hasExistingWeight,
+    showRealTimeWeight,
+    registeredWeight,
+    existingWeight,
+    commitCapturedWeight,
+  ]);
+
+  // Saisie clavier du poids (sans pont bascule)
+  const handleManualEntrySubmit = useCallback(async () => {
+    if (disabled || (hasExistingWeight && !showRealTimeWeight)) return;
+    const parsed = parseFloat(String(manualWeightInput).replace(',', '.').trim());
+    if (!Number.isFinite(parsed)) {
+      setCaptureError('Veuillez saisir un poids numérique valide.');
+      setTimeout(() => setCaptureError(null), 8000);
+      return;
+    }
+    setIsSavingManual(true);
+    setCaptureError(null);
+    try {
+      const ok = await commitCapturedWeight(parsed, { device: 'manual-entry' });
+      if (ok) {
+        setManualWeightInput('');
+      }
+    } catch (error: any) {
+      console.error('❌ Erreur saisie manuelle:', error);
+      setCaptureError(error?.message || 'Erreur lors de l\'enregistrement du poids saisi.');
+      setTimeout(() => setCaptureError(null), 8000);
+    } finally {
+      setIsSavingManual(false);
+    }
+  }, [
+    manualWeightInput,
+    disabled,
+    hasExistingWeight,
+    showRealTimeWeight,
+    commitCapturedWeight,
+  ]);
 
   // Fonction pour continuer vers l'étape suivante
   const handleContinue = useCallback(() => {
@@ -632,21 +689,64 @@ export const WeightCapture: React.FC<WeightCapturePropsType> = ({
         </button>
       </div>
 
-             {/* Date de dernière vérification et bouton de re-vérification */}
-       {selectedPontBascule && (
-         <div className="flex items-center space-x-3 mb-4 p-2">
-           <div className="text-xs text-gray-500">
-             Dernière vérification: {lastHealthCheck ? lastHealthCheck.toLocaleTimeString('fr-FR') : 'Jamais'}
-           </div>
-                       <button
+      {/* Re-vérifier + onglets Capture auto / Saisie manuelle (même ligne) */}
+      <div className="flex flex-wrap items-center gap-3 mb-4 p-2">
+        {selectedPontBascule && (
+          <>
+            <div className="text-xs text-gray-500">
+              Dernière vérification: {lastHealthCheck ? lastHealthCheck.toLocaleTimeString('fr-FR') : 'Jamais'}
+            </div>
+            <button
+              type="button"
               onClick={checkConnectivity}
               disabled={isCheckingConnectivity || connectivityStatus === 'checking'}
-              className="px-3 py-1 text-xs bg-blue-100 text-blue-700 rounded hover:bg-blue-200 disabled:opacity-50 transition-colors"
+              className="px-3 py-1.5 text-xs bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 disabled:opacity-50 transition-colors"
             >
               {isCheckingConnectivity || connectivityStatus === 'checking' ? 'Vérification...' : 'Re-vérifier'}
             </button>
-         </div>
-       )}
+          </>
+        )}
+
+        <div className="flex rounded-lg border border-slate-200 overflow-hidden">
+          <button
+            type="button"
+            onClick={() => {
+              setInputMode('scale');
+              setManualWeightInput('');
+              if (onWeightChange) {
+                const live = weightData?.gross_weight ?? scaleAgentWeight?.gross_weight;
+                if (live != null && Number.isFinite(Number(live))) {
+                  onWeightChange(Math.round(Number(live) * 100) / 100);
+                } else {
+                  onWeightChange(null);
+                }
+              }
+            }}
+            disabled={disabled}
+            className={`px-3 py-1.5 text-sm font-medium transition-colors ${
+              inputMode === 'scale'
+                ? 'bg-signal-teal text-white'
+                : 'bg-white text-slate-600 hover:bg-slate-50'
+            }`}
+          >
+            <i className="fas fa-balance-scale mr-2" aria-hidden="true" />
+            Capture auto
+          </button>
+          <button
+            type="button"
+            onClick={() => setInputMode('manual')}
+            disabled={disabled || (hasExistingWeight && !showRealTimeWeight)}
+            className={`px-3 py-1.5 text-sm font-medium transition-colors border-l border-slate-200 ${
+              inputMode === 'manual'
+                ? 'bg-signal-teal text-white'
+                : 'bg-white text-slate-600 hover:bg-slate-50'
+            }`}
+          >
+            <i className="fas fa-keyboard mr-2" aria-hidden="true" />
+            Saisie manuelle
+          </button>
+        </div>
+      </div>
 
       {/* Sélecteur de pont bascule */}
       {showPontBasculeSelector && (
@@ -676,36 +776,110 @@ export const WeightCapture: React.FC<WeightCapturePropsType> = ({
         </div>
       )}
 
-                           {/* Affichage du poids actuel */}
-        <div className="text-center mb-8">
-          <div className="text-8xl font-bold text-gray-900 mb-4">
-            {weightData ? getFormattedWeight() : '--'}
-          </div>
-          <div className="flex items-center justify-center space-x-3">
-            <div className={`w-4 h-4 rounded-full ${
-              weightData && isWeightStable() ? 'bg-green-500' : 'bg-yellow-500'
-            }`}></div>
-            <span className={`text-lg font-medium ${
-              weightData && isWeightStable() ? 'text-green-600' : 'text-yellow-600'
-            }`}>
-              {hasExistingWeight && !showRealTimeWeight ? 'Poids enregistré' : 
-               weightData ? (isWeightStable() ? 'Stable' : 'Instable') : 'Aucun poids'}
-            </span>
-            {hasExistingWeight && !showRealTimeWeight && (
-              <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">
-                Enregistré
+      {inputMode === 'scale' ? (
+        <>
+          {/* Affichage du poids actuel (pont bascule) */}
+          <div className="text-center mb-8">
+            <div className="text-8xl font-bold text-gray-900 mb-4">
+              {weightData ? getFormattedWeight() : '--'}
+            </div>
+            <div className="flex items-center justify-center space-x-3">
+              <div className={`w-4 h-4 rounded-full ${
+                weightData && isWeightStable() ? 'bg-green-500' : 'bg-yellow-500'
+              }`}></div>
+              <span className={`text-lg font-medium ${
+                weightData && isWeightStable() ? 'text-green-600' : 'text-yellow-600'
+              }`}>
+                {hasExistingWeight && !showRealTimeWeight ? 'Poids enregistré' : 
+                 weightData ? (isWeightStable() ? 'Stable' : 'Instable') : 'Aucun poids'}
               </span>
-            )}
-            {showRealTimeWeight && (
-              <span className="px-2 py-1 bg-teal-100 text-teal-800 rounded text-xs">
-                Temps réel
-              </span>
-            )}
+              {hasExistingWeight && !showRealTimeWeight && (
+                <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">
+                  Enregistré
+                </span>
+              )}
+              {showRealTimeWeight && (
+                <span className="px-2 py-1 bg-teal-100 text-teal-800 rounded text-xs">
+                  Temps réel
+                </span>
+              )}
+            </div>
           </div>
+        </>
+      ) : (
+        <div className="mb-8 max-w-md mx-auto">
+          <label className="block text-sm font-medium text-slate-700 mb-2 text-center">
+            {mode === 'tare' ? 'Saisir le poids tare (kg)' : 'Saisir le poids brut (kg)'}
+          </label>
+          <div className="flex items-stretch gap-2">
+            <input
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="0.01"
+              value={manualWeightInput}
+              onChange={(e) => {
+                const next = e.target.value;
+                setManualWeightInput(next);
+                if (!onWeightChange) return;
+                // Champ vidé → remettre le "Poids actuel" de l'en-tête à vide
+                if (!String(next).trim()) {
+                  onWeightChange(null);
+                  return;
+                }
+                const parsed = parseFloat(String(next).replace(',', '.'));
+                if (Number.isFinite(parsed) && parsed >= 0) {
+                  onWeightChange(Math.round(parsed * 100) / 100);
+                } else {
+                  onWeightChange(null);
+                }
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleManualEntrySubmit();
+                }
+              }}
+              disabled={disabled || isSavingManual || (hasExistingWeight && !showRealTimeWeight)}
+              placeholder="0.00"
+              className="flex-1 text-center text-3xl font-bold tracking-tight rounded-lg border border-slate-300 px-4 py-3 focus:ring-2 focus:ring-signal-teal/40 focus:border-signal-teal"
+            />
+            <span className="self-center text-slate-500 font-medium pr-1">kg</span>
+          </div>
+          <p className="mt-2 text-xs text-center text-slate-500">
+            La saisie manuelle n’exige pas de connexion au pont bascule.
+          </p>
+          <button
+            type="button"
+            onClick={handleManualEntrySubmit}
+            disabled={
+              disabled ||
+              isSavingManual ||
+              !manualWeightInput.trim() ||
+              (hasExistingWeight && !showRealTimeWeight)
+            }
+            className="mt-4 w-full px-4 py-2.5 bg-green-500 text-white rounded-lg hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+          >
+            <i className="fas fa-check" aria-hidden="true" />
+            {isSavingManual
+              ? 'Enregistrement…'
+              : mode === 'tare'
+                ? 'Enregistrer le poids tare'
+                : 'Enregistrer le poids brut'}
+          </button>
         </div>
+      )}
 
         {/* Section calcul du poids net - étape 3 (tare standard ou brut inversé) */}
-        {grossWeight != null && Number(grossWeight) > 0 && (
+        {grossWeight != null && Number(grossWeight) > 0 && (() => {
+          const manualParsed = parseFloat(String(manualWeightInput).replace(',', '.'));
+          const liveCaptured =
+            inputMode === 'manual' && Number.isFinite(manualParsed) && manualParsed > 0
+              ? manualParsed
+              : weightData?.gross_weight
+                ? parseFloat(weightData.gross_weight.toString())
+                : null;
+          return (
           <div className="mt-4 bg-green-50 border border-green-200 rounded-lg p-4">
             <div className="grid grid-cols-4 gap-3 text-center">
               <div>
@@ -724,7 +898,7 @@ export const WeightCapture: React.FC<WeightCapturePropsType> = ({
                   {mode === 'gross' ? 'Poids Brut (en cours)' : 'Poids Tare'}
                 </p>
                 <p className="text-sm font-bold text-blue-600">
-                  {weightData?.gross_weight ? `${parseFloat(weightData.gross_weight.toString()).toLocaleString()} kg` : 'En attente...'}
+                  {liveCaptured != null ? `${liveCaptured.toLocaleString()} kg` : 'En attente...'}
                 </p>
               </div>
               <div>
@@ -737,12 +911,10 @@ export const WeightCapture: React.FC<WeightCapturePropsType> = ({
             <div className="border-t border-green-300 pt-3 mt-3 text-center">
               <p className="text-xs text-gray-600 mb-1">Poids Net</p>
               <p className="text-3xl font-bold text-green-700">
-                {grossWeight && weightData?.gross_weight ? (() => {
+                {grossWeight && liveCaptured != null ? (() => {
                   const reference = parseFloat(grossWeight.toString());
-                  const captured = parseFloat(weightData.gross_weight.toString());
+                  const captured = liveCaptured;
                   const bags = calculatedBagWeight ? parseFloat(calculatedBagWeight.toString()) : 0;
-                  // tare mode: net = brut(ref) - tare(captured) - sacs
-                  // gross mode (inversé): net = brut(captured) - tare(ref) - sacs
                   const net = mode === 'gross'
                     ? captured - (reference + bags)
                     : reference - (captured + bags);
@@ -753,7 +925,7 @@ export const WeightCapture: React.FC<WeightCapturePropsType> = ({
               </p>
               <div className="text-xs text-gray-500 mt-1">
                 <p>Formule: Poids Brut − (Poids Tare + Poids Sacs)</p>
-                {weightData?.gross_weight && (
+                {liveCaptured != null && inputMode === 'scale' && (
                   <p className="text-green-500 mt-1">
                     <i className="fas fa-sync-alt mr-1 animate-spin"></i>
                     Mise à jour automatique
@@ -762,63 +934,61 @@ export const WeightCapture: React.FC<WeightCapturePropsType> = ({
               </div>
             </div>
           </div>
-        )}
+          );
+        })()}
 
-                                                                               {/* Boutons d'action */}
-        <div className="bg-gray-100 p-6 -mx-6 -mb-6">
-         <div className="flex space-x-3 items-center justify-center">
-           {/* Calibrer */}
-           <button
-             onClick={calibrate}
-             disabled={!selectedPontBascule || connectivityStatus !== 'connected'}
-             className="px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-             title="Calibrer la balance"
-           >
-             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-             </svg>
-           </button>
-
-           {/* Rafraîchir */}
-           <button
-             onClick={refreshWeight}
-             disabled={!selectedPontBascule || connectivityStatus !== 'connected'}
-             className="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-             title="Rafraîchir le poids"
-           >
-             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-             </svg>
-           </button>
-
-           {/* Tare */}
-           <button
-             onClick={tare}
-             disabled={!selectedPontBascule || connectivityStatus !== 'connected'}
-             className="px-4 py-2 bg-teal-500 text-white rounded-lg hover:bg-signal-teal disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-             title="Mettre la balance à zéro"
-           >
-             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3z" />
-             </svg>
-           </button>
-
-           {/* Enregistrer le poids - Bouton principal à droite */}
-           <button
-             onClick={handleManualCapture}
-             disabled={!weightData || !isWeightStable() || connectivityStatus !== 'connected' || (hasExistingWeight && !showRealTimeWeight)}
-             className="flex-1 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center space-x-2"
-             title={mode === 'tare' ? 'Enregistrer le poids tare' : 'Enregistrer le poids brut'}
-           >
-             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-             </svg>
-             <span>{mode === 'tare' ? 'Enregistrer le poids tare' : 'Enregistrer le poids brut'}</span>
-           </button>
-         </div>
-       </div>
-
-
+      {/* Boutons d'action pont bascule — uniquement en capture auto */}
+      {inputMode === 'scale' && (
+        <div className="bg-gray-100 p-4 -mx-6 -mb-6 mt-4">
+          <div className="flex space-x-3 items-center justify-center">
+            <button
+              type="button"
+              onClick={calibrate}
+              disabled={!selectedPontBascule || connectivityStatus !== 'connected'}
+              className="px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              title="Calibrer la balance"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={refreshWeight}
+              disabled={!selectedPontBascule || connectivityStatus !== 'connected'}
+              className="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              title="Rafraîchir le poids"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={tare}
+              disabled={!selectedPontBascule || connectivityStatus !== 'connected'}
+              className="px-4 py-2 bg-teal-500 text-white rounded-lg hover:bg-signal-teal disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              title="Mettre la balance à zéro"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3z" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={handleManualCapture}
+              disabled={!weightData || !isWeightStable() || connectivityStatus !== 'connected' || (hasExistingWeight && !showRealTimeWeight)}
+              className="flex-1 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center space-x-2"
+              title={mode === 'tare' ? 'Enregistrer le poids tare' : 'Enregistrer le poids brut'}
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              </svg>
+              <span>{mode === 'tare' ? 'Enregistrer le poids tare' : 'Enregistrer le poids brut'}</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Messages d'information essentiels */}
       {!selectedPontBascule && (
@@ -894,62 +1064,38 @@ interface ConfirmationModalProps {
 
 const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   isOpen,
-  onClose,
   onContinue,
   onWait,
   weightData
 }) => {
   if (!isOpen) return null;
 
+  const weightLabel = weightData?.weight ?? weightData?.gross_weight ?? weightData?.raw ?? '—';
+
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[10000]">
-      <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
-        <div className="text-center">
-          <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 mb-4">
-            <svg className="h-6 w-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-            </svg>
-          </div>
-          
-          <h3 className="text-lg font-medium text-gray-900 mb-2">
-            Poids brut enregistré avec succès !
-          </h3>
-          
-          <p className="text-sm text-gray-600 mb-4">
-            Le poids de <strong>{weightData?.weight || weightData?.gross_weight || weightData?.raw || 'N/A'} kg</strong> a été enregistré.
-          </p>
-          
-          <div className="text-sm text-gray-500 mb-6 p-3 bg-gray-50 rounded-lg">
-            <p className="font-medium mb-2">Informations enregistrées :</p>
-            <ul className="text-left space-y-1">
-              <li>• Type de pesée</li>
-              <li>• Produit sélectionné</li>
-              <li>• Véhicule et chauffeur</li>
-              <li>• Fournisseur</li>
-              <li>• Poids brut</li>
-            </ul>
-          </div>
-          
-          <div className="flex space-x-3">
-            <button
-              onClick={onWait}
-              className="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors"
-            >
-              Mettre en attente
-            </button>
-            <button
-              onClick={onContinue}
-              className="px-4 py-2 bg-signal-teal text-white rounded-lg hover:bg-signal-teal-dark transition-colors"
-            >
-              Continuer
-            </button>
-          </div>
-          
+    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[10000] p-4">
+      <div className="bg-white rounded-xl p-6 max-w-sm w-full shadow-xl text-center">
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-green-100">
+          <svg className="h-6 w-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h3 className="text-lg font-semibold text-gray-900">Poids enregistré</h3>
+        <p className="mt-1 text-2xl font-bold text-green-700">{weightLabel} kg</p>
+        <div className="mt-5 flex gap-2">
           <button
-            onClick={onClose}
-            className="mt-3 text-sm text-gray-500 hover:text-gray-700"
+            type="button"
+            onClick={onWait}
+            className="flex-1 px-3 py-2 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-sm font-medium"
           >
-            Fermer
+            En attente
+          </button>
+          <button
+            type="button"
+            onClick={onContinue}
+            className="flex-1 px-3 py-2 rounded-lg bg-signal-teal text-white hover:bg-signal-teal-dark text-sm font-medium"
+          >
+            Continuer
           </button>
         </div>
       </div>

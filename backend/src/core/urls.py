@@ -65,6 +65,9 @@ urlpatterns = [
         
         # Platform management (tenants, platform users, etc.)
         path('platform/', include('platformmgmt.urls')),
+
+        # Site public (demandes d'accès / contact)
+        path('public/', include('public_site.urls')),
         
         # Users management (direct)
         path('users/', include([

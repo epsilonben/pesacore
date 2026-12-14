@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nouvelle demande — PESACORE</title>
+</head>
+<body style="margin:0;padding:0;background-color:#eef2f1;font-family:Arial,Helvetica,sans-serif;color:#102A43;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#eef2f1;padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background-color:#ffffff;border-radius:8px;overflow:hidden;border:1px solid #d7e0dd;">
+          <tr>
+            <td style="background-color:#102A43;padding:22px 28px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="vertical-align:middle;">
+                    <img
+                      src="cid:{{ logo_cid }}"
+                      alt="PESACORE"
+                      width="180"
+                      style="display:block;width:180px;max-width:100%;height:auto;border:0;outline:none;text-decoration:none;"
+                    />
+                    <div style="margin-top:8px;font-size:12px;color:rgba(255,255,255,0.6);">
+                      Notification site public
+                    </div>
+                  </td>
+                  <td align="right" style="vertical-align:middle;">
+                    <span style="display:inline-block;background-color:#13B8A6;color:#ffffff;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;padding:6px 10px;border-radius:4px;">
+                      Nouvelle demande
+                    </span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="height:4px;background-color:#13B8A6;font-size:0;line-height:0;">&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding:28px 28px 8px 28px;">
+              <h1 style="margin:0 0 8px 0;font-size:20px;line-height:1.3;color:#102A43;font-weight:700;">
+                {{ req.reference }}
+              </h1>
+              <p style="margin:0 0 20px 0;font-size:14px;color:#5a6b75;">
+                {{ req.get_request_type_display }} · {{ req.get_status_display }} · {{ req.created_at|date:"d/m/Y H:i" }}
+              </p>
+
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #d7e0dd;border-radius:6px;overflow:hidden;margin:0 0 18px 0;">
+                <tr>
+                  <td colspan="2" style="background-color:#F3F6F5;padding:10px 14px;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#13B8A6;">
+                    Demandeur
+                  </td>
+                </tr>
+                {% include "public_site/emails/_row.html" with label="Nom" value=full_name %}
+                {% if req.job_title %}{% include "public_site/emails/_row.html" with label="Fonction" value=req.job_title %}{% endif %}
+                {% include "public_site/emails/_row.html" with label="E-mail" value=req.email %}
+                {% if req.phone %}{% include "public_site/emails/_row.html" with label="Téléphone" value=req.phone %}{% endif %}
+                {% if req.country %}{% include "public_site/emails/_row.html" with label="Pays" value=req.country %}{% endif %}
+              </table>
+
+              {% if req.company_name or req.industry or req.company_location or req.website %}
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #d7e0dd;border-radius:6px;overflow:hidden;margin:0 0 18px 0;">
+                <tr>
+                  <td colspan="2" style="background-color:#F3F6F5;padding:10px 14px;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#13B8A6;">
+                    Organisation
+                  </td>
+                </tr>
+                {% if req.company_name %}{% include "public_site/emails/_row.html" with label="Entreprise" value=req.company_name %}{% endif %}
+                {% if req.industry %}{% include "public_site/emails/_row.html" with label="Secteur" value=req.industry %}{% endif %}
+                {% if req.company_location %}{% include "public_site/emails/_row.html" with label="Localisation" value=req.company_location %}{% endif %}
+                {% if req.company_size %}{% include "public_site/emails/_row.html" with label="Taille" value=req.company_size %}{% endif %}
+                {% if req.website %}{% include "public_site/emails/_row.html" with label="Site web" value=req.website %}{% endif %}
+                {% if req.sites_count %}{% include "public_site/emails/_row.html" with label="Sites" value=req.sites_count %}{% endif %}
+              </table>
+              {% endif %}
+
+              {% if req.subject or activities_label or req.need_description %}
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #d7e0dd;border-radius:6px;overflow:hidden;margin:0 0 8px 0;">
+                <tr>
+                  <td colspan="2" style="background-color:#F3F6F5;padding:10px 14px;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#13B8A6;">
+                    Demande
+                  </td>
+                </tr>
+                {% if req.subject %}{% include "public_site/emails/_row.html" with label="Objet" value=req.subject %}{% endif %}
+                {% if activities_label %}{% include "public_site/emails/_row.html" with label="Activités" value=activities_label %}{% endif %}
+                {% if req.need_description %}
+                <tr>
+                  <td colspan="2" style="padding:12px 14px;border-top:1px solid #e8eeec;">
+                    <p style="margin:0 0 6px 0;font-size:12px;color:#5a6b75;">Message / besoin</p>
+                    <p style="margin:0;font-size:14px;line-height:1.55;color:#102A43;white-space:pre-wrap;">{{ req.need_description }}</p>
+                  </td>
+                </tr>
+                {% endif %}
+              </table>
+              {% endif %}
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:8px 28px 24px 28px;">
+              <p style="margin:0;font-size:12px;color:#8a969e;">
+                IP : {{ req.source_ip|default:"—" }}
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color:#102A43;padding:18px 28px;text-align:center;">
+              <p style="margin:0;font-size:11px;color:rgba(255,255,255,0.5);">
+                Notification automatique PESACORE · contact@pesacore.ci
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

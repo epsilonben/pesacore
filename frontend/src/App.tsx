@@ -15,6 +15,7 @@ import WeighingPage from './pages/WeighingPage';
 import QualityAnalysisPage from './pages/QualityAnalysisPage';
 import StockManagementPage from './pages/StockManagementPage';
 import NouvellePeseePage from './pages/NouvellePeseePage';
+import NouvelleOperationPage from './pages/NouvelleOperationPage';
 import TicketsPage from './pages/TicketsPage';
 import QualityPage from './pages/QualityPage';
 import StocksPage from './pages/StocksPage';
@@ -25,6 +26,13 @@ import SettingsPage from './pages/SettingsPage';
 import ActiveSessionsPage from './pages/ActiveSessionsPage';
 import ChangePasswordPage from './pages/ChangePasswordPage';
 import AdministrationPage from './pages/AdministrationPage';
+import OperationsHubPage from './pages/hubs/OperationsHubPage';
+import CommerceHubPage from './pages/hubs/CommerceHubPage';
+import ReferentielsHubPage from './pages/hubs/ReferentielsHubPage';
+import PilotageHubPage from './pages/hubs/PilotageHubPage';
+import AdministrationHubPage from './pages/hubs/AdministrationHubPage';
+import SaasHubPage from './pages/hubs/SaasHubPage';
+import ReferentielsDetailPage from './pages/ReferentielsDetailPage';
 import MultiSitePage from './pages/MultiSitePage';
 import TenantManagementPage from './pages/TenantManagementPage';
 import MultiSiteTenantPage from './pages/MultiSiteTenantPage';
@@ -46,6 +54,15 @@ import DevConfig from './components/administration/DevConfig';
 import UserSessionConfigPage from './pages/UserSessionConfigPage';
 import PontsBasculeConfigPage from './pages/PontsBasculeConfigPage';
 import PermissionManagementPage from './pages/PermissionManagementPage';
+import CampagnesPage from './pages/CampagnesPage';
+import LotsPage from './pages/LotsPage';
+import NouveauLotPage from './pages/NouveauLotPage';
+import WeighingPathsListPage from './pages/WeighingPathsListPage';
+import WeighingPathEditorPage from './pages/WeighingPathEditorPage';
+import TransfersPage from './pages/TransfersPage';
+import SalesDossiersPage from './pages/SalesDossiersPage';
+import LotStockPage from './pages/LotStockPage';
+import TraceabilityDashboardPage from './pages/TraceabilityDashboardPage';
 import ErrorBoundary from './components/ErrorBoundary';
 
 // Composant ProtectedRoute déplacé après la définition d'AppContent
@@ -89,6 +106,13 @@ const AppContent: React.FC = () => {
             </Layout>
           </ProtectedRoute>
         } />
+        <Route path="/operations/nouvelle" element={
+          <ProtectedRoute>
+            <Layout>
+              <NouvelleOperationPage />
+            </Layout>
+          </ProtectedRoute>
+        } />
         <Route path="/nouvelle-pesee" element={
           <ProtectedRoute>
             <Layout>
@@ -114,6 +138,84 @@ const AppContent: React.FC = () => {
           <ProtectedRoute>
             <Layout>
               <StocksPage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+        <Route path="/lots" element={
+          <ProtectedRoute>
+            <Layout>
+              <LotsPage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+        <Route path="/lots/nouveau" element={
+          <ProtectedRoute>
+            <Layout>
+              <NouveauLotPage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+        <Route path="/lots/:id" element={
+          <ProtectedRoute>
+            <Layout>
+              <LotsPage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+        <Route path="/stocks-lot" element={
+          <ProtectedRoute>
+            <Layout>
+              <LotStockPage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+        <Route path="/transferts" element={
+          <ProtectedRoute>
+            <Layout>
+              <TransfersPage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+        <Route path="/commerce/ventes" element={
+          <ProtectedRoute>
+            <Layout>
+              <SalesDossiersPage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+        <Route path="/commerce/ventes/:id" element={
+          <ProtectedRoute>
+            <Layout>
+              <SalesDossiersPage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+        {/* Liste et création/édition sur des routes distinctes (pas de formulaire sur la liste) */}
+        <Route path="/administration/parcours/nouveau" element={
+          <ProtectedRoute>
+            <Layout>
+              <WeighingPathEditorPage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+        <Route path="/administration/parcours/:id" element={
+          <ProtectedRoute>
+            <Layout>
+              <WeighingPathEditorPage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+        <Route path="/administration/parcours" element={
+          <ProtectedRoute>
+            <Layout>
+              <WeighingPathsListPage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+        <Route path="/pilotage/tracabilite" element={
+          <ProtectedRoute>
+            <Layout>
+              <TraceabilityDashboardPage />
             </Layout>
           </ProtectedRoute>
         } />
@@ -145,6 +247,13 @@ const AppContent: React.FC = () => {
             </Layout>
           </ProtectedRoute>
         } />
+        <Route path="/campagnes" element={
+          <ProtectedRoute>
+            <Layout>
+              <CampagnesPage />
+            </Layout>
+          </ProtectedRoute>
+        } />
         <Route path="/active-sessions" element={
           <ProtectedRoute>
             <Layout>
@@ -159,10 +268,60 @@ const AppContent: React.FC = () => {
             </Layout>
           </ProtectedRoute>
         } />
-        <Route path="/administration" element={
+        <Route path="/operations" element={
+          <ProtectedRoute>
+            <Layout>
+              <OperationsHubPage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+        <Route path="/commerce" element={
+          <ProtectedRoute>
+            <Layout>
+              <CommerceHubPage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+        <Route path="/referentiels" element={
+          <ProtectedRoute>
+            <Layout>
+              <ReferentielsHubPage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+        <Route path="/referentiels/:slug" element={
+          <ProtectedRoute>
+            <Layout>
+              <ReferentielsDetailPage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+        <Route path="/pilotage" element={
+          <ProtectedRoute>
+            <Layout>
+              <PilotageHubPage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+        <Route path="/saas" element={
+          <ProtectedRoute>
+            <Layout>
+              <SaasHubPage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+        {/* Ancienne page référentiels (master data) — redirection douce */}
+        <Route path="/administration/master-data" element={
           <ProtectedRoute>
             <Layout>
               <AdministrationPage />
+            </Layout>
+          </ProtectedRoute>
+        } />
+        <Route path="/administration" element={
+          <ProtectedRoute>
+            <Layout>
+              <AdministrationHubPage />
             </Layout>
           </ProtectedRoute>
         } />
@@ -298,7 +457,6 @@ const App: React.FC = () => {
     // Démarrer la synchronisation automatique
     backgroundSyncService.start();
 
-    // Écouter les événements de demande de synchronisation
     const handleRequestSync = () => {
       openSyncModal(true);
     };

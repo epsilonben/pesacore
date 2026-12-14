@@ -166,7 +166,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
 
   return (
     <Transition appear show={isOpen} as={Fragment}>
-      <Dialog as="div" className="relative z-50" onClose={handleClose}>
+      <Dialog as="div" className="relative z-[100]" onClose={handleClose}>
         <Transition.Child
           as={Fragment}
           enter="ease-out duration-300"
@@ -176,7 +176,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
-          <div className="fixed inset-0 bg-black bg-opacity-25" />
+          <div className="fixed inset-0 bg-black/40" aria-hidden="true" />
         </Transition.Child>
 
         <div className="fixed inset-0 overflow-y-auto">
@@ -190,10 +190,20 @@ export const SyncModal: React.FC<SyncModalProps> = ({
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="w-full max-w-md transform overflow-hidden rounded-2xl bg-white p-6 text-left align-middle shadow-xl transition-all">
-                <Dialog.Title as="h3" className="text-lg font-medium leading-6 text-gray-900 mb-4">
-                  Synchronisation des données
-                </Dialog.Title>
+              <Dialog.Panel className="relative w-full max-w-md transform overflow-hidden rounded-2xl bg-white p-6 text-left align-middle shadow-xl transition-all">
+                <div className="flex items-start justify-between gap-3 mb-4">
+                  <Dialog.Title as="h3" className="text-lg font-medium leading-6 text-gray-900">
+                    Synchronisation des données
+                  </Dialog.Title>
+                  <button
+                    type="button"
+                    onClick={handleClose}
+                    className="rounded-lg p-1 text-gray-400 hover:text-gray-700 hover:bg-gray-100"
+                    aria-label="Fermer"
+                  >
+                    <XCircleIcon className="h-5 w-5" />
+                  </button>
+                </div>
 
                 {/* Contenu principal */}
                 <div className="space-y-4">

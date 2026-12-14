@@ -1,0 +1,20 @@
+Bonjour {{ req.first_name }},
+
+Nous avons bien reçu votre demande concernant PESACORE.
+
+Référence : {{ req.reference }}
+Type : {{ req.get_request_type_display }}
+
+Notre équipe va examiner les informations transmises et vous recontacter.
+
+Prochaines étapes :
+1. Analyse de votre besoin et de votre organisation
+2. Prise de contact pour préciser le périmètre
+3. Présentation ou préparation d’un accès, selon le cas
+
+Aucun compte ni espace entreprise n’a été créé automatiquement.
+
+Cordialement,
+L’équipe PESACORE
+
+contact@pesacore.ci · +225 01 53 28 27 51 · support@pesacore.ci

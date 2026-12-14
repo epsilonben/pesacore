@@ -26,6 +26,9 @@ export interface Pesée {
   numero_lot?: string;
   numero_transfert?: string;
   sticker?: string;
+  campagne?: number | null;
+  campagne_code?: string | null;
+  campagne_nom?: string | null;
   
   // Champs d'horaires
   heure_entree?: string;
@@ -119,6 +122,7 @@ export interface WeighingFormData {
   destination: string;
   magasin: string;
   numeroLot: string;
+  lotId?: string;
   client: string;
   fournisseur: string;
   exportateur: string;
@@ -693,6 +697,87 @@ export interface AnalyseQualiteCreate {
   impurities?: number;
   broken_grains?: number;
   germinated_grains?: number;
+}
+
+export type StatutCampagne =
+  | 'BROUILLON'
+  | 'PLANIFIEE'
+  | 'OUVERTE'
+  | 'SUSPENDUE'
+  | 'CLOTUREE'
+  | 'ARCHIVEE';
+
+export interface CampagneEvenement {
+  id: number;
+  type_evenement: string;
+  type_evenement_display: string;
+  message: string;
+  metadata?: Record<string, unknown>;
+  auteur?: number | null;
+  auteur_nom?: string | null;
+  created_at: string;
+}
+
+export interface CampagneStats {
+  total: number;
+  completees: number;
+  en_cours: number;
+  refoulees: number;
+  poids_net_total: number;
+  poids_brut_total: number;
+  tonnage_objectif_kg?: number | null;
+  taux_objectif_pct?: number | null;
+  accepte_operations: boolean;
+  est_active: boolean;
+}
+
+export interface Campagne {
+  id: number;
+  code: string;
+  nom: string;
+  description?: string | null;
+  statut: StatutCampagne;
+  statut_display: string;
+  date_debut_prevue: string;
+  date_fin_prevue: string;
+  date_ouverture_reelle?: string | null;
+  date_cloture_reelle?: string | null;
+  tonnage_objectif_kg?: number | string | null;
+  motif_cloture?: string | null;
+  notes?: string | null;
+  tenant?: number | null;
+  tous_les_sites?: boolean;
+  sites_ids?: number[];
+  sites_noms?: string[];
+  sites_detail?: Array<{ id: number; code: string; name: string }>;
+  perimetre?: string;
+  produits_ids?: number[];
+  produits_detail?: Produit[];
+  produits_count?: number;
+  pesees_count?: number;
+  est_active: boolean;
+  accepte_operations: boolean;
+  evenements?: CampagneEvenement[];
+  stats?: CampagneStats;
+  created_by?: number | null;
+  created_by_nom?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CampagneCreate {
+  code: string;
+  nom: string;
+  description?: string;
+  date_debut_prevue: string;
+  date_fin_prevue: string;
+  tonnage_objectif_kg?: number | null;
+  notes?: string;
+  produits_ids?: number[];
+  multi_sites?: boolean;
+  tous_les_sites?: boolean;
+  sites_ids?: number[];
+  tenant_id_write?: number | null;
 }
 
 export interface ApiResponse<T> {

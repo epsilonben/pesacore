@@ -376,7 +376,9 @@ export const convertPeseeToTicketData = (
     
     // En-tête du ticket
     weighingDate: datePremiere ? new Date(datePremiere).toLocaleDateString('fr-FR') : new Date().toLocaleDateString('fr-FR'),
-    campaignYear: new Date().getFullYear().toString(),
+    campaignYear: (pesee as any).campagne_code
+      || (pesee as any).campagne_nom
+      || new Date().getFullYear().toString(),
     ticketNumber: getPeseeReference(pesee),
     typePesee: pesee.type_pesee || formData.typePesee || 'reception', // Type de pesée pour le sous-titre
     

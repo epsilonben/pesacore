@@ -4,6 +4,8 @@ URLs for weighing app.
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from . import views
+from . import campagne_views
+from . import traceability_views
 from .statistics_views import StatisticsViewSet
 from .stock_views import StockViewSet, MouvementStockViewSet, PeseeCompleteViewSet, StockReportsViewSet
 from .permission_urls import urlpatterns as permission_urls
@@ -38,6 +40,18 @@ router.register(r'mouvements-stock', MouvementStockViewSet)
 router.register(r'pesees-completes', PeseeCompleteViewSet, basename='pesee-complete')
 router.register(r'stock-reports', StockReportsViewSet, basename='stock-reports')
 router.register(r'autocomplete-values', views.AutocompleteValueViewSet, basename='autocomplete-value')
+router.register(r'campagnes', campagne_views.CampagneViewSet, basename='campagne')
+router.register(r'lots', traceability_views.LotViewSet, basename='lot')
+router.register(r'weighing-paths', traceability_views.WeighingPathViewSet, basename='weighing-path')
+router.register(r'lot-path-runs', traceability_views.LotPathRunViewSet, basename='lot-path-run')
+router.register(r'stocks-lot', traceability_views.StockLotMagasinViewSet, basename='stock-lot')
+router.register(r'transferts-magasin', traceability_views.MagasinTransferViewSet, basename='transfert-magasin')
+router.register(r'dossiers-vente', traceability_views.SalesDossierViewSet, basename='dossier-vente')
+router.register(r'tarifs', traceability_views.TariffConfigViewSet, basename='tarif')
+router.register(r'code-sequences', traceability_views.CodeSequenceConfigViewSet, basename='code-sequence')
+router.register(r'traceability-documents', traceability_views.TraceabilityDocumentViewSet, basename='traceability-document')
+router.register(r'factures', traceability_views.InvoiceViewSet, basename='facture')
+router.register(r'traceability-dashboard', traceability_views.TraceabilityDashboardViewSet, basename='traceability-dashboard')
 
 app_name = 'weighing'
 

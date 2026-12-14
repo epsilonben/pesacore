@@ -48,6 +48,7 @@ export interface WeighingFormData {
   destination: string;
   magasin: string;
   numeroLot: string;
+  lotId: string;
   
   // Client/Fournisseur/Exportateur
   client: string;
@@ -96,6 +97,7 @@ const useWeighingWorkflow = (_pontBasculeId: string = '1') => {
     destination: '',
     magasin: '',
     numeroLot: '',
+    lotId: '',
     client: '',
     fournisseur: '', // Pas de fournisseur par défaut
     exportateur: '',
@@ -222,6 +224,7 @@ const useWeighingWorkflow = (_pontBasculeId: string = '1') => {
           destination: formData.destination,
           magasin: formData.magasin && formData.magasin !== '' ? parseInt(formData.magasin) : undefined,
           numero_lot: formData.numeroLot,
+          lot_id: formData.lotId || undefined,
           client: formData.client && formData.client !== '' ? parseInt(formData.client) : undefined,
           fournisseur: formData.fournisseur ? parseInt(formData.fournisseur) : undefined,
           exportateur: formData.exportateur && formData.exportateur !== '' ? parseInt(formData.exportateur) : undefined,
@@ -866,6 +869,7 @@ const useWeighingWorkflow = (_pontBasculeId: string = '1') => {
       destination: '',
       magasin: '',
       numeroLot: '',
+      lotId: '',
       client: '',
       fournisseur: '',
       exportateur: '',

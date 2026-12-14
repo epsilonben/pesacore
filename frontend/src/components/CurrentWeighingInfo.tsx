@@ -33,15 +33,9 @@ const CurrentWeighingInfo: React.FC<CurrentWeighingInfoProps> = ({ className = '
     );
   }
 
+  // Pas de bandeau vide permanent — n'afficher que s'il y a une pesée active
   if (!currentWeighing) {
-    return (
-      <div className={`bg-gray-50 border border-gray-200 rounded-lg p-4 ${className}`}>
-        <div className="flex items-center">
-          <div className="text-gray-500 mr-2">ℹ️</div>
-          <span className="text-gray-600 text-sm">Aucune pesée en cours</span>
-        </div>
-      </div>
-    );
+    return null;
   }
 
   return (

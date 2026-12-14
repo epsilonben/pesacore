@@ -72,20 +72,17 @@ const QualityAnalysisModal: React.FC<QualityAnalysisModalProps> = ({
         ></div>
 
         {/* Modal panel */}
-        <div className={`inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:w-full ${
-          type === 'success' ? 'sm:max-w-2xl' : 'sm:max-w-lg'
-        }`}>
-          <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4 relative">
-            {/* Close button */}
-            <div className="absolute top-0 right-0 pt-4 pr-4 z-10">
+        <div className="inline-block align-bottom bg-white rounded-xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:w-full sm:max-w-sm">
+          <div className="bg-white px-4 pt-5 pb-4 sm:p-6 relative">
+            <div className="absolute top-0 right-0 pt-3 pr-3 z-10">
               <button
+                type="button"
                 onClick={onClose}
-                className="bg-white rounded-md text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="rounded-md text-gray-400 hover:text-gray-500"
               >
-                <XMarkIcon className="h-6 w-6" />
+                <XMarkIcon className="h-5 w-5" />
               </button>
             </div>
-            
             {getModalContent()}
           </div>
         </div>

@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import apiService from '@/services/api';
+import campagneService from '@/services/campagneService';
 import sitesService, { type Site } from '@/services/sites';
+import multiTenantPermissionService from '@/services/multiTenantPermissionService';
 import { useAuth } from './AuthContext';
 
 interface Tenant {
@@ -46,19 +48,49 @@ export const TenantProvider: React.FC<TenantProviderProps> = ({ children }) => {
       setIsLoading(true);
       setError(null);
       
-      // Utiliser le service sites pour récupérer les sites accessibles
       const sites = await sitesService.getMySites();
-      
-      // Filtrer les sites valides (avec tenant)
-      const validSites = sites.filter(site => 
-        site && 
-        site.id && 
-        site.tenant && 
-        site.tenant.id && 
-        site.code && 
-        site.name
+      let mappedSites = sites;
+
+      if (mappedSites.length === 0 && multiTenantPermissionService.hasPlatformRights()) {
+        try {
+          if (!multiTenantPermissionService.isUserInitialized()) {
+            await multiTenantPermissionService.initializeUserPermissions();
+          }
+          const tenants = await sitesService.getTenants();
+          const aggregated: Site[] = [];
+          for (const t of tenants.filter((x) => x.is_active && !x.is_blocked).slice(0, 25)) {
+            const orgSites = await campagneService.getSitesDisponibles(t.id);
+            for (const s of orgSites || []) {
+              aggregated.push({
+                id: s.id,
+                code: s.code,
+                name: s.name,
+                tenant: {
+                  id: t.id,
+                  name: t.name,
+                  code: t.code,
+                  is_active: true,
+                },
+                is_default: aggregated.length === 0,
+              } as Site);
+            }
+          }
+          mappedSites = aggregated;
+        } catch (platformSitesErr) {
+          console.warn('Impossible de charger les sites plateforme', platformSitesErr);
+        }
+      }
+
+      const validSites = mappedSites.filter(
+        (site) =>
+          site &&
+          site.id &&
+          site.tenant &&
+          site.tenant.id &&
+          site.code &&
+          site.name
       );
-      
+
       setAvailableSites(validSites);
       
       // Définir le site actif (premier par défaut)

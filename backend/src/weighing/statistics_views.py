@@ -1,6 +1,8 @@
 """
 Views pour les statistiques des pesées.
 """
+import logging
+
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -16,6 +18,8 @@ from .serializers import (
     SupplierStatisticsSerializer, TransporterStatisticsSerializer, ExporterStatisticsSerializer,
     ReportDataSerializer, PredefinedReportSerializer
 )
+
+logger = logging.getLogger(__name__)
 
 
 class StatisticsViewSet(ViewSet):
@@ -90,16 +94,16 @@ class StatisticsViewSet(ViewSet):
             # Gérer les valeurs Decimal de manière sécurisée
             from decimal import Decimal, InvalidOperation
             
-            def safe_float(value):
-                """Convertit une valeur Decimal en float de manière sécurisée."""
+            def safe_decimal(value):
+                """Normalise un agrégat SQL en Decimal quantifié pour la sérialisation."""
                 if value is None:
-                    return 0.0
+                    return Decimal('0.00')
                 try:
-                    if isinstance(value, Decimal):
-                        return float(value)
-                    return float(value) if value else 0.0
+                    if not isinstance(value, Decimal):
+                        value = Decimal(str(value))
+                    return value.quantize(Decimal('0.01'))
                 except (InvalidOperation, ValueError, TypeError):
-                    return 0.0
+                    return Decimal('0.00')
             
             stats_data = {
                 'total_pesees': total_pesées,
@@ -107,13 +111,20 @@ class StatisticsViewSet(ViewSet):
                 'pesees_completees': pesées_complétées,
                 'pesees_refoulees': pesées_refoulées,
                 'pesees_en_attente': pesées_en_attente,
-                'poids_total_brut': safe_float(poids_stats['poids_total_brut']),
-                'poids_total_net': safe_float(poids_stats['poids_total_net']),
-                'poids_moyen_brut': safe_float(poids_stats['poids_moyen_brut']),
-                'poids_moyen_net': safe_float(poids_stats['poids_moyen_net']),
+                'poids_total_brut': safe_decimal(poids_stats['poids_total_brut']),
+                'poids_total_net': safe_decimal(poids_stats['poids_total_net']),
+                'poids_moyen_brut': safe_decimal(poids_stats['poids_moyen_brut']),
+                'poids_moyen_net': safe_decimal(poids_stats['poids_moyen_net']),
             }
             
-            serializer = StatisticsSerializer(stats_data)
+            serializer = StatisticsSerializer(data=stats_data)
+            if not serializer.is_valid():
+                logger.warning('StatisticsSerializer invalid: %s', serializer.errors)
+                return Response({
+                    'success': True,
+                    'data': stats_data,
+                    'message': 'Statistiques récupérées (format simplifié)',
+                })
             return Response({
                 'success': True,
                 'data': serializer.data,

@@ -166,7 +166,9 @@ export const convertToRefoulementTicketData = (
       } : undefined
     },
     generated_at: new Date().toISOString(),
-    campaignYear: new Date().getFullYear().toString()
+    campaignYear: (pesee as any).campagne_code
+      || (pesee as any).campagne_nom
+      || new Date().getFullYear().toString()
   };
 
   return ticketData;

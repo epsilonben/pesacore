@@ -13,98 +13,42 @@ const QualityAnalysisSuccess: React.FC<QualityAnalysisSuccessProps> = ({
   onFinish,
   className = ''
 }) => {
-  const getDecisionInfo = () => {
-    switch (qualityDecision) {
-      case 'ACCEPTE':
-        return {
-          title: 'Produit Accepté',
-          message: 'Le produit a été accepté et peut continuer vers la pesée tare.',
-          icon: 'fas fa-check-circle',
-          color: 'text-green-600',
-          bgColor: 'bg-green-50',
-          borderColor: 'border-green-200'
-        };
-      case 'ACCEPTE_RESERVE':
-        return {
-          title: 'Produit Accepté avec Réserve',
-          message: 'Le produit a été accepté avec des réserves. Il peut continuer vers la pesée tare.',
-          icon: 'fas fa-exclamation-triangle',
-          color: 'text-yellow-600',
-          bgColor: 'bg-yellow-50',
-          borderColor: 'border-yellow-200'
-        };
-      case 'REFUSE':
-        return {
-          title: 'Produit Refusé',
-          message: 'Le produit a été refusé. La pesée sera marquée comme refoulée.',
-          icon: 'fas fa-times-circle',
-          color: 'text-red-600',
-          bgColor: 'bg-red-50',
-          borderColor: 'border-red-200'
-        };
-      default:
-        return {
-          title: 'Analyse Terminée',
-          message: 'L\'analyse qualité a été enregistrée avec succès.',
-          icon: 'fas fa-check',
-          color: 'text-blue-600',
-          bgColor: 'bg-blue-50',
-          borderColor: 'border-blue-200'
-        };
-    }
-  };
-
-  const decisionInfo = getDecisionInfo();
+  const info =
+    qualityDecision === 'ACCEPTE'
+      ? { title: 'Accepté', icon: 'fas fa-check-circle', color: 'text-green-600', bg: 'bg-green-100' }
+      : qualityDecision === 'ACCEPTE_RESERVE'
+        ? { title: 'Accepté avec réserve', icon: 'fas fa-exclamation-triangle', color: 'text-amber-600', bg: 'bg-amber-100' }
+        : { title: 'Refusé', icon: 'fas fa-times-circle', color: 'text-red-600', bg: 'bg-red-100' };
 
   return (
-    <div className={`bg-white rounded-xl shadow-sm p-8 ${className}`}>
-      <div className={`${decisionInfo.bgColor} ${decisionInfo.borderColor} border rounded-lg p-6 text-center`}>
-        {/* Icône de succès */}
-        <div className="mb-4">
-          <i className={`${decisionInfo.icon} text-6xl ${decisionInfo.color}`}></i>
-        </div>
+    <div className={`text-center p-2 ${className}`}>
+      <div className={`mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full ${info.bg}`}>
+        <i className={`${info.icon} text-xl ${info.color}`} />
+      </div>
+      <h2 className={`text-lg font-semibold ${info.color}`}>{info.title}</h2>
+      <p className="mt-1 text-sm text-slate-600">Analyse qualité enregistrée</p>
 
-        {/* Titre */}
-        <h2 className={`text-2xl font-bold ${decisionInfo.color} mb-3`}>
-          {decisionInfo.title}
-        </h2>
-
-        {/* Message */}
-        <p className="text-gray-700 text-lg mb-6">
-          {decisionInfo.message}
-        </p>
-
-        {/* Boutons d'action */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          {qualityDecision !== 'REFUSE' && (
-            <button
-              onClick={onContinue}
-              className="px-8 py-3 bg-signal-teal hover:bg-signal-teal-dark text-white rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-signal-teal focus:ring-offset-2"
-            >
-              <i className="fas fa-arrow-right mr-2"></i>
-              Continuer vers la pesée tare
-            </button>
-          )}
-          
+      <div className="mt-5 flex gap-2 justify-center">
+        {qualityDecision !== 'REFUSE' && (
           <button
-            onClick={onFinish}
-            className={`px-8 py-3 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 ${
-              qualityDecision === 'REFUSE'
-                ? 'bg-red-600 hover:bg-red-700 text-white focus:ring-red-500'
-                : 'bg-gray-600 hover:bg-gray-700 text-white focus:ring-gray-500'
-            }`}
+            type="button"
+            onClick={onContinue}
+            className="flex-1 px-3 py-2 rounded-lg bg-signal-teal text-white hover:bg-signal-teal-dark text-sm font-medium"
           >
-            <i className="fas fa-home mr-2"></i>
-            {qualityDecision === 'REFUSE' ? 'Retour au tableau de bord' : 'Terminer et retourner au tableau de bord'}
+            Continuer
           </button>
-        </div>
-
-        {/* Informations supplémentaires */}
-        <div className="mt-6 pt-4 border-t border-gray-200">
-          <p className="text-sm text-gray-500">
-            L'analyse qualité a été enregistrée dans le système et le statut de la pesée a été mis à jour.
-          </p>
-        </div>
+        )}
+        <button
+          type="button"
+          onClick={onFinish}
+          className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium text-white ${
+            qualityDecision === 'REFUSE'
+              ? 'bg-red-600 hover:bg-red-700'
+              : 'bg-slate-600 hover:bg-slate-700'
+          }`}
+        >
+          {qualityDecision === 'REFUSE' ? 'Terminer' : 'Tableau de bord'}
+        </button>
       </div>
     </div>
   );

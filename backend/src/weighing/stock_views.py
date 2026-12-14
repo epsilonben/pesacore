@@ -537,28 +537,40 @@ class PeseeCompleteViewSet(viewsets.ReadOnlyModelViewSet):
                         mouvement = MouvementStock.objects.create(
                             produit=pesee.produit,
                             pesee=pesee,
+                            lot=pesee.lot,
                             magasin_destination_id=magasin_destination_id,
                             sens='ENTREE',
                             quantite=pesee.poids_net,
                             operateur=request.user,
                             observations=observations,
-                            numero_lot=pesee.numero_lot
+                            numero_lot=pesee.numero_lot or (pesee.lot.code if pesee.lot_id else ''),
+                            type_mouvement='PESEE',
                         )
                         mouvement.mettre_a_jour_stock()
                         mouvements_crees.append(mouvement)
+                        if pesee.lot_id and magasin_destination_id:
+                            from weighing.services.stock_lot_service import get_or_create_stock_lot
+                            from decimal import Decimal
+                            sl = get_or_create_stock_lot(pesee.lot, mouvement.magasin_destination)
+                            sl.quantite_disponible_kg = (
+                                sl.quantite_disponible_kg or Decimal('0')
+                            ) + Decimal(str(pesee.poids_net or 0))
+                            sl.save(update_fields=['quantite_disponible_kg', 'updated_at'])
                         
                     elif pesee.type_pesee == 'expedition':
                         # Un seul mouvement de sortie
                         mouvement = MouvementStock.objects.create(
                             produit=pesee.produit,
                             pesee=pesee,
+                            lot=pesee.lot,
                             magasin_source_id=magasin_source_id,
                             sens='SORTIE',
                             type_sortie=type_sortie,
                             quantite=pesee.poids_net,
                             operateur=request.user,
                             observations=observations,
-                            numero_lot=pesee.numero_lot
+                            numero_lot=pesee.numero_lot or (pesee.lot.code if pesee.lot_id else ''),
+                            type_mouvement='PESEE',
                         )
                         mouvement.mettre_a_jour_stock()
                         mouvements_crees.append(mouvement)
@@ -569,13 +581,15 @@ class PeseeCompleteViewSet(viewsets.ReadOnlyModelViewSet):
                         mouvement_sortie = MouvementStock.objects.create(
                             produit=pesee.produit,
                             pesee=pesee,
+                            lot=pesee.lot,
                             magasin_source_id=magasin_source_id,
                             sens='SORTIE',
                             quantite=pesee.poids_net,
                             operateur=request.user,
                             observations=observations,
-                            numero_lot=pesee.numero_lot,
-                            numero_transfert=pesee.numero_transfert
+                            numero_lot=pesee.numero_lot or (pesee.lot.code if pesee.lot_id else ''),
+                            numero_transfert=pesee.numero_transfert,
+                            type_mouvement='PESEE',
                         )
                         mouvement_sortie.mettre_a_jour_stock()
                         mouvements_crees.append(mouvement_sortie)
@@ -584,13 +598,15 @@ class PeseeCompleteViewSet(viewsets.ReadOnlyModelViewSet):
                         mouvement_entree = MouvementStock.objects.create(
                             produit=pesee.produit,
                             pesee=pesee,
+                            lot=pesee.lot,
                             magasin_destination_id=magasin_destination_id,
                             sens='ENTREE',
                             quantite=pesee.poids_net,
                             operateur=request.user,
                             observations=observations,
-                            numero_lot=pesee.numero_lot,
-                            numero_transfert=pesee.numero_transfert
+                            numero_lot=pesee.numero_lot or (pesee.lot.code if pesee.lot_id else ''),
+                            numero_transfert=pesee.numero_transfert,
+                            type_mouvement='PESEE',
                         )
                         mouvement_entree.mettre_a_jour_stock()
                         mouvements_crees.append(mouvement_entree)

@@ -1,0 +1,25 @@
+Nouvelle demande site public PESACORE
+
+Référence : {{ req.reference }}
+Statut : {{ req.get_status_display }}
+Type : {{ req.get_request_type_display }}
+
+Demandeur : {{ req.first_name }} {{ req.last_name }}
+Fonction : {{ req.job_title }}
+E-mail : {{ req.email }}
+Téléphone : {{ req.phone }}
+Pays : {{ req.country }}
+
+Entreprise : {{ req.company_name }}
+Secteur : {{ req.industry }}
+Localisation : {{ req.company_location }}
+Site web : {{ req.website }}
+
+Objet : {{ req.subject }}
+Activités : {{ req.activities }}
+
+Message / besoin :
+{{ req.need_description }}
+
+Reçue le : {{ req.created_at }}
+IP : {{ req.source_ip }}

@@ -48,6 +48,7 @@ LOCAL_APPS = [
     'administration',  # App pour les assignations et rôles
     'settings',  # App pour la gestion des paramètres de la plateforme
     'platformmgmt',  # App pour la gestion de la plateforme multi-tenant
+    'public_site',  # Site public — demandes d'accès / contact
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -176,16 +177,23 @@ REST_FRAMEWORK = {
         'rest_framework.filters.SearchFilter',
         'rest_framework.filters.OrderingFilter',
     ),
-    # 'DEFAULT_THROTTLE_CLASSES': [
-    #     'rest_framework.throttling.AnonRateThrottle',
-    #     'rest_framework.throttling.UserRateThrottle'
-    # ],
-    # 'DEFAULT_THROTTLE_RATES': {
-    #     'anon': '30/mn',
-    #     'user': '120/mn'
-    # },
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '60/minute',
+        'user': '120/minute',
+        'public_form': '10/hour',
+    },
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
+
+# Destinataires des notifications de demandes site public (emails séparés par des virgules)
+PUBLIC_SITE_NOTIFY_EMAILS = os.environ.get(
+    'PUBLIC_SITE_NOTIFY_EMAILS',
+    'contact@pesacore.ci',
+)
+PUBLIC_SITE_CC_EMAILS = os.environ.get(
+    'PUBLIC_SITE_CC_EMAILS',
+    'commercial@pesacore.ci',
+)
 
 # JWT Settings
 # Désactivation de l'expiration automatique - les tokens n'expirent que lorsque l'utilisateur quitte la plateforme
@@ -326,15 +334,30 @@ SESSION_COOKIE_AGE = int(os.environ.get('SESSION_COOKIE_AGE', 7200))  # 2 heures
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 SESSION_SAVE_EVERY_REQUEST = True 
 
-# Configuration des emails
+# Configuration des emails (EMAIL_* ou alias SMTP_* / MAIL_*)
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = os.environ.get('EMAIL_HOST', default='localhost')
-EMAIL_PORT = os.environ.get('EMAIL_PORT', default=587)
-EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True').lower() == 'true'
-EMAIL_USE_SSL = os.environ.get('EMAIL_USE_SSL', 'False').lower() == 'true'
-EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', default='')
-EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', default='')
-DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', default='noreply@pontbascule.ci')
+EMAIL_HOST = os.environ.get('EMAIL_HOST') or os.environ.get('SMTP_HOST', 'localhost')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT') or os.environ.get('SMTP_PORT', 587))
+_smtp_security = (os.environ.get('SMTP_SECURITY') or '').lower()
+EMAIL_USE_TLS = os.environ.get(
+    'EMAIL_USE_TLS',
+    'True' if _smtp_security in ('', 'starttls', 'tls') else 'False',
+).lower() == 'true'
+EMAIL_USE_SSL = os.environ.get(
+    'EMAIL_USE_SSL',
+    'True' if _smtp_security == 'ssl' else 'False',
+).lower() == 'true'
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER') or os.environ.get('SMTP_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD') or os.environ.get('SMTP_PASSWORD', '')
+MAIL_FROM_NAME = os.environ.get('MAIL_FROM_NAME', 'PESACORE')
+MAIL_FROM_ADDRESS = (
+    os.environ.get('MAIL_FROM_ADDRESS')
+    or os.environ.get('DEFAULT_FROM_EMAIL')
+    or 'no-reply@pesacore.ci'
+)
+DEFAULT_FROM_EMAIL = (
+    f'{MAIL_FROM_NAME} <{MAIL_FROM_ADDRESS}>' if MAIL_FROM_NAME else MAIL_FROM_ADDRESS
+)
 
 # URL du frontend pour les liens dans les emails
 FRONTEND_URL = os.environ.get('FRONTEND_URL', default='https://app.pontbascule.ci')

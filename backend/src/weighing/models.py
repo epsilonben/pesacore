@@ -1048,6 +1048,200 @@ class Fiche(models.Model):
         return round(self.taille / (1024 * 1024), 2)
 
 
+class StatutCampagne(models.TextChoices):
+    """Cycle de vie d'une campagne agricole."""
+    BROUILLON = 'BROUILLON', _('Brouillon')
+    PLANIFIEE = 'PLANIFIEE', _('Planifiée')
+    OUVERTE = 'OUVERTE', _('Ouverte')
+    SUSPENDUE = 'SUSPENDUE', _('Suspendue')
+    CLOTUREE = 'CLOTUREE', _('Clôturée')
+    ARCHIVEE = 'ARCHIVEE', _('Archivée')
+
+
+class TypeEvenementCampagne(models.TextChoices):
+    """Événements du journal de campagne."""
+    CREATION = 'CREATION', _('Création')
+    MODIFICATION = 'MODIFICATION', _('Modification')
+    PLANIFICATION = 'PLANIFICATION', _('Planification')
+    OUVERTURE = 'OUVERTURE', _('Ouverture')
+    SUSPENSION = 'SUSPENSION', _('Suspension')
+    REOUVERTURE = 'REOUVERTURE', _('Réouverture')
+    CLOTURE = 'CLOTURE', _('Clôture')
+    ARCHIVAGE = 'ARCHIVAGE', _('Archivage')
+    NOTE = 'NOTE', _('Note')
+    OBJECTIF = 'OBJECTIF', _('Mise à jour objectifs')
+
+
+class Campagne(models.Model):
+    """
+    Campagne agricole : cadre temporel et opérationnel des pesées / stocks.
+    Une seule campagne OUVERTE (ou SUSPENDUE) par tenant à la fois.
+    """
+    code = models.CharField(
+        _('Code'),
+        max_length=40,
+        help_text=_('Code unique par organisation (ex: CAMP-2025-2026)')
+    )
+    nom = models.CharField(_('Nom'), max_length=150)
+    description = models.TextField(_('Description'), blank=True, null=True)
+    statut = models.CharField(
+        _('Statut'),
+        max_length=20,
+        choices=StatutCampagne.choices,
+        default=StatutCampagne.BROUILLON,
+        db_index=True,
+    )
+    date_debut_prevue = models.DateField(_('Date début prévue'))
+    date_fin_prevue = models.DateField(_('Date fin prévue'))
+    date_ouverture_reelle = models.DateTimeField(
+        _('Ouverture réelle'), null=True, blank=True
+    )
+    date_cloture_reelle = models.DateTimeField(
+        _('Clôture réelle'), null=True, blank=True
+    )
+    tonnage_objectif_kg = models.DecimalField(
+        _('Tonnage objectif (kg)'),
+        max_digits=14,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0)],
+    )
+    produits = models.ManyToManyField(
+        'Produit',
+        blank=True,
+        related_name='campagnes',
+        verbose_name=_('Produits concernés'),
+    )
+    motif_cloture = models.TextField(_('Motif de clôture'), blank=True, null=True)
+    notes = models.TextField(_('Notes internes'), blank=True, null=True)
+    tenant = models.ForeignKey(
+        'sitesmgmt.Tenant',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='campagnes',
+        verbose_name=_('Tenant'),
+    )
+    # Périmètre sites : soit tous les sites du tenant, soit une sélection explicite
+    tous_les_sites = models.BooleanField(
+        _('Tous les sites du tenant'),
+        default=False,
+        help_text=_('Si coché, la campagne couvre tous les sites de l\'organisation'),
+    )
+    sites = models.ManyToManyField(
+        'sitesmgmt.Site',
+        blank=True,
+        related_name='campagnes',
+        verbose_name=_('Sites couverts'),
+        help_text=_('Sites du tenant concernés (ignoré si « tous les sites »)'),
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='campagnes_creees',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = _('Campagne')
+        verbose_name_plural = _('Campagnes')
+        ordering = ['-date_debut_prevue', '-created_at']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['tenant', 'code'],
+                name='uniq_campagne_code_per_tenant',
+            ),
+        ]
+        indexes = [
+            models.Index(fields=['tenant', 'statut']),
+            models.Index(fields=['date_debut_prevue', 'date_fin_prevue']),
+        ]
+
+    def __str__(self):
+        return f'{self.code} — {self.nom} ({self.get_statut_display()})'
+
+    @property
+    def est_active(self):
+        return self.statut in (StatutCampagne.OUVERTE, StatutCampagne.SUSPENDUE)
+
+    @property
+    def accepte_operations(self):
+        """Les nouvelles opérations métier ne sont possibles que si ouverte."""
+        return self.statut == StatutCampagne.OUVERTE
+
+    def get_site_ids_couverts(self):
+        """IDs des sites couverts par cette campagne."""
+        if self.tous_les_sites and self.tenant_id:
+            from sitesmgmt.models import Site
+            return list(
+                Site.objects.filter(tenant_id=self.tenant_id).values_list('id', flat=True)
+            )
+        return list(self.sites.values_list('id', flat=True))
+
+    def couvre_site(self, site) -> bool:
+        """True si la campagne s'applique au site donné."""
+        if site is None:
+            return self.tous_les_sites
+        if self.tenant_id and getattr(site, 'tenant_id', None) not in (None, self.tenant_id):
+            return False
+        if self.tous_les_sites:
+            return True
+        return self.sites.filter(pk=site.pk).exists()
+
+    def perimetre_label(self) -> str:
+        if self.tous_les_sites:
+            return 'Tous les sites'
+        noms = list(self.sites.values_list('name', flat=True)[:5])
+        if not noms:
+            return 'Aucun site'
+        extra = self.sites.count() - len(noms)
+        label = ', '.join(noms)
+        if extra > 0:
+            label = f'{label} (+{extra})'
+        return label
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.date_fin_prevue and self.date_debut_prevue:
+            if self.date_fin_prevue < self.date_debut_prevue:
+                raise ValidationError({'date_fin_prevue': _('La fin doit être postérieure au début.')})
+
+
+class CampagneEvenement(models.Model):
+    """Journal d'audit / étapes associées à une campagne."""
+    campagne = models.ForeignKey(
+        Campagne,
+        on_delete=models.CASCADE,
+        related_name='evenements',
+    )
+    type_evenement = models.CharField(
+        max_length=20,
+        choices=TypeEvenementCampagne.choices,
+    )
+    message = models.TextField()
+    metadata = models.JSONField(default=dict, blank=True)
+    auteur = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='campagne_evenements',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _('Événement de campagne')
+        verbose_name_plural = _('Événements de campagne')
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.campagne.code} · {self.get_type_evenement_display()}'
+
+
 class PeseeSequence(models.Model):
     """
     Compteurs de numérotation des pesées.
@@ -1315,7 +1509,16 @@ class Pesee(models.Model):
         _('Numero de lot'),
         max_length=50,
         blank=True,
-        help_text=_('Numero de lot du produit')
+        help_text=_('Numero de lot du produit (legacy texte libre)')
+    )
+    lot = models.ForeignKey(
+        'Lot',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='pesees',
+        verbose_name=_('Lot'),
+        help_text=_('Lot de traçabilité rattaché'),
     )
     numero_transfert = models.CharField(
         _('Numero de transfert'),
@@ -1521,6 +1724,15 @@ class Pesee(models.Model):
         related_name='fiche_pesees',
         verbose_name=_('Fiche'),
         help_text=_('Fiche de transfert associée')
+    )
+    campagne = models.ForeignKey(
+        'Campagne',
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='pesees',
+        verbose_name=_('Campagne'),
+        help_text=_('Campagne agricole associée à cette pesée'),
     )
     
     # Champs multi-tenant
@@ -3360,7 +3572,24 @@ class MouvementStock(models.Model):
         on_delete=models.CASCADE,
         related_name='mouvements_stock',
         verbose_name=_('Pesée'),
-        help_text=_('Pesée associée au mouvement')
+        help_text=_('Pesée associée au mouvement (optionnelle hors pesée)'),
+        null=True,
+        blank=True,
+    )
+    lot = models.ForeignKey(
+        'Lot',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='mouvements_stock',
+        verbose_name=_('Lot'),
+    )
+    type_mouvement = models.CharField(
+        _('Type de mouvement'),
+        max_length=30,
+        blank=True,
+        default='PESEE',
+        help_text=_('PESEE, MISE_EN_MAGASIN, TRANSFERT, VENTE, AJUSTEMENT…'),
     )
     
     # Magasins
@@ -3661,4 +3890,6 @@ class AutocompleteValue(models.Model):
         self.save(update_fields=['usage_count', 'last_used_at'])
 
 
+# Traçabilité : lots, workflows, stocks lot, transferts, commerce
+from .traceability_models import *  # noqa: E402,F401,F403
 

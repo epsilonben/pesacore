@@ -1,33 +1,45 @@
 import React, { useState, useEffect, useRef } from 'react';
 import SearchableSelect from './SearchableSelect';
 import weighingService from '@/services/weighing';
+import lotService from '@/services/lotService';
 import { useAutocomplete } from '@/hooks/useAutocomplete';
+
+const fieldClass =
+  'w-full px-3 py-2 border border-green-300 rounded-lg focus:ring-2 focus:ring-signal-teal focus:border-transparent text-sm bg-white text-core-navy';
 
 interface DestinationSectionProps {
   formData: {
     destination: string;
     magasin: string;
     numeroLot: string;
+    lotId?: string;
   };
   onInputChange: (field: string, value: any) => void;
+  mode?: 'weighing' | 'lot';
 }
 
-const DestinationSection: React.FC<DestinationSectionProps> = ({ formData, onInputChange }) => {
+const DestinationSection: React.FC<DestinationSectionProps> = ({
+  formData,
+  onInputChange,
+  mode = 'weighing',
+}) => {
   const [magasins, setMagasins] = useState<any[]>([]);
+  const [lots, setLots] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const { values, loading: loadingAutocomplete } = useAutocomplete('destination');
   const datalistId = 'destination-list';
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Charger les magasins au montage du composant
+  const lotLinked = Boolean(formData.lotId);
+
   useEffect(() => {
     loadMagasins();
+    loadLots();
   }, []);
 
   const loadMagasins = async () => {
     setLoading(true);
     try {
-      // page_size élevé pour récupérer tous les résultats
       const response = await weighingService.getMagasins({ page_size: 1000 });
       if (response && response.results) {
         setMagasins(response.results || []);
@@ -40,24 +52,47 @@ const DestinationSection: React.FC<DestinationSectionProps> = ({ formData, onInp
     }
   };
 
-  // Convertir les données en format pour SearchableSelect
-  const magasinOptions = magasins.map(m => ({
+  const loadLots = async () => {
+    try {
+      const rows = await lotService.searchLots();
+      setLots(Array.isArray(rows) ? rows : []);
+    } catch {
+      setLots([]);
+    }
+  };
+
+  const magasinOptions = magasins.map((m) => ({
     value: m.id.toString(),
-    label: `${m.nom} - ${m.adresse || 'Adresse non renseignée'}`
+    label: `${m.nom} - ${m.adresse || 'Adresse non renseignée'}`,
   }));
+
+  const lotOptions = [
+    { value: '', label: 'Créer un nouveau lot à la pesée' },
+    ...lots.map((l) => ({
+      value: String(l.id),
+      label: `${l.code}${l.produit_nom ? ` · ${l.produit_nom}` : ''} (${l.statut})`,
+    })),
+  ];
 
   const handleDestinationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onInputChange('destination', e.target.value);
   };
 
-  const handleDestinationBlur = () => {
-    // La sauvegarde sera gérée après l'enregistrement de la pesée
+  const handleLotChange = (value: string) => {
+    onInputChange('lotId', value);
+    if (!value) {
+      return;
+    }
+    const selected = lots.find((l) => String(l.id) === String(value));
+    if (selected?.code) {
+      onInputChange('numeroLot', selected.code);
+    }
   };
 
   return (
     <div className="bg-green-50 border border-green-200 rounded-lg p-4">
       <h3 className="font-medium text-green-900 text-sm mb-3">DESTINATION / STOCKAGE</h3>
-      
+
       <div className="space-y-3">
         <div>
           <label className="block text-sm font-medium text-green-800 mb-1">Destination</label>
@@ -67,9 +102,8 @@ const DestinationSection: React.FC<DestinationSectionProps> = ({ formData, onInp
             list={datalistId}
             value={formData.destination}
             onChange={handleDestinationChange}
-            onBlur={handleDestinationBlur}
             placeholder="Lieu de destination"
-            className="w-full px-3 py-2 border border-green-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm bg-white"
+            className={fieldClass}
             disabled={loadingAutocomplete}
           />
           <datalist id={datalistId}>
@@ -78,7 +112,7 @@ const DestinationSection: React.FC<DestinationSectionProps> = ({ formData, onInp
             ))}
           </datalist>
           {loadingAutocomplete && (
-            <div className="mt-1 text-xs text-gray-500">Chargement des suggestions...</div>
+            <div className="mt-1 text-xs text-slate-500">Chargement des suggestions…</div>
           )}
         </div>
 
@@ -88,27 +122,53 @@ const DestinationSection: React.FC<DestinationSectionProps> = ({ formData, onInp
             value={formData.magasin || ''}
             onChange={(value) => onInputChange('magasin', value)}
             options={magasinOptions}
-            placeholder={loading ? "Chargement..." : "Sélectionner un magasin"}
+            placeholder={loading ? 'Chargement…' : 'Sélectionner un magasin'}
             className="w-full"
             disabled={loading}
           />
-          {loading && (
-            <div className="mt-2 flex items-center text-sm text-gray-500">
-              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-green-500 mr-2"></div>
-              Chargement des magasins...
-            </div>
-          )}
         </div>
 
+        {mode !== 'lot' && (
+          <div>
+            <label className="block text-sm font-medium text-green-800 mb-1">Lot de traçabilité</label>
+            <SearchableSelect
+              value={formData.lotId || ''}
+              onChange={handleLotChange}
+              options={lotOptions}
+              placeholder="Nouveau lot automatique ou lot existant"
+              className="w-full"
+            />
+            <p className="mt-1 text-xs text-green-800/80">
+              Laissez vide pour qu’un lot soit créé à la validation de la pesée.
+            </p>
+          </div>
+        )}
+
         <div>
-          <label className="block text-sm font-medium text-green-800 mb-1">N° Lot</label>
+          <label className="block text-sm font-medium text-green-800 mb-1">N° lot</label>
           <input
             type="text"
-            value={formData.numeroLot}
-            onChange={(e) => onInputChange('numeroLot', e.target.value)}
-            placeholder="Numéro de lot"
-            className="w-full px-3 py-2 border border-green-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm bg-white"
+            value={mode === 'lot' ? formData.numeroLot || '' : formData.numeroLot}
+            onChange={(e) => {
+              if (mode === 'lot') return;
+              onInputChange('numeroLot', e.target.value);
+              if (lotLinked) onInputChange('lotId', '');
+            }}
+            readOnly={mode === 'lot' || lotLinked}
+            placeholder={
+              mode === 'lot'
+                ? 'Généré automatiquement à l’enregistrement'
+                : lotLinked
+                  ? 'Renseigné par le lot sélectionné'
+                  : 'Optionnel si nouveau lot'
+            }
+            className={`${fieldClass} ${mode === 'lot' || lotLinked ? 'bg-slate-50 text-slate-600' : ''}`}
           />
+          {mode === 'lot' && (
+            <p className="mt-1 text-xs text-green-800/80">
+              Le code est attribué par le site de l’utilisateur connecté (séquence LOT).
+            </p>
+          )}
         </div>
       </div>
     </div>

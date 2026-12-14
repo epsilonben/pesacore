@@ -294,7 +294,7 @@ const QualityPage: React.FC<QualityPageProps> = ({
        
         // Afficher la modale de succès
         setModalType('success');
-        setModalMessage('L\'analyse qualité a été enregistrée avec succès dans la base de données.');
+        setModalMessage('Analyse qualité enregistrée.');
         setModalQualityDecision(qualityDecision as 'ACCEPTE' | 'ACCEPTE_RESERVE' | 'REFUSE');
         setShowModal(true);
       } else {

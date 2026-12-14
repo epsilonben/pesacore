@@ -113,12 +113,12 @@ const LoginPage: React.FC = () => {
     <div className="relative min-h-screen flex items-center justify-center p-4 overflow-hidden">
       {/* Image d'arrière-plan + dégradé */}
       <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat scale-105"
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat scale-105 pointer-events-none"
         style={{ backgroundImage: "url('/images/login-bg-weighbridge.png')" }}
         aria-hidden="true"
       />
       <div
-        className="absolute inset-0 bg-gradient-to-br from-core-navy/55 via-core-navy/35 to-signal-teal/40"
+        className="absolute inset-0 bg-gradient-to-br from-core-navy/55 via-core-navy/35 to-signal-teal/40 pointer-events-none"
         aria-hidden="true"
       />
       <div className="relative z-10 max-w-md w-full">
@@ -131,7 +131,7 @@ const LoginPage: React.FC = () => {
               <div className="absolute inset-0 bg-gradient-to-br from-signal-teal/20 to-signal-teal/10 rounded-2xl blur-sm group-hover:blur-md transition-all duration-300"></div>
               <div className="relative rounded-2xl bg-light-mist border border-core-navy/10 p-4 group-hover:shadow-xl transition-all duration-300 group-hover:scale-[1.02]">
                 <img 
-                  src="images/logo-pesacore-light-sf.png" 
+                  src="/images/logo-pesacore-light-sf.png" 
                   alt="Pesacore" 
                   className="w-full h-auto object-contain drop-shadow-sm"
                 />
@@ -251,7 +251,7 @@ const LoginPage: React.FC = () => {
             <div className="flex items-center justify-center gap-2 mb-2">
               <span>Un produit du</span>
               <img 
-                src="images/pesacore-logo.svg" 
+                src="/images/pesacore-logo.svg" 
                 alt="Logo Pesacore" 
                 className="h-4 w-auto"
               />

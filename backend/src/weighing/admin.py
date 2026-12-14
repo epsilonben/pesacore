@@ -8,7 +8,10 @@ from .models import (
       Client, Chauffeur, Exportateur, Produit, Conditionnement, Fournisseur,
       Pesee, PeseeSequence, Ticket, Fiche, WeighingWorkflow, WeighingAnalysis, WeighingStep,
       Magasin, Convoyeur, AnalyseQualite, Email, Refoulement, Stock, 
-      MouvementStock
+      MouvementStock, Campagne, CampagneEvenement,
+      Lot, LotEvent, CodeSequenceConfig, WeighingPathDefinition, WeighingPathVersion,
+      WeighingPathStepDef, WeighingPathStepFieldDef, StockLotMagasin, MagasinTransfer,
+      SalesDossier, Invoice, TariffConfig,
 )
 
 
@@ -973,5 +976,105 @@ class MouvementStockAdmin(admin.ModelAdmin):
     ordering = ['-date_mouvement']
 
 
+class CampagneEvenementInline(admin.TabularInline):
+    model = CampagneEvenement
+    extra = 0
+    readonly_fields = ['type_evenement', 'message', 'auteur', 'created_at', 'metadata']
+    can_delete = False
 
 
+@admin.register(Campagne)
+class CampagneAdmin(admin.ModelAdmin):
+    list_display = [
+        'code', 'nom', 'statut', 'tous_les_sites', 'date_debut_prevue', 'date_fin_prevue',
+        'date_ouverture_reelle', 'date_cloture_reelle', 'tenant',
+    ]
+    list_filter = ['statut', 'tous_les_sites', 'tenant']
+    search_fields = ['code', 'nom', 'description']
+    filter_horizontal = ['produits', 'sites']
+    readonly_fields = ['date_ouverture_reelle', 'date_cloture_reelle', 'created_at', 'updated_at']
+    inlines = [CampagneEvenementInline]
+    ordering = ['-date_debut_prevue']
+
+
+class LotEventInline(admin.TabularInline):
+    model = LotEvent
+    extra = 0
+    readonly_fields = ['type_evenement', 'message', 'auteur', 'created_at']
+    can_delete = False
+
+
+@admin.register(Lot)
+class LotAdmin(admin.ModelAdmin):
+    list_display = ['code', 'statut', 'produit', 'site', 'tenant', 'quantite_disponible_kg', 'created_at']
+    list_filter = ['statut', 'tenant', 'site']
+    search_fields = ['code', 'provenance']
+    inlines = [LotEventInline]
+    readonly_fields = ['created_at', 'updated_at']
+
+
+@admin.register(CodeSequenceConfig)
+class CodeSequenceConfigAdmin(admin.ModelAdmin):
+    list_display = ['entity_type', 'tenant', 'site', 'prefix', 'format_pattern', 'is_active']
+    list_filter = ['entity_type', 'is_active']
+
+
+class WeighingPathStepFieldInline(admin.TabularInline):
+    model = WeighingPathStepFieldDef
+    extra = 0
+
+
+class WeighingPathStepInline(admin.TabularInline):
+    model = WeighingPathStepDef
+    extra = 0
+    show_change_link = True
+
+
+@admin.register(WeighingPathStepDef)
+class WeighingPathStepDefAdmin(admin.ModelAdmin):
+    list_display = ['code', 'nom', 'version', 'comportement', 'ordre']
+    inlines = [WeighingPathStepFieldInline]
+
+
+@admin.register(WeighingPathVersion)
+class WeighingPathVersionAdmin(admin.ModelAdmin):
+    list_display = ['path', 'version_number', 'is_published', 'published_at']
+    inlines = [WeighingPathStepInline]
+
+
+@admin.register(WeighingPathDefinition)
+class WeighingPathDefinitionAdmin(admin.ModelAdmin):
+    list_display = ['code', 'nom', 'tenant', 'is_active']
+    search_fields = ['code', 'nom']
+
+
+@admin.register(StockLotMagasin)
+class StockLotMagasinAdmin(admin.ModelAdmin):
+    list_display = ['lot', 'magasin', 'quantite_disponible_kg', 'quantite_reservee_kg', 'quantite_en_transit_kg']
+    list_filter = ['magasin']
+
+
+@admin.register(MagasinTransfer)
+class MagasinTransferAdmin(admin.ModelAdmin):
+    list_display = ['reference', 'statut', 'magasin_source', 'magasin_destination', 'date_transfert']
+    list_filter = ['statut']
+    search_fields = ['reference']
+
+
+@admin.register(SalesDossier)
+class SalesDossierAdmin(admin.ModelAdmin):
+    list_display = ['numero', 'type_operation', 'statut', 'client', 'montant_net', 'created_at']
+    list_filter = ['type_operation', 'statut']
+    search_fields = ['numero', 'reference_contrat']
+
+
+@admin.register(Invoice)
+class InvoiceAdmin(admin.ModelAdmin):
+    list_display = ['numero', 'dossier', 'montant_ttc', 'date_facture']
+    search_fields = ['numero']
+
+
+@admin.register(TariffConfig)
+class TariffConfigAdmin(admin.ModelAdmin):
+    list_display = ['tenant', 'produit', 'mode', 'prix_unitaire', 'is_active']
+    list_filter = ['mode', 'is_active']

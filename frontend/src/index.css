@@ -1,25 +1,40 @@
 
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'Agile Sans';
+  src: url('/fonts/AgileSans-Regular.otf') format('opentype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --core-navy: #102A43;
   --signal-teal: #13B8A6;
+  --signal-teal-dark: #0E9A8B;
+  --signal-teal-soft: #E6F7F5;
   --light-mist: #F3F6F5;
   --accent-amber: #E9A23B;
+  --app-bg: #EEF1F7;
+  --app-sidebar: #F7F8FB;
+  --app-muted: #8A94A6;
+  --app-line: #EDF0F5;
 }
 
 @layer base {
   html {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Agile Sans', Helvetica, Arial, sans-serif;
   }
-  
+
+  body {
+    @apply bg-app-bg text-core-navy antialiased;
+  }
+
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Agile Sans', Helvetica, Arial, sans-serif;
   }
 }
 
@@ -27,51 +42,55 @@
   .gradient-bg {
     background: linear-gradient(135deg, #102A43 0%, #1A3A56 55%, #13B8A6 100%);
   }
-  
+
   .card-hover {
     @apply transition-all duration-300 ease-in-out;
   }
-  
+
   .card-hover:hover {
-    @apply transform -translate-y-1 shadow-lg;
+    @apply -translate-y-0.5 shadow-lift;
   }
-  
+
   .btn-primary {
     background: linear-gradient(135deg, #13B8A6 0%, #0E9A8B 100%);
     @apply transition-all duration-300 ease-in-out;
   }
-  
+
   .btn-primary:hover {
-    @apply transform -translate-y-1 shadow-lg;
+    @apply -translate-y-0.5 shadow-lg;
     box-shadow: 0 5px 15px rgba(19, 184, 166, 0.35);
   }
-  
+
   .nav-item {
-    @apply transition-all duration-300 ease-in-out;
+    @apply transition-all duration-200 ease-in-out rounded-md;
   }
-  
+
   .nav-item:hover {
-    @apply bg-teal-50 border-l-4 border-signal-teal;
+    @apply bg-app-bg;
   }
-  
+
   .active-nav {
-    @apply bg-teal-50 border-l-4 border-signal-teal;
+    @apply bg-white text-core-navy font-semibold shadow-card;
   }
-  
+
   .sidebar {
-    @apply w-64 min-h-screen;
+    @apply w-64 min-h-screen bg-app-sidebar;
   }
-  
+
   .active-tab {
     @apply bg-signal-teal text-white;
   }
-  
+
   .tab-item {
     @apply transition-all duration-300 ease-in-out;
   }
-  
+
   .tab-item:hover {
-    @apply bg-teal-50;
+    @apply bg-signal-teal-soft;
+  }
+
+  .dash-card {
+    @apply bg-white rounded-md p-[18px] shadow-soft border border-app-line/80;
   }
 }
 
@@ -672,7 +691,7 @@
 }
 
 .status-info {
-  @apply bg-blue-100 text-blue-800;
+  @apply bg-signal-teal-soft text-signal-teal-dark;
 }
 
 /* Table styles */

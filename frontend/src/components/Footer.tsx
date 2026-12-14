@@ -7,12 +7,15 @@ const Footer: React.FC = () => {
         <div className="flex flex-col md:flex-row justify-between items-center">
           {/* Logo Pesacore (dark mode) */}
           <div className="flex items-center mb-4 md:mb-0">
-            <img 
-              src="images/logo-pesacore-dark-sf.png" 
-              alt="Logo Pesacore" 
+            <img
+              src="/images/logo-pesacore-dark-sf.png"
+              alt="Logo Pesacore"
               className="h-10 w-auto mr-4"
               onError={(e) => {
-                e.currentTarget.src = 'images/pesacore-logo-dark.svg';
+                const img = e.currentTarget;
+                if (img.dataset.fallbackApplied === '1') return;
+                img.dataset.fallbackApplied = '1';
+                img.src = '/images/logo-pesacore-dark.png';
               }}
             />
             <div>

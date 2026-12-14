@@ -586,6 +586,7 @@ class PeseeViewSet(TenantScopedMixin, viewsets.ModelViewSet):
         # TOUJOURS inclure analyse_qualite car le serializer l'utilise toujours
         # Cela évite les requêtes N+1 et garantit que chaque pesée récupère sa propre analyse qualité
         select_related_fields.append('analyse_qualite')
+        select_related_fields.append('campagne')
         
         if include_relations or expand:
             # Relations directes (select_related)
@@ -630,11 +631,16 @@ class PeseeViewSet(TenantScopedMixin, viewsets.ModelViewSet):
         return PeseeSerializer
 
     def perform_create(self, serializer):
-        """Creer une nouvelle pesee avec l'agent connecte."""
-        serializer.save(
+        """Creer une nouvelle pesee avec l'agent connecte + rattachement lot hybride."""
+        pesee = serializer.save(
             agent=self.request.user,
             agent_premiere_pesee=self.request.user  # Agent première pesée (brut)
         )
+        try:
+            from weighing.traceability_views import attach_lot_after_pesee_create
+            attach_lot_after_pesee_create(pesee, self.request.data, self.request.user)
+        except Exception:
+            logger.exception('Rattachement lot hybride échoué pour pesée %s', pesee.pk)
 
     def destroy(self, request, *args, **kwargs):
         """Supprimer une pesée quel que soit son statut, avec ses dépendances."""
@@ -678,6 +684,11 @@ class PeseeViewSet(TenantScopedMixin, viewsets.ModelViewSet):
                     agent=request.user,
                     statut=StatutPesee.EN_ATTENTE_TARE
                 )
+                try:
+                    from weighing.traceability_views import attach_lot_after_pesee_create
+                    attach_lot_after_pesee_create(pesee, request.data, request.user)
+                except Exception:
+                    logger.exception('Rattachement lot hybride échoué pour pesée %s', pesee.pk)
 
                 # Mettre a jour le camion
                 camion = pesee.camion

@@ -7,12 +7,19 @@ const ConnectionDebug: React.FC = () => {
   const { isOnline, lastChecked, method } = useConnection();
   const { isOfflineMode, offlineData } = useOffline();
   const [isExpanded, setIsExpanded] = useState(false);
-  const [isVisible, setIsVisible] = useState(true);
+  const [isVisible, setIsVisible] = useState(() => {
+    try {
+      return localStorage.getItem('pesacore_debug_connection') === '1';
+    } catch {
+      return false;
+    }
+  });
 
+  // Masqué par défaut — activer avec localStorage.pesacore_debug_connection = '1'
   if (!isVisible) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 bg-black bg-opacity-75 text-white rounded-lg text-xs font-mono z-50 shadow-lg">
+    <div className="fixed bottom-4 left-4 bg-black/75 text-white rounded-lg text-xs font-mono z-[60] shadow-lg pointer-events-auto">
       {/* Header avec boutons de contrôle */}
       <div className="flex items-center justify-between p-2 border-b border-gray-600">
         <span className="text-xs font-bold">🔍 Statut Connexion</span>
@@ -29,7 +36,14 @@ const ConnectionDebug: React.FC = () => {
             )}
           </button>
           <button
-            onClick={() => setIsVisible(false)}
+            onClick={() => {
+              setIsVisible(false);
+              try {
+                localStorage.removeItem('pesacore_debug_connection');
+              } catch {
+                /* ignore */
+              }
+            }}
             className="p-1 hover:bg-gray-600 rounded transition-colors"
             title="Fermer"
           >
