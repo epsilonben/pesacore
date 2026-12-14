@@ -43,6 +43,8 @@ frontend/dist/
 frontend/build/
 frontend/.vite/
 frontend/coverage/
+website/dist/
+website/.vite/
 *.tsbuildinfo
 
 # Logs

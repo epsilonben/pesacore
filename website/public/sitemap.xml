@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Remplacer BASE_URL par le domaine de production du site public avant mise en ligne. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>http://localhost:5174/</loc></url>
+  <url><loc>http://localhost:5174/plateforme</loc></url>
+  <url><loc>http://localhost:5174/fonctionnalites</loc></url>
+  <url><loc>http://localhost:5174/secteurs</loc></url>
+  <url><loc>http://localhost:5174/comment-ca-marche</loc></url>
+  <url><loc>http://localhost:5174/ressources</loc></url>
+  <url><loc>http://localhost:5174/a-propos</loc></url>
+  <url><loc>http://localhost:5174/contact</loc></url>
+  <url><loc>http://localhost:5174/demander-un-acces</loc></url>
+  <url><loc>http://localhost:5174/mentions-legales</loc></url>
+  <url><loc>http://localhost:5174/confidentialite</loc></url>
+  <url><loc>http://localhost:5174/conditions</loc></url>
+</urlset>
