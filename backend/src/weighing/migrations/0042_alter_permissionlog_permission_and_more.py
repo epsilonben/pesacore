@@ -24,25 +24,32 @@ class Migration(migrations.Migration):
                 to="accounts.permission",
             ),
         ),
-        migrations.RemoveField(
-            model_name="rolepermission",
-            name="permission",
-        ),
+
+        # Supprimer la contrainte avant les champs concernés
         migrations.AlterUniqueTogether(
             name="rolepermission",
             unique_together=None,
         ),
+
+        migrations.RemoveField(
+            model_name="rolepermission",
+            name="permission",
+        ),
+
         migrations.RemoveField(
             model_name="rolepermission",
             name="granted_by",
         ),
+
         migrations.RemoveField(
             model_name="rolepermission",
             name="role",
         ),
+
         migrations.DeleteModel(
             name="Permission",
         ),
+
         migrations.DeleteModel(
             name="RolePermission",
         ),

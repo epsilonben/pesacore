@@ -140,8 +140,14 @@ jobs:
       - name: Django system check
         run: python manage.py check
 
-      - name: Run database migrations check
+      - name: Check missing migrations
         run: python manage.py makemigrations --check --dry-run
+
+      - name: Validate migrations on fresh PostgreSQL database
+        run: python manage.py migrate --noinput
+
+      - name: Verify all migrations applied
+        run: python manage.py migrate --check
 
       - name: Pytest
         run: pytest -q --maxfail=5
