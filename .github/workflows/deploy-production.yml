@@ -126,26 +126,28 @@ jobs:
   deploy:
     name: Deploy to production
     needs: [changes, build-website, build-app, build-api]
-    if: |
-      always() &&
-      !contains(needs.*.result, 'failure') &&
-      !contains(needs.*.result, 'cancelled') &&
-      (
-        needs.build-website.result == 'success' ||
-        needs.build-app.result == 'success' ||
-        needs.build-api.result == 'success' ||
-        github.event_name == 'workflow_dispatch'
-      )
     runs-on: ubuntu-latest
     environment: production
+
+    permissions:
+      contents: read
+      packages: read
+
+    concurrency:
+      group: pesacore-production
+      cancel-in-progress: false
+
     steps:
       - name: Deploy over SSH
         uses: appleboy/ssh-action@v1.2.0
+
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GHCR_USER: ${{ github.actor }}
           IMAGE_OWNER: ${{ needs.changes.outputs.owner }}
           IMAGE_TAG: ${{ github.sha }}
+          PRODUCTION_PATH: ${{ vars.PRODUCTION_PATH }}
+
         with:
           host: ${{ vars.PRODUCTION_HOST }}
           username: ${{ vars.PRODUCTION_USER }}
@@ -153,26 +155,62 @@ jobs:
           key: ${{ secrets.PRODUCTION_SSH_KEY }}
           passphrase: ${{ secrets.PRODUCTION_SSH_PASSPHRASE }}
           fingerprint: ${{ vars.PRODUCTION_FINGERPRINT }}
+
+          envs: GHCR_TOKEN,GHCR_USER,IMAGE_OWNER,IMAGE_TAG,PRODUCTION_PATH
+
+          command_timeout: 15m
+
           script: |
             set -euo pipefail
-            cd "${{ vars.PRODUCTION_PATH }}"
 
-            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+            echo "=== Vérification des variables ==="
+
+            : "${GHCR_TOKEN:?GHCR_TOKEN manquant}"
+            : "${GHCR_USER:?GHCR_USER manquant}"
+            : "${IMAGE_OWNER:?IMAGE_OWNER manquant}"
+            : "${IMAGE_TAG:?IMAGE_TAG manquant}"
+            : "${PRODUCTION_PATH:?PRODUCTION_PATH manquant}"
+
+            cd "$PRODUCTION_PATH"
 
             export REGISTRY=ghcr.io
-            export IMAGE_OWNER=${{ needs.changes.outputs.owner }}
-            export IMAGE_TAG=${{ github.sha }}
+            export IMAGE_OWNER IMAGE_TAG
 
-            echo "=== Récupération des images PESACORE ==="
+            echo "=== Informations de déploiement ==="
+            echo "Utilisateur : $GHCR_USER"
+            echo "Propriétaire : $IMAGE_OWNER"
+            echo "Version : $IMAGE_TAG"
+            echo "Répertoire : $PRODUCTION_PATH"
+
+            echo "=== Connexion à GHCR ==="
+
+            export DOCKER_CONFIG="$(mktemp -d)"
+            trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+
+            printf '%s' "$GHCR_TOKEN" | docker login ghcr.io \
+              -u "$GHCR_USER" \
+              --password-stdin
+
+            echo "=== Validation Docker Compose ==="
+
+            docker compose -f docker-compose.prod.yml \
+              --env-file .env.production config --quiet
+
+            echo "=== Récupération des images ==="
 
             docker compose -f docker-compose.prod.yml \
               --env-file .env.production pull
 
-            echo "=== Démarrage des services ==="
+            echo "=== Démarrage des services PESACORE ==="
 
             docker compose -f docker-compose.prod.yml \
               --env-file .env.production up -d \
               --wait --wait-timeout 240
+
+            echo "=== Vérification des conteneurs ==="
+
+            docker compose -f docker-compose.prod.yml \
+              --env-file .env.production ps
 
             echo "=== Vérification du site public ==="
 
@@ -189,4 +227,8 @@ jobs:
               -H "X-Forwarded-Proto: https" \
               http://127.0.0.1:8090/health/
 
-            echo "=== Déploiement PESACORE terminé ==="
+            echo "=== Vérification des migrations ==="
+
+            docker exec pesacore-api python manage.py migrate --check
+
+            echo "=== Déploiement PESACORE terminé avec succès ==="
