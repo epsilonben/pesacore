@@ -20,7 +20,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 
 # Ensure static dir exists (STATICFILES_DIRS) and entrypoint is executable
-RUN mkdir -p /app/src/static \
+RUN mkdir -p /app/src/static /app/logs /app/media /app/staticfiles \
     && chmod +x /app/docker/entrypoint.sh
 
 RUN useradd --create-home --shell /bin/bash app \

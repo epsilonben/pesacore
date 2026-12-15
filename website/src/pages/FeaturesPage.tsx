@@ -135,12 +135,16 @@ export function FeaturesPage() {
                   </ul>
                 </div>
                 {image && (
-                  <div className="overflow-hidden rounded-md border border-core-navy/8 shadow-soft">
+                  <div className="overflow-hidden rounded-xl border border-core-navy/8 bg-[#EEF1F7] shadow-soft">
                     <img
                       src={image.src}
                       alt={domain.title}
                       loading="lazy"
-                      className="aspect-[16/10] w-full object-cover"
+                      className={
+                        image.src.includes('/images/app/')
+                          ? 'aspect-[16/10] w-full object-contain object-top'
+                          : 'aspect-[16/10] w-full object-cover'
+                      }
                     />
                   </div>
                 )}

@@ -77,7 +77,6 @@ class UserSiteAdapter:
             defaults={
                 'description': f'Rôle créé via migration: {role_name}',
                 'is_active': True,
-                'permissions': []
             }
         )
         
@@ -121,7 +120,6 @@ class UserSiteAdapter:
                     defaults={
                         'description': f'Rôle créé via migration: {kwargs["role_on_site"]}',
                         'is_active': True,
-                        'permissions': []
                     }
                 )
                 assignment.role = role

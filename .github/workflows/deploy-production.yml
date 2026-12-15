@@ -1,0 +1,182 @@
+name: Deploy production
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    outputs:
+      website: ${{ steps.filter.outputs.website }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+      backend: ${{ steps.filter.outputs.backend }}
+      deploy_all: ${{ steps.filter.outputs.deploy_all }}
+      owner: ${{ steps.meta.outputs.owner }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: meta
+        run: echo "owner=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            website:
+              - 'website/**'
+            frontend:
+              - 'frontend/**'
+            backend:
+              - 'backend/**'
+            deploy_all:
+              - 'docker-compose.prod.yml'
+              - 'nginx/prod.conf'
+              - '.github/workflows/deploy-production.yml'
+
+  build-website:
+    name: Build website image
+    needs: changes
+    if: needs.changes.result == 'success'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./website
+          file: ./website/Dockerfile
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ needs.changes.outputs.owner }}/pesacore-website:${{ github.sha }}
+            ${{ env.REGISTRY }}/${{ needs.changes.outputs.owner }}/pesacore-website:latest
+          build-args: |
+            VITE_SITE_URL=https://pesacore.ci
+            VITE_APP_URL=https://app.pesacore.ci
+            VITE_API_URL=https://api.pesacore.ci/api/v1
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  build-app:
+    name: Build app image
+    needs: changes
+    if: needs.changes.result == 'success'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile.prod
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ needs.changes.outputs.owner }}/pesacore-app:${{ github.sha }}
+            ${{ env.REGISTRY }}/${{ needs.changes.outputs.owner }}/pesacore-app:latest
+          build-args: |
+            VITE_API_BASE_URL=https://api.pesacore.ci/api/v1
+            VITE_WS_URL=wss://api.pesacore.ci/ws
+            VITE_APP_NAME=PESACORE
+            VITE_DEBUG=false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  build-api:
+    name: Build API image
+    needs: changes
+    if: needs.changes.result == 'success'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: ./backend/docker/web/Dockerfile
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ needs.changes.outputs.owner }}/pesacore-api:${{ github.sha }}
+            ${{ env.REGISTRY }}/${{ needs.changes.outputs.owner }}/pesacore-api:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: Deploy to production
+    needs: [changes, build-website, build-app, build-api]
+    if: |
+      always() &&
+      !contains(needs.*.result, 'failure') &&
+      !contains(needs.*.result, 'cancelled') &&
+      (
+        needs.build-website.result == 'success' ||
+        needs.build-app.result == 'success' ||
+        needs.build-api.result == 'success' ||
+        github.event_name == 'workflow_dispatch'
+      )
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+          IMAGE_OWNER: ${{ needs.changes.outputs.owner }}
+          IMAGE_TAG: ${{ github.sha }}
+        with:
+          host: ${{ vars.PRODUCTION_HOST }}
+          username: ${{ vars.PRODUCTION_USER }}
+          port: ${{ vars.PRODUCTION_PORT }}
+          key: ${{ secrets.PRODUCTION_SSH_KEY }}
+          passphrase: ${{ secrets.PRODUCTION_SSH_PASSPHRASE }}
+          fingerprint: ${{ vars.PRODUCTION_FINGERPRINT }}
+          script: |
+            set -euo pipefail
+            cd "${{ vars.PRODUCTION_PATH }}"
+
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+
+            export REGISTRY=ghcr.io
+            export IMAGE_OWNER=${{ needs.changes.outputs.owner }}
+            export IMAGE_TAG=${{ github.sha }}
+
+            echo "=== Récupération des images PESACORE ==="
+            docker compose -f docker-compose.prod.yml \
+              --env-file .env.production pull
+            echo "=== Démarrage des services PESACORE ==="
+
+            docker compose -f docker-compose.prod.yml \
+            --env-file .env.production up -d
+
+            echo "=== Vérification des services ==="
+
+            sleep 20
+
+            curl -fsS http://127.0.0.1:8090/health/
+            curl -fsS http://127.0.0.1:8089/health
+            curl -fsS http://127.0.0.1:8087/health
+
+            echo "PESACORE déployé avec succès."

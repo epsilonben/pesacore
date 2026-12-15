@@ -162,5 +162,6 @@ class LotApiSmokeTests(TestCase):
     def test_lots_list_authenticated(self):
         create_lot(tenant=self.tenant, site=self.site, produit=self.produit, user=self.user)
         # Middleware may require headers; endpoint should at least not 500
-        resp = self.client.get('/weighing/api/lots/')
+        from django.urls import reverse
+        resp = self.client.get(reverse('weighing:lot-list'))
         self.assertIn(resp.status_code, (200, 403))

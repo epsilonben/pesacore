@@ -716,7 +716,8 @@ class PeseeSerializer(serializers.ModelSerializer):
             'type_pesee', 'type_pesee_display', 'processus', 'processus_display', 'poids_brut', 'poids_tare', 'poids_net',
             'heure_entree', 'heure_sortie', 'date_heure_premiere_pesee', 'date_heure_deuxieme_pesee',
             'observations', 'observations_finales',
-            'duree_totale', 'provenance', 'connaissement', 'destination', 'magasin', 'numero_lot', 'lot',
+            'duree_totale', 'provenance', 'connaissement', 'destination', 'magasin', 'numero_lot',
+            'lot', 'lot_code',
             'numero_transfert', 'sticker', 'nb_sacs_declares', 'nb_sacs_sains',
             'nb_sacs_recond', 'nb_sacs_humides', 'nb_sacs_dechires', 'nb_sacs_rejetes',
             'nb_sacs_acceptes', 'poids_declares', 'poids_acceptes',
@@ -756,8 +757,11 @@ class PeseeCreateSerializer(serializers.ModelSerializer):
     vehicule = serializers.PrimaryKeyRelatedField(
         source='camion',
         queryset=Camion.objects.all(),
+        required=False,
         help_text='ID du camion (alias pour camion)'
     )
+    lot_code = serializers.CharField(source='lot.code', read_only=True, default=None)
+    magasin = serializers.CharField(required=False, allow_null=True, allow_blank=True)
     
     # Champs de compatibilite (pour l'ancien format) - en lecture seule
     statut_display = serializers.CharField(source='get_statut_display', read_only=True)
@@ -808,7 +812,7 @@ class PeseeCreateSerializer(serializers.ModelSerializer):
             'type_pesee', 'type_pesee_display', 'processus', 'processus_display', 'poids_brut', 'poids_tare', 'poids_net',
             'heure_entree', 'heure_sortie', 'date_heure_premiere_pesee', 'date_heure_deuxieme_pesee',
             'observations', 'observations_finales',
-            'duree_totale', 'provenance', 'connaissement', 'destination', 'magasin', 'numero_lot', 'lot',
+            'duree_totale', 'provenance', 'connaissement', 'destination', 'magasin', 'numero_lot',
             'lot', 'lot_code',
             'numero_transfert', 'sticker', 'nb_sacs_declares', 'nb_sacs_sains',
             'nb_sacs_recond', 'nb_sacs_humides', 'nb_sacs_dechires', 'nb_sacs_rejetes',
@@ -882,12 +886,37 @@ class PeseeCreateSerializer(serializers.ModelSerializer):
                 "Une pesee avec cette reference existe deja."
             )
         return value
+
+    def validate_magasin(self, value):
+        """Accept magasin PK or name (frontend compatibility)."""
+        if value in (None, ''):
+            return None
+        from .models import Magasin
+        if isinstance(value, Magasin):
+            return value
+        if isinstance(value, int) or (isinstance(value, str) and value.isdigit()):
+            try:
+                return Magasin.objects.get(pk=int(value))
+            except Magasin.DoesNotExist as exc:
+                raise serializers.ValidationError("Magasin introuvable.") from exc
+        magasin = Magasin.objects.filter(nom__iexact=str(value)).first()
+        if magasin is None:
+            magasin = Magasin.objects.filter(code__iexact=str(value)).first()
+        if magasin is None:
+            # Soft-ignore unknown string labels from older clients
+            return None
+        return magasin
     
     def validate(self, attrs):
         """Valider les donnees de la pesee."""
         # Gerer l'alias vehicule -> camion
         if 'vehicule' in attrs:
             attrs['camion'] = attrs.pop('vehicule')
+
+        if not attrs.get('camion'):
+            raise serializers.ValidationError({
+                'vehicule': "Ce champ est obligatoire (ou 'camion')."
+            })
         
         # Determiner le processus (standard par defaut)
         processus = attrs.get('processus', 'standard')

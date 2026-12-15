@@ -1,0 +1,147 @@
+
+name: CI
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    outputs:
+      website: ${{ steps.filter.outputs.website }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+      backend: ${{ steps.filter.outputs.backend }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            website:
+              - 'website/**'
+            frontend:
+              - 'frontend/**'
+            backend:
+              - 'backend/**'
+              - 'docker-compose.prod.yml'
+
+  website:
+    name: Website
+    needs: changes
+    if: needs.changes.outputs.website == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+
+      - run: npm ci
+      - run: npm run type-check
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_SITE_URL: https://pesacore.ci
+          VITE_APP_URL: https://app.pesacore.ci
+          VITE_API_URL: https://api.pesacore.ci/api/v1
+
+  frontend:
+    name: App (frontend)
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+      - run: npm run type-check
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_API_BASE_URL: https://api.pesacore.ci/api/v1
+          VITE_WS_URL: wss://api.pesacore.ci/ws
+          VITE_DEBUG: 'false'
+
+  backend:
+    name: API (backend)
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: pont_bascule
+          POSTGRES_USER: pont_bascule
+          POSTGRES_PASSWORD: ci-test-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pont_bascule -d pont_bascule"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      PYTHONPATH: src
+      DJANGO_SETTINGS_MODULE: core.settings.test
+      SECRET_KEY: ci-test-secret-key
+      POSTGRES_DB: pont_bascule
+      POSTGRES_USER: pont_bascule
+      POSTGRES_PASSWORD: ci-test-password
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: 5432
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Django system check
+        run: python manage.py check
+
+      - name: Run database migrations check
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Pytest
+        run: pytest -q --maxfail=5

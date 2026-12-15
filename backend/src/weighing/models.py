@@ -395,7 +395,6 @@ class Chauffeur(models.Model):
     camions = models.ManyToManyField(
         'Camion',
         blank=True,
-        null=True,
         related_name='chauffeurs',
         help_text=_('Camions que ce chauffeur peut conduire')
     )

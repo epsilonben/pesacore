@@ -27,6 +27,11 @@ export const en: Dictionary = {
   footer: {
     blurb:
       'Professional platform for weighing operations, lot traceability, stock management and commercial operations.',
+    product: 'Platform',
+    resources: 'Resources',
+    company: 'Company',
+    legalCol: 'Legal',
+    contact: 'Contact',
     navigation: 'Navigation',
     information: 'Information',
     legal: 'Legal notice',
@@ -34,6 +39,12 @@ export const en: Dictionary = {
     terms: 'Terms of use',
     rights: 'All rights reserved.',
     publicNote: 'Public website. Access requests are handled by our team.',
+    faq: 'FAQ',
+    howItWorks: 'How it works',
+    requestAccess: 'Request access',
+    login: 'Pro workspace login',
+    expand: 'Expand',
+    collapse: 'Collapse',
   },
   common: {
     discoverPlatform: 'Discover the platform',

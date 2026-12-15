@@ -1,4 +1,3 @@
-import React from 'react';
 import { PlusIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { Field, btnSecondary, inputClass, selectClass } from '@/components/traceability/TraceabilityUi';
 

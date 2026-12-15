@@ -26,14 +26,30 @@ class ActiveSiteMiddleware(MiddlewareMixin):
         request.active_site_id = None
         request.active_tenant = None
         request.active_site = None
-        
-        # Si l'utilisateur n'est pas authentifié, on ne peut pas résoudre le contexte
-        if not request.user.is_authenticated:
-            return None
-        
-        # Essayer de récupérer le tenant et site depuis les headers HTTP
+
         tenant_id = request.META.get('HTTP_X_TENANT_ID')
         site_id = request.META.get('HTTP_X_SITE_ID')
+        active_site_code = request.META.get('HTTP_X_ACTIVE_SITE')
+
+        # Resolve by site code (X-Active-Site). Done before auth checks because
+        # DRF force_authenticate / JWT runs after Django middleware.
+        if active_site_code and not site_id:
+            try:
+                site = Site.objects.select_related('tenant').get(
+                    code=active_site_code,
+                    is_active=True,
+                )
+                request.active_tenant_id = site.tenant_id
+                request.active_site_id = site.id
+                request.active_tenant = site.tenant
+                request.active_site = site
+                return None
+            except Site.DoesNotExist:
+                logger.warning("Site code %s introuvable", active_site_code)
+        
+        # Si l'utilisateur n'est pas authentifié, on ne peut pas résoudre davantage
+        if not request.user.is_authenticated:
+            return None
         
         # Si les headers ne sont pas présents, essayer de les récupérer depuis les paramètres de requête
         if not tenant_id:

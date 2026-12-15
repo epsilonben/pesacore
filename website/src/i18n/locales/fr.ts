@@ -25,6 +25,11 @@ export const fr = {
   footer: {
     blurb:
       'Plateforme professionnelle pour la gestion des pesées, la traçabilité des lots, les stocks et les opérations commerciales.',
+    product: 'Plateforme',
+    resources: 'Ressources',
+    company: 'Entreprise',
+    legalCol: 'Légal',
+    contact: 'Contact',
     navigation: 'Navigation',
     information: 'Informations',
     legal: 'Mentions légales',
@@ -32,6 +37,12 @@ export const fr = {
     terms: 'Conditions d’utilisation',
     rights: 'Tous droits réservés.',
     publicNote: 'Site public. Les demandes d’accès sont traitées par notre équipe.',
+    faq: 'FAQ',
+    howItWorks: 'Comment ça marche',
+    requestAccess: 'Demander un accès',
+    login: 'Connexion espace pro',
+    expand: 'Déplier',
+    collapse: 'Replier',
   },
   common: {
     discoverPlatform: 'Découvrir la plateforme',

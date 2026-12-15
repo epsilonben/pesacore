@@ -87,7 +87,8 @@ class TestAuthenticationAPI:
         response = api_client.post(refresh_url, refresh_data)
 
         assert response.status_code == status.HTTP_200_OK
-        assert 'access' in response.data or 'access_token' in response.data.get('data', {})
+        payload = response.data.get('data', response.data) if isinstance(response.data, dict) else response.data
+        assert 'access' in response.data or 'access' in payload or 'access_token' in payload
 
 
 @pytest.mark.django_db

@@ -253,13 +253,14 @@ export function AppPreview({ className = '' }: { className?: string }) {
   )
 }
 
+/** Visuels uniques par domaine (pas de doublon). */
 export const FEATURE_IMAGES: Record<string, { src: string; alt: string }> = {
   pesees: { src: '/images/pesee-console.jpg', alt: 'Console de pesée industrielle' },
-  lots: { src: '/images/lots-warehouse.jpg', alt: 'Lots de produits en entrepôt' },
-  tracabilite: { src: '/images/pilotage-bureau.jpg', alt: 'Suivi opérationnel et documentation' },
-  stocks: { src: '/images/stocks-magasin.jpg', alt: 'Magasin et stockage organisé' },
-  transferts: { src: '/images/stocks-magasin.jpg', alt: 'Mouvements entre magasins' },
+  lots: { src: '/images/app/shot-historique.webp', alt: 'Historique et lots' },
+  tracabilite: { src: '/images/app/shot-pesee.webp', alt: 'Parcours de traçabilité' },
+  stocks: { src: '/images/app/shot-stocks.webp', alt: 'Gestion des stocks' },
+  transferts: { src: '/images/app/shot-mouvements.webp', alt: 'Mouvements de stock' },
   ventes: { src: '/images/export-port.jpg', alt: 'Préparation à l’exportation' },
-  documents: { src: '/images/pilotage-bureau.jpg', alt: 'Gestion documentaire des opérations' },
-  pilotage: { src: '/images/pilotage-bureau.jpg', alt: 'Pilotage des activités' },
+  documents: { src: '/images/app/shot-ticket-pesee.webp', alt: 'Ticket et documents de pesée' },
+  pilotage: { src: '/images/app/shot-dashboard.webp', alt: 'Tableau de bord opérationnel' },
 }

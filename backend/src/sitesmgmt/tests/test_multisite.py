@@ -64,7 +64,8 @@ class MultiSiteTestCase(TestCase):
             username="admin",
             email="admin@test.com",
             password="testpass123",
-            is_superuser=True
+            is_superuser=True,
+            is_staff=True,
         )
         
         # Create user-site assignments
@@ -114,15 +115,19 @@ class MySitesViewTest(MultiSiteTestCase):
         response = self.client.get(reverse('sitesmgmt:my-sites'))
         
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 2)
+        payload = response.data
+        if isinstance(payload, dict):
+            payload = payload.get('data', payload.get('results', payload))
+        self.assertIsInstance(payload, list)
+        self.assertEqual(len(payload), 2)
         
         # Check site data
-        site_codes = [site['site']['code'] for site in response.data]
+        site_codes = [site['site']['code'] for site in payload]
         self.assertIn('SITE1', site_codes)
         self.assertIn('SITE2', site_codes)
         
         # Check default site
-        default_site = next(site for site in response.data if site['is_default'])
+        default_site = next(site for site in payload if site['is_default'])
         self.assertEqual(default_site['site']['code'], 'SITE1')
     
     def test_get_my_sites_unauthenticated(self):
@@ -144,8 +149,9 @@ class SiteSwitchTest(MultiSiteTestCase):
         )
         
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data['site_code'], 'SITE2')
-        self.assertEqual(response.data['site_name'], 'Site 2')
+        payload = response.data.get('data', response.data) if isinstance(response.data, dict) else response.data
+        self.assertEqual(payload['site_code'], 'SITE2')
+        self.assertEqual(payload['site_name'], 'Site 2')
     
     def test_switch_site_invalid_code(self):
         """Test site switch with invalid site code."""
@@ -319,7 +325,7 @@ class SiteStatisticsTest(MultiSiteTestCase):
         
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         
-        data = response.data
+        data = response.data.get('data', response.data) if isinstance(response.data, dict) else response.data
         self.assertIn('site_info', data)
         self.assertIn('users_count', data)
         self.assertEqual(data['site_info']['code'], 'SITE1')

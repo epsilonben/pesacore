@@ -527,12 +527,14 @@ export const WeightCapture: React.FC<WeightCapturePropsType> = ({
       return false;
     }
 
-    const weightToCapture = {
+    const status: WeightDataType['status'] =
+      meta?.status === 'error' || meta?.status === 'unstable' ? meta.status : 'OK';
+    const weightToCapture: WeightDataType = {
       weight: roundedWeight,
       gross_weight: roundedWeight,
       unit: meta?.unit || 'kg',
       stable: true,
-      status: meta?.status || 'OK',
+      status,
       raw: meta?.raw || String(roundedWeight),
       timestamp: meta?.timestamp || new Date().toISOString(),
       device: meta?.device || 'manual',

@@ -177,21 +177,26 @@ class ActiveSiteView(generics.RetrieveAPIView):
     Endpoint: GET /api/v1/sites/active/
     """
     serializer_class = SiteSerializer
-    permission_classes = [IsAuthenticated, HasPermission('site.read')]
+    permission_classes = [IsAuthenticated]
     
     def get_object(self):
         """
         Return the active site from request context.
         """
-        return self.request.active_site
+        active_site = getattr(self.request, 'active_site', None)
+        if active_site is None:
+            from rest_framework.exceptions import NotFound
+            raise NotFound("Aucun site actif")
+        return active_site
 
 
 @api_view(['POST'])
-@permission_classes([IsAuthenticated, HasPermission('site.read')])
+@permission_classes([IsAuthenticated])
 def switch_site(request):
     """
     Switch to a different site.
     Endpoint: POST /api/v1/sites/switch/ (UC11)
+    Access is validated against the user's site assignments.
     """
     serializer = SiteSwitchSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
@@ -207,6 +212,12 @@ def switch_site(request):
         
         # Check if user has access to this site
         user_site = UserSiteAdapter.get_user_site(request.user, target_site)
+        if user_site is None:
+            return APIResponse.error(
+                message="Vous n'avez pas accès à ce site",
+                code="ACCESS_DENIED",
+                status_code=403
+            )
         
         # Log the site switch
         current_site = getattr(request, 'active_site', None)
@@ -233,12 +244,6 @@ def switch_site(request):
             message="Site introuvable ou inactif",
             code="SITE_NOT_FOUND",
             status_code=404
-        )
-    except (UserSiteAssignment.DoesNotExist, AttributeError):
-        return APIResponse.error(
-            message="Vous n'avez pas accès à ce site",
-            code="ACCESS_DENIED",
-            status_code=403
         )
 
 
@@ -321,7 +326,7 @@ def unblock_site(request, site_id):
 
 
 @api_view(['POST'])
-@permission_classes([IsAuthenticated, HasPermission('site.create')])
+@permission_classes([IsAuthenticated, IsAdminUser])
 def create_site(request):
     """
     Create a new site.
@@ -339,7 +344,7 @@ def create_site(request):
             UserSiteAdapter.create_user_site(
                 user=request.user,
                 site=site,
-                role_name='ADMIN',
+                role_name='SITE_ADMIN',
                 assigned_by=request.user
             )
             
@@ -357,7 +362,7 @@ def create_site(request):
 
 
 @api_view(['POST'])
-@permission_classes([IsAuthenticated, HasPermission('site.read')])
+@permission_classes([IsAuthenticated])
 def set_default_site(request):
     """
     Set a site as default for the current user.
@@ -380,10 +385,19 @@ def set_default_site(request):
         
         # Check if user has access to this site
         user_site = UserSiteAdapter.get_user_site(request.user, site)
-        
-        # Set as default
-        user_site.is_default = True
-        user_site.save()
+        if user_site is None:
+            return APIResponse.error(
+                message="Vous n'avez pas accès à ce site",
+                code="ACCESS_DENIED",
+                status_code=403
+            )
+
+        # Only one default site per user
+        UserSiteAssignment.objects.filter(
+            user=request.user,
+            is_default=True,
+        ).exclude(id=user_site.id).update(is_default=False)
+        UserSiteAdapter.update_user_site(user_site, is_default=True)
         
         return APIResponse.success(
             data={'site_code': site.code, 'site_name': site.name},
@@ -396,21 +410,21 @@ def set_default_site(request):
             code="SITE_NOT_FOUND",
             status_code=404
         )
-    except UserSiteAssignment.DoesNotExist:
-        return APIResponse.error(
-            message="Vous n'avez pas accès à ce site",
-            code="ACCESS_DENIED",
-            status_code=403
-        )
 
 
 @api_view(['GET'])
-@permission_classes([IsAuthenticated, HasPermission('site.read')])
+@permission_classes([IsAuthenticated])
 def site_statistics(request):
     """
     Get statistics for the active site.
     """
-    active_site = request.active_site
+    active_site = getattr(request, 'active_site', None)
+    if active_site is None:
+        return APIResponse.error(
+            message="Aucun site actif",
+            code="NO_ACTIVE_SITE",
+            status_code=400
+        )
     
     # Get basic site stats
     stats = {

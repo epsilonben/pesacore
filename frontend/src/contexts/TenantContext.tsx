@@ -10,6 +10,7 @@ interface Tenant {
   name: string;
   code: string;
   is_active: boolean;
+  is_blocked?: boolean;
 }
 
 interface TenantContextType {
@@ -65,14 +66,16 @@ export const TenantProvider: React.FC<TenantProviderProps> = ({ children }) => {
                 id: s.id,
                 code: s.code,
                 name: s.name,
+                site_type: 'STANDARD',
+                address: '',
+                is_active: true,
                 tenant: {
                   id: t.id,
                   name: t.name,
                   code: t.code,
-                  is_active: true,
                 },
                 is_default: aggregated.length === 0,
-              } as Site);
+              });
             }
           }
           mappedSites = aggregated;

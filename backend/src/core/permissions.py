@@ -346,49 +346,61 @@ class IsViewer(BaseRolePermission):
 # PERMISSIONS GRANULAIRES
 # ============================================================================
 
-class HasPermission(BaseRolePermission):
+def HasPermission(permission_code):
     """
-    Permission basée sur un code de permission spécifique.
+    Factory DRF-compatible: returns a permission *class* (callable by DRF).
+
+    Usage in views:
+        permission_classes = [IsAuthenticated, HasPermission('site.read')]
+
+    Manual check:
+        if not HasPermission('weighing.approve')().check_permission(request, view):
+            ...
     """
-    
-    def __init__(self, permission_code):
-        self.permission_code = permission_code
-    
-    def check_permission(self, request, view):
-        tenant_id = getattr(request, 'active_tenant', None)
-        site_id = getattr(request, 'active_site', None)
-        
-        return self.has_permission_code(request.user, self.permission_code, tenant_id, site_id)
+
+    class _HasPermission(BaseRolePermission):
+        def check_permission(self, request, view):
+            tenant_id = getattr(request, 'active_tenant', None)
+            site_id = getattr(request, 'active_site', None)
+            return self.has_permission_code(
+                request.user, permission_code, tenant_id, site_id
+            )
+
+    _HasPermission.__name__ = f"HasPermission_{str(permission_code).replace('.', '_')}"
+    _HasPermission.__qualname__ = _HasPermission.__name__
+    return _HasPermission
 
 
-class HasAnyPermission(BaseRolePermission):
-    """
-    Permission basée sur plusieurs codes de permission (OR logique).
-    """
-    
-    def __init__(self, permission_codes):
-        self.permission_codes = permission_codes if isinstance(permission_codes, list) else [permission_codes]
-    
-    def check_permission(self, request, view):
-        tenant_id = getattr(request, 'active_tenant', None)
-        site_id = getattr(request, 'active_site', None)
-        
-        return any(self.has_permission_code(request.user, code, tenant_id, site_id) for code in self.permission_codes)
+def HasAnyPermission(permission_codes):
+    """Factory: permission if user has any of the given codes."""
+    codes = permission_codes if isinstance(permission_codes, list) else [permission_codes]
+
+    class _HasAnyPermission(BaseRolePermission):
+        def check_permission(self, request, view):
+            tenant_id = getattr(request, 'active_tenant', None)
+            site_id = getattr(request, 'active_site', None)
+            return any(
+                self.has_permission_code(request.user, code, tenant_id, site_id)
+                for code in codes
+            )
+
+    return _HasAnyPermission
 
 
-class HasAllPermissions(BaseRolePermission):
-    """
-    Permission basée sur plusieurs codes de permission (AND logique).
-    """
-    
-    def __init__(self, permission_codes):
-        self.permission_codes = permission_codes if isinstance(permission_codes, list) else [permission_codes]
-    
-    def check_permission(self, request, view):
-        tenant_id = getattr(request, 'active_tenant', None)
-        site_id = getattr(request, 'active_site', None)
-        
-        return all(self.has_permission_code(request.user, code, tenant_id, site_id) for code in self.permission_codes)
+def HasAllPermissions(permission_codes):
+    """Factory: permission if user has all of the given codes."""
+    codes = permission_codes if isinstance(permission_codes, list) else [permission_codes]
+
+    class _HasAllPermissions(BaseRolePermission):
+        def check_permission(self, request, view):
+            tenant_id = getattr(request, 'active_tenant', None)
+            site_id = getattr(request, 'active_site', None)
+            return all(
+                self.has_permission_code(request.user, code, tenant_id, site_id)
+                for code in codes
+            )
+
+    return _HasAllPermissions
 
 
 # ============================================================================

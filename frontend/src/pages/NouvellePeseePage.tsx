@@ -9,7 +9,6 @@ import { useAutocomplete } from '@/hooks/useAutocomplete';
 import HeaderTabs from '@/components/HeaderTabs';
 import { WeighingProcess } from '@/components/modals/WeighingProcessModal';
 
-import SearchableSelect from '@/components/SearchableSelect';
 import WeighingStepper, { WeighingStep } from '@/components/WeighingStepper';
 import WeightCapture from '@/components/WeightCapture';
 import WeighingCodeDisplay from '@/components/WeighingCodeDisplay';

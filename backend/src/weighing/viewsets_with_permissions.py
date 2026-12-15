@@ -87,7 +87,7 @@ class PeseeViewSetWithPermissions(TenantScopedMixin, WeighingPermissionMixin, vi
         pesee = self.get_object()
         
         # Vérifier les permissions
-        if not HasPermission('weighing.approve').check_permission(request, self):
+        if not HasPermission('weighing.approve')().check_permission(request, self):
             return error_response("Vous n'avez pas la permission d'approuver cette pesée", status_code=403)
         
         try:
@@ -110,7 +110,7 @@ class PeseeViewSetWithPermissions(TenantScopedMixin, WeighingPermissionMixin, vi
         pesee = self.get_object()
         
         # Vérifier les permissions
-        if not HasPermission('weighing.reject').check_permission(request, self):
+        if not HasPermission('weighing.reject')().check_permission(request, self):
             return error_response("Vous n'avez pas la permission de rejeter cette pesée", status_code=403)
         
         try:

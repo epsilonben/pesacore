@@ -30,6 +30,7 @@ export interface Tenant {
   name: string;
   code: string;
   is_active: boolean;
+  is_blocked?: boolean;
 }
 
 export interface SiteSwitchResponse {

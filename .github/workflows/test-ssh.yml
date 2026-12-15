@@ -1,0 +1,48 @@
+name: Test SSH PESACORE
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-ssh:
+    name: Vérification du serveur PESACORE
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Test de connexion SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ vars.PRODUCTION_HOST }}
+          username: ${{ vars.PRODUCTION_USER }}
+          port: ${{ vars.PRODUCTION_PORT }}
+          key: ${{ secrets.PRODUCTION_SSH_KEY }}
+          passphrase: ${{ secrets.PRODUCTION_SSH_PASSPHRASE }}
+          fingerprint: ${{ vars.PRODUCTION_FINGERPRINT }}
+
+          script: |
+            set -eu
+
+            echo "=== CONNEXION SSH ==="
+            whoami
+            hostname
+
+            echo "=== DOCKER ==="
+            docker --version
+            docker compose version
+            docker info > /dev/null
+
+            echo "=== PESACORE ==="
+            cd "${{ vars.PRODUCTION_PATH }}"
+            pwd
+
+            test -r .env.production
+            echo "Fichier environnement accessible"
+
+            test -r docker-compose.prod.yml
+            echo "Fichier Compose accessible"
+
+            echo "=== TEST SSH REUSSI ==="
