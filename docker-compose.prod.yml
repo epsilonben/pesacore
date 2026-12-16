@@ -1,44 +1,17 @@
-# Production stack — PESACORE
-# Domains:
-#   pesacore.ci       → website
-#   app.pesacore.ci    → frontend (app métier)
-#   api.pesacore.ci    → backend Django
-#
-# Usage:
-#   cp .env.production.example .env.production
-#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+
+# PESACORE - Production
+# Images construites par GitHub Actions et publiées sur GHCR.
+# Reverse proxy HTTPS assuré par Nginx sur l'hôte.
 
 name: pesacore-prod
 
 services:
-  proxy:
-    image: nginx:1.27-alpine
-    container_name: pesacore-proxy
-    ports:
-      - "${HTTP_PORT:-80}:80"
-    volumes:
-      - ./nginx/prod.conf:/etc/nginx/nginx.conf:ro
-    depends_on:
-      website:
-        condition: service_healthy
-      app:
-        condition: service_healthy
-      api:
-        condition: service_healthy
-    networks:
-      - pesacore
-    restart: unless-stopped
 
   website:
-    image: ${REGISTRY:-ghcr.io}/${IMAGE_OWNER:-pesacore}/pesacore-website:${IMAGE_TAG:-latest}
-    build:
-      context: ./website
-      dockerfile: Dockerfile
-      args:
-        VITE_SITE_URL: ${VITE_SITE_URL:-https://pesacore.ci}
-        VITE_APP_URL: ${VITE_APP_URL:-https://app.pesacore.ci}
-        VITE_API_URL: ${VITE_API_URL:-https://api.pesacore.ci/api/v1}
+    image: ${REGISTRY:-ghcr.io}/${IMAGE_OWNER:?IMAGE_OWNER required}/pesacore-website:${IMAGE_TAG:?IMAGE_TAG required}
     container_name: pesacore-website
+    ports:
+      - "127.0.0.1:8087:80"
     networks:
       - pesacore
     restart: unless-stopped
@@ -50,16 +23,10 @@ services:
       start_period: 20s
 
   app:
-    image: ${REGISTRY:-ghcr.io}/${IMAGE_OWNER:-pesacore}/pesacore-app:${IMAGE_TAG:-latest}
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile.prod
-      args:
-        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-https://api.pesacore.ci/api/v1}
-        VITE_WS_URL: ${VITE_WS_URL:-wss://api.pesacore.ci/ws}
-        VITE_APP_NAME: ${VITE_APP_NAME:-PESACORE}
-        VITE_DEBUG: "false"
+    image: ${REGISTRY:-ghcr.io}/${IMAGE_OWNER:?IMAGE_OWNER required}/pesacore-app:${IMAGE_TAG:?IMAGE_TAG required}
     container_name: pesacore-app
+    ports:
+      - "127.0.0.1:8089:80"
     networks:
       - pesacore
     restart: unless-stopped
@@ -71,33 +38,35 @@ services:
       start_period: 20s
 
   api:
-    image: ${REGISTRY:-ghcr.io}/${IMAGE_OWNER:-pesacore}/pesacore-api:${IMAGE_TAG:-latest}
-    build:
-      context: ./backend
-      dockerfile: docker/web/Dockerfile
+    image: ${REGISTRY:-ghcr.io}/${IMAGE_OWNER:?IMAGE_OWNER required}/pesacore-api:${IMAGE_TAG:?IMAGE_TAG required}
     container_name: pesacore-api
     env_file:
-      - ${API_ENV_FILE:-.env.production}
+      - .env.production
     environment:
       DJANGO_SETTINGS_MODULE: core.settings.prod
       PYTHONPATH: /app/src
       POSTGRES_HOST: postgres
       POSTGRES_PORT: "5432"
-      POSTGRES_DB: ${POSTGRES_DB:-pesacore}
-      POSTGRES_USER: ${POSTGRES_USER:-pesacore}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB required}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER required}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD required}
-      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-api.pesacore.ci,localhost}
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://pesacore.ci,https://www.pesacore.ci,https://app.pesacore.ci}
-      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-https://pesacore.ci,https://www.pesacore.ci,https://app.pesacore.ci}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-api.pesacore.ci,localhost,127.0.0.1}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS}
       FRONTEND_URL: ${FRONTEND_URL:-https://app.pesacore.ci}
-      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "127.0.0.1:8090:8000"
     volumes:
       - api_media:/app/media
       - api_static:/app/staticfiles
       - api_logs:/app/logs
-    command: >
-      sh -c "python manage.py collectstatic --noinput &&
-             gunicorn core.wsgi:application --bind 0.0.0.0:8000 --workers ${GUNICORN_WORKERS:-3} --timeout 120"
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        python manage.py collectstatic --noinput
+        exec gunicorn core.wsgi:application --bind 0.0.0.0:8000 --workers ${GUNICORN_WORKERS:-3} --timeout 120 --access-logfile - --error-logfile -
     depends_on:
       postgres:
         condition: service_healthy
@@ -107,8 +76,17 @@ services:
       - pesacore
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/health/"]
-      interval: 30s
+      test:
+        - CMD-SHELL
+        - >-
+          curl -sS --max-time 8
+          -H 'Host: api.pesacore.ci'
+          -H 'X-Forwarded-Proto: https'
+          -o /dev/null
+          -w '%{http_code}'
+          http://127.0.0.1:8000/health/
+          | grep -qx '200'
+      interval: 15s
       timeout: 10s
       retries: 5
       start_period: 60s
@@ -117,8 +95,8 @@ services:
     image: postgres:16-alpine
     container_name: pesacore-postgres
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-pesacore}
-      POSTGRES_USER: ${POSTGRES_USER:-pesacore}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB required}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER required}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD required}
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -156,3 +134,4 @@ volumes:
 networks:
   pesacore:
     driver: bridge
+
