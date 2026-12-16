@@ -11,9 +11,9 @@ import {
   LayoutDashboard,
   CheckCircle2,
   ChevronDown,
-  type LucideIcon,
 } from 'lucide-react'
-import { AppPreview } from '@/components/illustrations/AppPreview'
+import { FEATURE_IMAGES } from '@/components/illustrations/AppPreview'
+import { WeighingHeroVisual } from '@/components/illustrations/WeighingHeroVisual'
 import { MediaFrame } from '@/components/illustrations/MediaFrame'
 import { Button } from '@/components/ui/Button'
 import { Reveal } from '@/components/ui/Reveal'
@@ -24,138 +24,102 @@ import { cn } from '@/lib/cn'
 
 const DOMAIN_ICONS = [Scale, Package, Route, Warehouse, ArrowLeftRight, Ship, FolderOpen, LayoutDashboard]
 
-const ZOOM_ICONS = [Scale, Package, Warehouse, ArrowLeftRight, Ship, FolderOpen, LayoutDashboard]
+const ZOOM_IMAGES = [
+  FEATURE_IMAGES.tracabilite.src,
+  FEATURE_IMAGES.lots.src,
+  FEATURE_IMAGES.stocks.src,
+  FEATURE_IMAGES.transferts.src,
+  '/images/metier/cacao-sechage.jpg',
+  FEATURE_IMAGES.documents.src,
+  FEATURE_IMAGES.pilotage.src,
+]
 
-/** Captures UI uniques — une seule utilisation sur l’accueil (cartes domaines). */
-const DOMAIN_SHOT_VISUALS: Record<
-  string,
-  { src: string; gradient: string; accent: string; tilt: string }
-> = {
+/** Photos métier des cartes domaines — scènes de pesée, lots, magasin et sorties. */
+const DOMAIN_PHOTO_VISUALS: Record<string, { src: string; overlay: string; position: string }> = {
+  pesees: {
+    src: '/images/login-bg-weighbridge.png',
+    overlay: 'from-[#102A43]/28 via-transparent to-[#13B8A6]/16',
+    position: 'object-[center_72%]',
+  },
   lots: {
-    src: '/images/app/shot-historique.webp',
-    gradient: 'from-[#0B3A4A] via-[#127A6E] to-[#13B8A6]',
-    accent: 'bg-teal-300/30',
-    tilt: '-rotate-2 group-hover:rotate-0',
+    src: '/images/lots-warehouse.jpg',
+    overlay: 'from-[#102A43]/28 via-transparent to-[#13B8A6]/16',
+    position: 'object-[78%_40%]',
   },
   tracabilite: {
-    src: '/images/app/shot-pesee.webp',
-    gradient: 'from-[#102A43] via-[#0E5C55] to-[#2DD4BF]',
-    accent: 'bg-emerald-300/25',
-    tilt: 'rotate-1 group-hover:rotate-0',
+    src: '/images/metier/tracabilite-cacao.jpg',
+    overlay: 'from-[#102A43]/22 via-transparent to-[#13B8A6]/14',
+    position: 'object-[center_42%]',
   },
   stocks: {
-    src: '/images/app/shot-stocks.webp',
-    gradient: 'from-[#134E4A] via-[#0F766E] to-[#5EEAD4]',
-    accent: 'bg-cyan-200/30',
-    tilt: '-rotate-1 group-hover:rotate-0',
+    src: '/images/stocks-magasin.jpg',
+    overlay: 'from-[#102A43]/36 via-transparent to-[#13B8A6]/18',
+    position: 'object-[center_45%]',
   },
   transferts: {
-    src: '/images/app/shot-mouvements.webp',
-    gradient: 'from-[#1A2F4A] via-[#0F766E] to-[#E9A23B]',
-    accent: 'bg-amber-300/25',
-    tilt: 'rotate-2 group-hover:rotate-0',
-  },
-  documents: {
-    src: '/images/app/shot-ticket-pesee.webp',
-    gradient: 'from-[#1E293B] via-[#334155] to-[#13B8A6]',
-    accent: 'bg-white/20',
-    tilt: 'rotate-1 group-hover:rotate-0',
-  },
-  pilotage: {
-    src: '/images/app/shot-dashboard.webp',
-    gradient: 'from-[#102A43] via-[#1B4D5C] to-[#13B8A6]',
-    accent: 'bg-sky-300/25',
-    tilt: '-rotate-1 group-hover:rotate-0',
-  },
-}
-
-/** Photos métier uniques pour les domaines sans capture. */
-const DOMAIN_PHOTO_VISUALS: Record<string, { src: string; overlay: string }> = {
-  pesees: {
-    src: '/images/pesee-console.jpg',
-    overlay: 'from-[#102A43]/55 via-transparent to-[#13B8A6]/35',
+    src: '/images/metier/quai-camion.jpg',
+    overlay: 'from-[#102A43]/24 via-transparent to-[#13B8A6]/14',
+    position: 'object-[center_38%]',
   },
   ventes: {
     src: '/images/export-port.jpg',
-    overlay: 'from-[#102A43]/50 via-transparent to-[#E9A23B]/30',
+    overlay: 'from-[#102A43]/38 via-transparent to-[#E9A23B]/24',
+    position: 'object-[center_58%]',
   },
-}
-
-const ZOOM_GRADIENTS = [
-  'from-[#0B3A4A] to-[#13B8A6]',
-  'from-[#102A43] to-[#0F766E]',
-  'from-[#134E4A] to-[#2DD4BF]',
-  'from-[#1A2F4A] to-[#E9A23B]',
-  'from-[#0F766E] to-[#102A43]',
-  'from-[#1E293B] to-[#13B8A6]',
-  'from-[#102A43] to-[#5EEAD4]',
-]
-
-function DomainShotVisual({
-  src,
-  alt,
-  gradient,
-  accent,
-  tilt,
-  contain,
-}: {
-  src: string
-  alt: string
-  gradient: string
-  accent: string
-  tilt: string
-  contain?: boolean
-}) {
-  return (
-    <div className={`relative h-44 overflow-hidden bg-gradient-to-br ${gradient} sm:h-48`}>
-      <div className={`pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full ${accent} blur-2xl`} />
-      <div className="pointer-events-none absolute -bottom-12 -left-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.18),transparent_55%)]" />
-      <div
-        className={`absolute inset-x-3 top-5 bottom-0 origin-bottom transition duration-500 ease-out ${tilt} group-hover:-translate-y-1`}
-      >
-        <div className="h-full overflow-hidden rounded-t-lg border border-white/35 bg-white/95 shadow-[0_18px_40px_rgba(16,42,67,0.35)] ring-1 ring-black/5">
-          <div className="flex items-center gap-1.5 border-b border-core-navy/5 bg-[#F3F6F5] px-2.5 py-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#FF5F57]" />
-            <span className="h-1.5 w-1.5 rounded-full bg-[#FEBC2E]" />
-            <span className="h-1.5 w-1.5 rounded-full bg-[#28C840]" />
-            <span className="ml-2 h-1.5 flex-1 rounded-full bg-core-navy/8" />
-          </div>
-          <img
-            src={src}
-            alt={alt}
-            loading="lazy"
-            className={cn(
-              'h-[calc(100%-1.25rem)] w-full',
-              contain ? 'object-contain bg-[#EEF1F7] p-1' : 'object-cover object-top',
-            )}
-          />
-        </div>
-      </div>
-    </div>
-  )
+  documents: {
+    src: '/images/metier/documents-clipboard.jpg',
+    overlay: 'from-[#102A43]/22 via-transparent to-[#13B8A6]/14',
+    position: 'object-[center_45%]',
+  },
+  pilotage: {
+    src: '/images/pilotage-bureau.jpg',
+    overlay: 'from-[#102A43]/34 via-transparent to-[#13B8A6]/18',
+    position: 'object-[28%_58%]',
+  },
 }
 
 export function HeroSection() {
   const { t } = useI18n()
   return (
-    <section className="relative w-full overflow-hidden bg-light-mist">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(19,184,166,0.22),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(16,42,67,0.1),transparent_50%)]" />
-      <div className="container-site relative grid items-start gap-8 pt-5 pb-14 sm:gap-10 sm:pt-6 sm:pb-20 lg:grid-cols-2 lg:gap-10 lg:pt-6 lg:pb-24 xl:gap-12">
+    <section className="relative w-full overflow-hidden bg-core-navy text-white">
+      <img
+        src="/images/hero-weighbridge.jpg"
+        alt=""
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#071827]/95 via-[#102A43]/88 to-[#102A43]/58" />
+      <div className="container-site relative grid items-center gap-12 pt-5 pb-12 sm:pt-6 sm:pb-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:pt-6 lg:pb-16">
         <div className="min-w-0">
-          <h1 className="font-display text-[2.4rem] font-semibold tracking-tight text-core-navy sm:text-5xl md:text-[3.25rem] lg:text-[3.75rem] lg:leading-[1.06]">
+          <h1 className="font-display text-[2.15rem] font-semibold tracking-tight sm:text-5xl lg:text-[3.4rem] lg:leading-[1.06]">
             {t.home.heroTitle}
           </h1>
-          <p className="prose-muted mt-4 max-w-xl text-lg sm:mt-5 sm:text-xl">{t.home.heroBody}</p>
-          <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-white/78 sm:mt-5 sm:text-lg">
+            {t.home.heroBody}
+          </p>
+          <ol className="mt-6 flex flex-wrap gap-2">
+            {t.home.heroJourney.map((step, index) => (
+              <li
+                key={step}
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white"
+              >
+                <span className="text-signal-teal">{String(index + 1).padStart(2, '0')}</span>
+                {step}
+              </li>
+            ))}
+          </ol>
+          <div className="mt-7 flex flex-wrap gap-3">
             <Button to="/plateforme">{t.common.discoverPlatform}</Button>
-            <Button variant="secondary" to="/demander-un-acces">
+            <Button
+              variant="secondary"
+              to="/demander-un-acces"
+              className="border-white/25 bg-white/10 text-white hover:bg-white/15"
+            >
               {t.common.requestAccess}
             </Button>
           </div>
         </div>
-        <Reveal className="min-w-0 px-2 pt-2 sm:px-4 sm:pt-4 lg:px-6 lg:pt-12">
-          <AppPreview />
+        <Reveal className="min-w-0 pb-8 sm:pb-10">
+          <WeighingHeroVisual />
         </Reveal>
       </div>
     </section>
@@ -200,32 +164,23 @@ export function DomainsSection() {
         <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
           {t.domains.map((domain, i) => {
             const Icon = DOMAIN_ICONS[i]
-            const shot = DOMAIN_SHOT_VISUALS[domain.slug]
             const photo = DOMAIN_PHOTO_VISUALS[domain.slug]
             return (
               <Reveal key={domain.slug} delayMs={(i % 4) * 40}>
                 <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-core-navy/8 bg-white shadow-[0_8px_30px_rgba(16,42,67,0.04)] transition duration-300 hover:-translate-y-1 hover:border-signal-teal/25 hover:shadow-[0_18px_40px_rgba(16,42,67,0.1)]">
-                  {shot ? (
-                    <DomainShotVisual
-                      src={shot.src}
-                      alt={domain.title}
-                      gradient={shot.gradient}
-                      accent={shot.accent}
-                      tilt={shot.tilt}
-                      contain={domain.slug === 'documents'}
-                    />
-                  ) : (
-                    photo && (
-                      <div className="relative h-36 overflow-hidden sm:h-40">
-                        <img
-                          src={photo.src}
-                          alt={domain.title}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
-                        />
-                        <div className={`absolute inset-0 bg-gradient-to-br ${photo.overlay}`} />
-                      </div>
-                    )
+                  {photo && (
+                    <div className="relative h-28 overflow-hidden sm:h-32">
+                      <img
+                        src={photo.src}
+                        alt={domain.title}
+                        loading="lazy"
+                        className={cn(
+                          'h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]',
+                          photo.position,
+                        )}
+                      />
+                      <div className={`absolute inset-0 bg-gradient-to-br ${photo.overlay}`} />
+                    </div>
                   )}
                   <div className="flex flex-1 flex-col p-5">
                     <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-teal-50 to-teal-100/80 text-signal-teal ring-1 ring-signal-teal/10">
@@ -280,14 +235,17 @@ export function ProcessSection() {
             </div>
           </div>
           <div className="relative flex items-center justify-center py-4 sm:py-6">
-            <figure className="w-full max-w-xl -rotate-3 overflow-hidden rounded-md border border-core-navy/10">
+            <figure className="w-full max-w-xl overflow-hidden rounded-md border border-core-navy/10 bg-white shadow-soft">
               <img
-                src="/images/hero-weighbridge.jpg"
-                alt=""
+                src="/images/pesee-console.jpg"
+                alt={t.home.processCaption}
                 loading="lazy"
                 decoding="async"
-                className="aspect-[4/3] w-full object-cover sm:aspect-[5/4] lg:aspect-[4/5] xl:aspect-[4/3]"
+                className="aspect-[4/3] w-full object-cover"
               />
+              <figcaption className="px-4 py-3 text-sm font-medium text-core-navy">
+                {t.home.processCaption}
+              </figcaption>
             </figure>
           </div>
         </div>
@@ -353,7 +311,6 @@ export function FeaturesZoomSection() {
           </div>
           <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur sm:p-8">
             {t.featuresZoom.map((f, i) => {
-              const Icon = ZOOM_ICONS[i] as LucideIcon
               if (i !== active) return null
               return (
                 <div
@@ -361,17 +318,22 @@ export function FeaturesZoomSection() {
                   className="grid animate-[fadeIn_0.4s_ease-out] items-center gap-8 md:grid-cols-2"
                 >
                   <div>
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-signal-teal/20 text-signal-teal ring-1 ring-signal-teal/30">
-                      <Icon className="h-6 w-6" />
-                    </div>
-                    <h3 className="mt-5 text-2xl font-semibold">{f.title}</h3>
+                    <h3 className="text-2xl font-semibold">{f.title}</h3>
                     <p className="mt-3 text-sm leading-relaxed text-white/70 sm:text-base">{f.body}</p>
                   </div>
-                  <div
-                    className={`relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br ${ZOOM_GRADIENTS[i]}`}
-                  >
-                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.25),transparent_50%)]" />
-                    <Icon className="relative h-20 w-20 text-white/90 drop-shadow-lg" strokeWidth={1.25} />
+                  <div className="overflow-hidden rounded-xl border border-white/10 bg-white">
+                    <img
+                      src={ZOOM_IMAGES[i]}
+                      alt={f.title}
+                      className={cn(
+                        'aspect-[16/10] w-full',
+                        ZOOM_IMAGES[i].includes('shot-ticket')
+                          ? 'object-contain bg-[#EEF1F7]'
+                          : ZOOM_IMAGES[i].includes('shot-pesee')
+                            ? 'object-cover object-bottom'
+                            : 'object-cover object-top',
+                      )}
+                    />
                   </div>
                 </div>
               )
@@ -381,21 +343,27 @@ export function FeaturesZoomSection() {
 
         <div className="mt-10 lg:hidden">
           <SlideCarousel label={t.home.featuresZoomTitle} autoMs={6000} className="[&>div:last-child_button]:bg-white/30 [&>div:last-child_button[aria-current=true]]:bg-signal-teal">
-            {t.featuresZoom.map((f, i) => {
-              const Icon = ZOOM_ICONS[i] as LucideIcon
-              return (
-                <div
-                  key={f.title}
-                  className="mx-1 overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur"
-                >
-                  <div className={`mb-5 flex aspect-[16/10] items-center justify-center rounded-xl bg-gradient-to-br ${ZOOM_GRADIENTS[i]}`}>
-                    <Icon className="h-16 w-16 text-white/90" strokeWidth={1.25} />
-                  </div>
-                  <h3 className="text-xl font-semibold">{f.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-white/70">{f.body}</p>
-                </div>
-              )
-            })}
+            {t.featuresZoom.map((f, i) => (
+              <div
+                key={f.title}
+                className="mx-1 overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur"
+              >
+                <img
+                  src={ZOOM_IMAGES[i]}
+                  alt={f.title}
+                  className={cn(
+                    'mb-5 aspect-[16/10] w-full rounded-xl',
+                    ZOOM_IMAGES[i].includes('shot-ticket')
+                      ? 'object-contain bg-[#EEF1F7]'
+                      : ZOOM_IMAGES[i].includes('shot-pesee')
+                        ? 'object-cover object-bottom'
+                        : 'object-cover object-top',
+                  )}
+                />
+                <h3 className="text-xl font-semibold">{f.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-white/70">{f.body}</p>
+              </div>
+            ))}
           </SlideCarousel>
         </div>
       </div>
@@ -412,7 +380,7 @@ export function OrganizationSection() {
         <div className="relative">
           <div className="absolute -inset-3 rounded-2xl bg-gradient-to-tr from-signal-teal/20 to-transparent blur-sm" />
           <MediaFrame
-            src="/images/lots-warehouse.jpg"
+            src="/images/metier/organisation-entrepot.jpg"
             alt=""
             className="relative"
             imgClassName="aspect-[4/3] object-cover"
@@ -440,11 +408,11 @@ export function OrganizationSection() {
 export function SectorsSection() {
   const { t } = useI18n()
   const visuals = [
-    { img: '/images/lots-warehouse.jpg', gradient: 'from-core-navy/70 via-core-navy/25 to-transparent' },
-    { img: '/images/hero-weighbridge.jpg', gradient: 'from-core-navy/70 via-core-navy/25 to-transparent' },
-    { img: '/images/pesee-console.jpg', gradient: 'from-core-navy/70 via-core-navy/25 to-transparent' },
-    { img: '/images/export-port.jpg', gradient: 'from-core-navy/70 via-core-navy/25 to-transparent' },
-    { img: '/images/stocks-magasin.jpg', gradient: 'from-core-navy/70 via-core-navy/25 to-transparent' },
+    { img: '/images/metier/secteur-agricole.jpg', gradient: 'from-core-navy/70 via-core-navy/25 to-transparent' },
+    { img: '/images/metier/secteur-collecte.jpg', gradient: 'from-core-navy/70 via-core-navy/25 to-transparent' },
+    { img: '/images/metier/secteur-cacao.jpg', gradient: 'from-core-navy/70 via-core-navy/25 to-transparent' },
+    { img: '/images/metier/anacarde.jpg', gradient: 'from-core-navy/70 via-core-navy/25 to-transparent' },
+    { img: '/images/metier/secteur-entrepots.jpg', gradient: 'from-core-navy/70 via-core-navy/25 to-transparent' },
   ]
 
   return (
@@ -470,7 +438,10 @@ export function SectorsSection() {
                         src={visual.img}
                         alt=""
                         loading="lazy"
-                        className="absolute inset-0 h-full w-full object-cover"
+                        className={cn(
+                          'absolute inset-0 h-full w-full object-cover',
+                          visual.img.includes('secteur-agricole') && 'object-[center_28%]',
+                        )}
                       />
                       <div className={`absolute inset-0 bg-gradient-to-t ${visual.gradient}`} />
                       <div className="absolute bottom-4 left-5 right-5">

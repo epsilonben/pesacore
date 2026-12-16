@@ -2,6 +2,7 @@ import { Seo } from '@/components/ui/Seo'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { Button } from '@/components/ui/Button'
 import { FEATURE_IMAGES } from '@/components/illustrations/AppPreview'
+import { PageHero } from '@/components/layout/PageHero'
 import { useI18n } from '@/i18n/LanguageContext'
 
 const DETAILS_FR: Record<string, string[]> = {
@@ -98,19 +99,13 @@ export function FeaturesPage() {
   return (
     <>
       <Seo title={p.title} description={p.seoDesc} path="/fonctionnalites" />
-      <section className="w-full bg-light-mist section-pad">
-        <div className="container-site grid items-center gap-8 lg:grid-cols-2">
-          <div>
-            <h1 className="heading-display">{p.h1}</h1>
-            <p className="prose-muted mt-5 max-w-2xl">{p.intro}</p>
-          </div>
-          <img
-            src="/images/pesee-console.jpg"
-            alt=""
-            className="aspect-[16/10] w-full rounded-md object-cover shadow-soft"
-          />
-        </div>
-      </section>
+      <PageHero
+        eyebrow={p.eyebrow}
+        title={p.h1}
+        intro={p.intro}
+        image="/images/hero-weighbridge.jpg"
+        imageAlt={p.h1}
+      />
 
       <section className="w-full section-pad">
         <div className="container-site space-y-16">

@@ -1,5 +1,6 @@
 import { Seo } from '@/components/ui/Seo'
 import { Button } from '@/components/ui/Button'
+import { PageHero } from '@/components/layout/PageHero'
 import { useI18n } from '@/i18n/LanguageContext'
 
 export function AboutPage() {
@@ -9,24 +10,18 @@ export function AboutPage() {
   return (
     <>
       <Seo title={p.title} description={p.seoDesc} path="/a-propos" />
-      <section className="w-full bg-light-mist section-pad">
-        <div className="container-site grid items-center gap-8 lg:grid-cols-2">
-          <div>
-            <h1 className="heading-display">{p.h1}</h1>
-            <p className="prose-muted mt-5">{p.intro}</p>
-          </div>
-          <img
-            src="/images/pilotage-bureau.jpg"
-            alt=""
-            className="aspect-[16/10] w-full rounded-md object-cover shadow-soft"
-          />
-        </div>
-      </section>
+      <PageHero
+        eyebrow={p.eyebrow}
+        title={p.h1}
+        intro={p.intro}
+        image="/images/hero-weighbridge.jpg"
+        imageAlt={p.h1}
+      />
 
       <section className="w-full section-pad">
         <div className="container-site grid gap-6 md:grid-cols-3">
           {[
-            { title: p.vision, d: p.visionBody, img: '/images/hero-weighbridge.jpg' },
+            { title: p.vision, d: p.visionBody, img: '/images/login-bg-weighbridge.png' },
             { title: p.positioning, d: p.positioningBody, img: '/images/stocks-magasin.jpg' },
             { title: p.approach, d: p.approachBody, img: '/images/lots-warehouse.jpg' },
           ].map((b) => (

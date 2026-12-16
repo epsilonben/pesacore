@@ -59,10 +59,11 @@ export function ContactPage() {
       <section className="w-full bg-light-mist section-pad">
         <div className="container-site grid gap-10 lg:grid-cols-2 xl:gap-14">
           <div>
-            <h1 className="heading-display">{c.h1}</h1>
+            <p className="eyebrow">{c.eyebrow}</p>
+            <h1 className="heading-display mt-3">{c.h1}</h1>
             <p className="prose-muted mt-4">{c.intro}</p>
             <img
-              src="/images/pilotage-bureau.jpg"
+              src="/images/pesee-console.jpg"
               alt=""
               className="mt-6 aspect-[16/10] w-full rounded-md object-cover shadow-soft"
             />

@@ -24,7 +24,7 @@ export const fr = {
   },
   footer: {
     blurb:
-      'Plateforme professionnelle pour la gestion des pesées, la traçabilité des lots, les stocks et les opérations commerciales.',
+      'Application de pesée sur pont-bascule et de traçabilité des lots, des stocks et des sorties produit.',
     product: 'Plateforme',
     resources: 'Ressources',
     company: 'Entreprise',
@@ -60,28 +60,48 @@ export const fr = {
     heroTitle: 'Maîtrisez vos opérations. Assurez la traçabilité de vos produits.',
     heroBody:
       'PESACORE centralise vos opérations de pesée, la gestion de vos lots, le suivi de vos stocks et vos opérations commerciales dans une plateforme unique. Gardez une vision claire de vos activités, de la réception des produits jusqu’à leur vente ou leur exportation.',
-    problemsTitle: 'Une meilleure visibilité sur chaque étape de vos opérations.',
+    heroJourney: ['Réception', 'Pesée', 'Lot', 'Magasin', 'Sortie'],
+    heroVisual: {
+      bridgeAlt: 'Camion sur un pont-bascule, devant un magasin de sacs',
+      ticketLabel: 'Ticket de pesée',
+      sampleNote: 'Exemple',
+      lotLabel: 'Lot',
+      lotValue: 'CAG-0142',
+      productLabel: 'Produit',
+      productValue: 'Cacao fèves',
+      bridgeLabel: 'Pont',
+      bridgeValue: 'Pont principal',
+      gross: 'Brut',
+      tare: 'Tare',
+      net: 'Net',
+      grossValue: '28 440 kg',
+      tareValue: '12 180 kg',
+      netValue: '16 260 kg',
+      status: 'Pesée validée',
+    },
+    problemsTitle: 'La pesée et la traçabilité doivent rester lisibles à chaque étape.',
     problemsDesc:
-      'Les difficultés opérationnelles courantes trouvent une réponse structurée dans PESACORE.',
-    domainsTitle: 'Une plateforme pour piloter l’ensemble de votre chaîne opérationnelle.',
+      'Un poids sans lot, un lot sans magasin ou une sortie sans justificatif rendent le produit difficile à suivre. PESACORE relie ces informations.',
+    domainsTitle: 'Peser, identifier le lot, suivre le produit.',
     processTitle: 'De la pesée à l’expédition, gardez le contrôle.',
     processDesc:
-      'PESACORE accompagne un processus opérationnel cohérent, au-delà du simple enregistrement des pesées.',
-    featuresZoomTitle: 'Zoom sur les capacités de la plateforme',
-    orgTitle: 'Une plateforme adaptée à votre organisation.',
+      'Du camion sur la bascule jusqu’à la sortie, chaque poids reste rattaché au lot, au produit et au magasin.',
+    processCaption: 'Indicateur de pesée : le poids capturé avant d’établir le ticket.',
+    featuresZoomTitle: 'La pesée, le lot et la sortie, vus dans l’application',
+    orgTitle: 'Sites, magasins et parcours de pesée, selon votre organisation.',
     orgDesc:
-      'Configurez sites, magasins, parcours et permissions pour coller à vos processus métier.',
-    sectorsTitle: 'Une solution pour plusieurs activités.',
+      'Configurez sites, magasins, parcours et permissions pour coller à vos processus de pesée et de traçabilité.',
+    sectorsTitle: 'Des filières où le poids et le lot comptent.',
     sectorsDesc:
-      'PESACORE s’adapte aux contextes où la pesée, le stock et la traçabilité sont structurants.',
-    benefitsTitle: 'Pourquoi choisir PESACORE ?',
-    ctaTitle: 'Découvrez comment PESACORE peut accompagner votre activité.',
+      'PESACORE s’adapte aux contextes où la pesée, le stock et la traçabilité produit sont structurants.',
+    benefitsTitle: 'Ce que la pesée et la traçabilité rendent visible',
+    ctaTitle: 'Voyez PESACORE sur vos pesées et vos lots.',
     ctaBody:
-      'Chaque organisation possède ses propres processus et contraintes opérationnelles. Présentez-nous votre activité et vos besoins afin que notre équipe puisse vous orienter vers une solution adaptée.',
+      'Présentez votre pont-bascule, vos produits et votre façon de suivre les lots. L’équipe vous montre comment la traçabilité s’organise dans votre activité.',
     faqTitle: 'Questions fréquentes',
-    seoTitle: 'PESACORE | Maîtrisez vos opérations',
+    seoTitle: 'PESACORE | Pesée et traçabilité des produits',
     seoDesc:
-      'Plateforme professionnelle de pesée, traçabilité des lots, stocks et opérations commerciales.',
+      'Application de pesée sur pont-bascule et de traçabilité des lots, des stocks et des sorties produit.',
   },
   problems: [
     {
@@ -276,10 +296,11 @@ export const fr = {
     platform: {
       title: 'La plateforme',
       seoDesc:
-        'Découvrez l’environnement PESACORE : organisation, principes et composantes de la solution.',
-      h1: 'Un environnement professionnel pour piloter vos opérations.',
+        'PESACORE, plateforme de pesée sur pont-bascule et de traçabilité des lots, stocks et sorties produit.',
+      eyebrow: 'Pesée · Lots · Traçabilité',
+      h1: 'La plateforme de pesée et de traçabilité des produits.',
       intro:
-        'PESACORE regroupe dans un même espace les opérations de pesée, la gestion des lots, le suivi des stocks, les mouvements et les dossiers de vente ou d’exportation. L’objectif : offrir une traçabilité continue et une vision claire à chaque étape.',
+        'PESACORE relie le ticket de pesée au lot, au magasin et à la sortie. Brut, tare, net, stocks, mouvements et dossiers d’exportation restent consultables dans le même espace.',
       principlesTitle: 'Principes de conception',
       principlesDesc:
         'Une plateforme structurée autour de la précision opérationnelle, de la traçabilité et de la configuration.',
@@ -295,17 +316,19 @@ export const fr = {
       title: 'Fonctionnalités',
       seoDesc:
         'Modules PESACORE : pesées, lots, traçabilité, stocks, transferts, ventes, documents et pilotage.',
-      h1: 'Des modules conçus pour la réalité opérationnelle.',
+      eyebrow: 'Du pont-bascule à la sortie',
+      h1: 'Les modules pour peser, suivre les lots et tracer les produits.',
       intro:
-        'Chaque domaine couvre un pan concret de votre chaîne : de la pesée à l’exportation, en passant par les stocks et la documentation.',
+        'Chaque module couvre une étape concrète : capture du poids, identification du lot, stock en magasin, transfert, puis vente ou exportation.',
     },
     sectors: {
       title: 'Secteurs d’activité',
       seoDesc:
         'PESACORE s’adapte aux filières agricoles, au négoce et aux entrepôts nécessitant pesée et traçabilité.',
-      h1: 'Des contextes métier où la traçabilité compte.',
+      eyebrow: 'Filières agricoles, négoce, magasins',
+      h1: 'Des filières où le poids et le lot doivent rester traçables.',
       intro:
-        'PESACORE n’impose pas un métier unique : la plateforme s’adapte aux organisations qui doivent suivre pesées, lots, stocks et sorties. Les fonctionnalités spécialisées évoluent selon les besoins validés.',
+        'PESACORE s’adresse aux organisations qui pèsent des produits, identifient des lots et doivent prouver leur parcours jusqu’au stock, à la vente ou à l’exportation.',
       stakes: 'Enjeux',
       processes: 'Processus',
       features: 'Fonctionnalités',
@@ -316,9 +339,10 @@ export const fr = {
     how: {
       title: 'Comment ça marche',
       seoDesc: 'Parcours métier PESACORE : de la création des lots à la traçabilité des sorties.',
-      h1: 'Un parcours métier continu, de la pesée à l’expédition.',
+      eyebrow: 'Pont-bascule, lot, magasin, sortie',
+      h1: 'Du camion sur la bascule jusqu’à la sortie du lot.',
       intro:
-        'PESACORE structure vos opérations pour qu’elles restent lisibles, traçables et actionnables à chaque étape.',
+        'Chaque pesée produit un poids et un ticket. PESACORE rattache ce ticket au lot, puis suit le produit en magasin, en transfert et à la sortie.',
       storiesTitle: 'Parcours illustrés',
       discuss: 'Discuter de votre parcours',
     },
@@ -326,9 +350,10 @@ export const fr = {
       title: 'Ressources',
       seoDesc:
         'FAQ et ressources pour comprendre PESACORE, ses capacités et le processus de demande d’accès.',
-      h1: 'Comprendre PESACORE avant de démarrer.',
+      eyebrow: 'Pesée, lots, accès',
+      h1: 'Comprendre la pesée et la traçabilité PESACORE.',
       intro:
-        'Retrouvez les réponses aux questions fréquentes et les pages utiles pour évaluer la plateforme.',
+        'Retrouvez les réponses sur les pesées, les lots, les stocks et le processus de demande d’accès.',
       goFurther: 'Aller plus loin',
       faq: 'FAQ',
     },
@@ -336,9 +361,10 @@ export const fr = {
       title: 'À propos',
       seoDesc:
         'Vision et positionnement de PESACORE : précision, traçabilité et modernisation des opérations.',
-      h1: 'Une plateforme pensée pour la maîtrise opérationnelle.',
+      eyebrow: 'Pesée et traçabilité produit',
+      h1: 'PESACORE, l’application de pesée et de traçabilité produit.',
       intro:
-        'PESACORE accompagne les organisations qui doivent fiabiliser leurs opérations de pesée, suivre leurs lots et structurer leurs processus de stockage, de transfert et de commercialisation.',
+        'PESACORE aide les organisations à fiabiliser chaque pesée, à identifier chaque lot et à suivre le produit du magasin jusqu’à la vente ou l’exportation.',
       vision: 'Vision',
       visionBody:
         'Donner aux équipes une vision claire et continue de leurs activités, de la réception à la sortie.',
@@ -354,9 +380,10 @@ export const fr = {
     contact: {
       title: 'Contact',
       seoDesc: 'Contactez l’équipe PESACORE pour une question ou une demande d’information.',
-      h1: 'Écrivez-nous',
+      eyebrow: 'Pesée, lots, traçabilité',
+      h1: 'Une question sur vos pesées ou vos lots ?',
       intro:
-        'Utilisez ce formulaire pour toute question générale. Pour une demande de présentation ou d’accès à la plateforme, préférez la page dédiée.',
+        'Utilisez ce formulaire pour une question générale sur la pesée, la traçabilité ou le site. Pour une présentation ou un accès, préférez la page dédiée.',
       coords: 'Coordonnées',
       emailLabel: 'E-mail',
       phoneLabel: 'Téléphone',
@@ -381,9 +408,10 @@ export const fr = {
       title: 'Demander un accès',
       seoDesc:
         'Présentez votre organisation et vos besoins. L’équipe PESACORE étudie votre demande et vous recontacte.',
-      h1: 'Découvrez PESACORE et échangeons sur vos besoins.',
+      eyebrow: 'Pesée et traçabilité produit',
+      h1: 'Présentez vos pesées, vos lots et votre besoin de traçabilité.',
       intro:
-        'Vous souhaitez digitaliser vos opérations de pesée, améliorer le suivi de vos lots ou structurer vos processus de stockage et d’exportation ? Présentez-nous votre organisation. Notre équipe vous accompagnera dans l’étude de votre besoin.',
+        'Vous pesez des produits sur pont-bascule, suivez des lots ou préparez des sorties ? Décrivez votre organisation. L’équipe étudie le besoin avant toute mise en service.',
       afterSend: 'Après l’envoi',
       step1: 'Vous soumettez votre demande avec les informations de votre organisation.',
       step2: 'Notre équipe examine le besoin et la pertinence de la plateforme.',

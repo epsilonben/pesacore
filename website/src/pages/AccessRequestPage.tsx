@@ -4,7 +4,7 @@ import { CheckCircle2 } from 'lucide-react'
 import { Seo } from '@/components/ui/Seo'
 import { Button } from '@/components/ui/Button'
 import { submitAccessRequest } from '@/lib/api'
-import { AppPreview } from '@/components/illustrations/AppPreview'
+import { WeighingHeroVisual } from '@/components/illustrations/WeighingHeroVisual'
 import { useI18n } from '@/i18n/LanguageContext'
 
 const ACTIVITY_VALUES = ['WEIGHING', 'LOTS', 'STOCKS', 'TRANSFERS', 'SALES', 'EXPORT', 'OTHER'] as const
@@ -88,7 +88,8 @@ export function AccessRequestPage() {
         <div className="container-site grid gap-10 lg:grid-cols-2 lg:items-start xl:gap-14">
           <div className="space-y-8 lg:sticky lg:top-24">
             <div>
-              <h1 className="heading-display">{a.h1}</h1>
+              <p className="eyebrow">{a.eyebrow}</p>
+              <h1 className="heading-display mt-3">{a.h1}</h1>
               <p className="prose-muted mt-4">{a.intro}</p>
             </div>
             <img
@@ -117,8 +118,8 @@ export function AccessRequestPage() {
                 </li>
               ))}
             </ul>
-            <div className="hidden lg:block">
-              <AppPreview />
+            <div className="hidden pb-8 lg:block">
+              <WeighingHeroVisual />
             </div>
           </div>
 

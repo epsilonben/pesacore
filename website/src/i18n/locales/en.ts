@@ -26,7 +26,7 @@ export const en: Dictionary = {
   },
   footer: {
     blurb:
-      'Professional platform for weighing operations, lot traceability, stock management and commercial operations.',
+      'Weighbridge application for product weighing and lot, stock and outbound traceability.',
     product: 'Platform',
     resources: 'Resources',
     company: 'Company',
@@ -62,26 +62,48 @@ export const en: Dictionary = {
     heroTitle: 'Control your operations. Ensure product traceability.',
     heroBody:
       'PESACORE centralizes weighing operations, lot management, stock tracking and commercial operations in a single platform. Keep a clear view of your activities, from product intake through sale or export.',
-    problemsTitle: 'Better visibility at every step of your operations.',
-    problemsDesc: 'Common operational challenges find a structured answer in PESACORE.',
-    domainsTitle: 'One platform to run your full operational chain.',
+    heroJourney: ['Intake', 'Weighing', 'Lot', 'Warehouse', 'Outbound'],
+    heroVisual: {
+      bridgeAlt: 'Truck on a weighbridge in front of a bag warehouse',
+      ticketLabel: 'Weighing ticket',
+      sampleNote: 'Sample',
+      lotLabel: 'Lot',
+      lotValue: 'CAG-0142',
+      productLabel: 'Product',
+      productValue: 'Cocoa beans',
+      bridgeLabel: 'Bridge',
+      bridgeValue: 'Main bridge',
+      gross: 'Gross',
+      tare: 'Tare',
+      net: 'Net',
+      grossValue: '28,440 kg',
+      tareValue: '12,180 kg',
+      netValue: '16,260 kg',
+      status: 'Weighing validated',
+    },
+    problemsTitle: 'Weighing and traceability must stay readable at every step.',
+    problemsDesc:
+      'A weight without a lot, a lot without a warehouse, or an outbound without a document makes the product hard to follow. PESACORE links these records.',
+    domainsTitle: 'Weigh, identify the lot, follow the product.',
     processTitle: 'From weighing to shipment, stay in control.',
     processDesc:
-      'PESACORE supports a coherent operational process, beyond simply recording weighs.',
-    featuresZoomTitle: 'A closer look at platform capabilities',
-    orgTitle: 'A platform adapted to your organization.',
-    orgDesc: 'Configure sites, warehouses, workflows and permissions to match your processes.',
-    sectorsTitle: 'A solution for multiple activities.',
+      'From the truck on the bridge to outbound, every weight stays linked to the lot, the product and the warehouse.',
+    processCaption: 'Weighing indicator: the weight captured before the ticket is issued.',
+    featuresZoomTitle: 'Weighing, lots and outbound, as seen in the application',
+    orgTitle: 'Sites, warehouses and weighing workflows, fitted to your organization.',
+    orgDesc:
+      'Configure sites, warehouses, workflows and permissions to match your weighing and traceability processes.',
+    sectorsTitle: 'Value chains where weight and lots matter.',
     sectorsDesc:
-      'PESACORE fits contexts where weighing, stock and traceability are structural.',
-    benefitsTitle: 'Why choose PESACORE?',
-    ctaTitle: 'Discover how PESACORE can support your activity.',
+      'PESACORE fits contexts where weighing, stock and product traceability are structural.',
+    benefitsTitle: 'What weighing and traceability make visible',
+    ctaTitle: 'See PESACORE on your weighings and lots.',
     ctaBody:
-      'Every organization has its own processes and operational constraints. Share your activity and needs so our team can guide you toward a suitable solution.',
+      'Tell us about your weighbridge, your products and how you track lots. The team will show how traceability is organized in your activity.',
     faqTitle: 'Frequently asked questions',
-    seoTitle: 'PESACORE | Control your operations',
+    seoTitle: 'PESACORE | Product weighing and traceability',
     seoDesc:
-      'Professional platform for weighing, lot traceability, stocks and commercial operations.',
+      'Weighbridge application for product weighing and lot, stock and outbound traceability.',
   },
   problems: [
     {
@@ -275,10 +297,12 @@ export const en: Dictionary = {
   pages: {
     platform: {
       title: 'Platform',
-      seoDesc: 'Discover the PESACORE environment: organization, principles and solution components.',
-      h1: 'A professional environment to steer your operations.',
+      seoDesc:
+        'PESACORE, weighbridge weighing platform and lot, stock and product outbound traceability.',
+      eyebrow: 'Weighing · Lots · Traceability',
+      h1: 'The weighing and product traceability platform.',
       intro:
-        'PESACORE brings weighing operations, lot management, stock tracking, movements and sales or export dossiers into one space. The goal: continuous traceability and clear visibility at every step.',
+        'PESACORE links the weighing ticket to the lot, the warehouse and the outbound. Gross, tare, net, stocks, movements and export dossiers stay available in one space.',
       principlesTitle: 'Design principles',
       principlesDesc:
         'A platform structured around operational precision, traceability and configuration.',
@@ -294,17 +318,19 @@ export const en: Dictionary = {
       title: 'Features',
       seoDesc:
         'PESACORE modules: weighing, lots, traceability, stocks, transfers, sales, documents and steering.',
-      h1: 'Modules designed for real operations.',
+      eyebrow: 'From weighbridge to outbound',
+      h1: 'Modules to weigh, track lots and trace products.',
       intro:
-        'Each domain covers a concrete part of your chain: from weighing to export, including stocks and documentation.',
+        'Each module covers a concrete step: capture the weight, identify the lot, store in the warehouse, transfer, then sell or export.',
     },
     sectors: {
       title: 'Industries',
       seoDesc:
         'PESACORE fits agricultural value chains, trading and warehouses that need weighing and traceability.',
-      h1: 'Business contexts where traceability matters.',
+      eyebrow: 'Agricultural chains, trading, warehouses',
+      h1: 'Value chains where weight and lots must stay traceable.',
       intro:
-        'PESACORE is not limited to one industry: it adapts to organizations that need to track weighing, lots, stocks and outbound flows. Specialized features evolve with validated needs.',
+        'PESACORE is built for organizations that weigh products, identify lots and need to prove their journey through stock, sale or export.',
       stakes: 'Challenges',
       processes: 'Processes',
       features: 'Features',
@@ -315,26 +341,29 @@ export const en: Dictionary = {
     how: {
       title: 'How it works',
       seoDesc: 'PESACORE business journey: from lot creation to outbound traceability.',
-      h1: 'A continuous business journey, from weighing to shipment.',
+      eyebrow: 'Weighbridge, lot, warehouse, outbound',
+      h1: 'From the truck on the bridge to the lot outbound.',
       intro:
-        'PESACORE structures your operations so they stay readable, traceable and actionable at every step.',
+        'Each weighing produces a weight and a ticket. PESACORE links that ticket to the lot, then follows the product in the warehouse, in transfer and at outbound.',
       storiesTitle: 'Illustrated journeys',
       discuss: 'Discuss your workflow',
     },
     resources: {
       title: 'Resources',
       seoDesc: 'FAQ and resources to understand PESACORE, its capabilities and the access request process.',
-      h1: 'Understand PESACORE before you start.',
-      intro: 'Find answers to common questions and useful pages to evaluate the platform.',
+      eyebrow: 'Weighing, lots, access',
+      h1: 'Understand PESACORE weighing and traceability.',
+      intro: 'Find answers about weighing, lots, stocks and the access request process.',
       goFurther: 'Go further',
       faq: 'FAQ',
     },
     about: {
       title: 'About',
       seoDesc: 'PESACORE vision and positioning: precision, traceability and process modernization.',
-      h1: 'A platform built for operational mastery.',
+      eyebrow: 'Weighing and product traceability',
+      h1: 'PESACORE, the weighing and product traceability application.',
       intro:
-        'PESACORE helps organizations strengthen weighing operations, track lots and structure storage, transfer and trading processes.',
+        'PESACORE helps organizations make every weighing reliable, identify every lot and follow the product from the warehouse to sale or export.',
       vision: 'Vision',
       visionBody:
         'Give teams a clear, continuous view of their activities, from intake to outbound.',
@@ -350,9 +379,10 @@ export const en: Dictionary = {
     contact: {
       title: 'Contact',
       seoDesc: 'Contact the PESACORE team for a question or information request.',
-      h1: 'Write to us',
+      eyebrow: 'Weighing, lots, traceability',
+      h1: 'A question about your weighings or lots?',
       intro:
-        'Use this form for general questions. For a presentation or platform access request, prefer the dedicated page.',
+        'Use this form for a general question about weighing, traceability or the website. For a presentation or access, prefer the dedicated page.',
       coords: 'Contact details',
       emailLabel: 'Email',
       phoneLabel: 'Phone',
@@ -376,9 +406,10 @@ export const en: Dictionary = {
       title: 'Request access',
       seoDesc:
         'Tell us about your organization and needs. The PESACORE team reviews your request and contacts you.',
-      h1: 'Discover PESACORE and discuss your needs.',
+      eyebrow: 'Weighing and product traceability',
+      h1: 'Tell us about your weighings, lots and traceability need.',
       intro:
-        'Looking to digitize weighing operations, improve lot tracking or structure storage and export processes? Tell us about your organization. Our team will help assess your need.',
+        'Do you weigh products on a weighbridge, track lots or prepare outbound flows? Describe your organization. The team reviews the need before any rollout.',
       afterSend: 'After submission',
       step1: 'You submit your request with your organization details.',
       step2: 'Our team reviews the need and platform fit.',

@@ -1,7 +1,7 @@
 import { Seo } from '@/components/ui/Seo'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { Button } from '@/components/ui/Button'
-import { MediaFrame } from '@/components/illustrations/MediaFrame'
+import { PageHero } from '@/components/layout/PageHero'
 import { useI18n } from '@/i18n/LanguageContext'
 
 const STORIES_FR = [
@@ -58,15 +58,13 @@ export function HowItWorksPage() {
   return (
     <>
       <Seo title={p.title} description={p.seoDesc} path="/comment-ca-marche" />
-      <section className="w-full bg-light-mist section-pad">
-        <div className="container-site grid items-center gap-8 lg:grid-cols-2">
-          <div>
-            <h1 className="heading-display">{p.h1}</h1>
-            <p className="prose-muted mt-5">{p.intro}</p>
-          </div>
-          <MediaFrame src="/images/hero-weighbridge.jpg" alt="" imgClassName="aspect-[16/10]" />
-        </div>
-      </section>
+      <PageHero
+        eyebrow={p.eyebrow}
+        title={p.h1}
+        intro={p.intro}
+        image="/images/hero-weighbridge.jpg"
+        imageAlt={p.h1}
+      />
 
       <section className="w-full section-pad">
         <div className="container-site">

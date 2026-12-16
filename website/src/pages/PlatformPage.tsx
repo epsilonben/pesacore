@@ -1,7 +1,8 @@
 import { Seo } from '@/components/ui/Seo'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { Button } from '@/components/ui/Button'
-import { AppPreview, FEATURE_IMAGES } from '@/components/illustrations/AppPreview'
+import { FEATURE_IMAGES } from '@/components/illustrations/AppPreview'
+import { WeighingHeroVisual } from '@/components/illustrations/WeighingHeroVisual'
 import { useI18n } from '@/i18n/LanguageContext'
 
 export function PlatformPage() {
@@ -11,22 +12,28 @@ export function PlatformPage() {
   return (
     <>
       <Seo title={p.title} description={p.seoDesc} path="/plateforme" />
-      <section className="relative w-full overflow-hidden bg-light-mist">
-        <div className="container-site relative grid items-start gap-8 pt-5 pb-14 sm:gap-10 sm:pt-6 sm:pb-20 lg:grid-cols-2 lg:gap-12 lg:pt-6 lg:pb-24">
+      <section className="relative w-full overflow-hidden bg-core-navy text-white">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(19,184,166,0.28),transparent_46%)]" />
+        <div className="container-site relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-2 lg:gap-12">
           <div className="min-w-0">
-            <h1 className="font-display text-[2.15rem] font-semibold tracking-tight text-core-navy sm:text-4xl md:text-5xl lg:text-[3.35rem] lg:leading-[1.08]">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-signal-teal">{p.eyebrow}</p>
+            <h1 className="mt-4 font-display text-[2.15rem] font-semibold tracking-tight sm:text-4xl md:text-5xl lg:leading-[1.08]">
               {p.h1}
             </h1>
-            <p className="prose-muted mt-4 max-w-xl text-base sm:mt-5 sm:text-lg">{p.intro}</p>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-white/78 sm:mt-5 sm:text-lg">{p.intro}</p>
             <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
               <Button to="/demander-un-acces">{t.common.requestAccess}</Button>
-              <Button variant="secondary" to="/fonctionnalites">
+              <Button
+                variant="secondary"
+                to="/fonctionnalites"
+                className="border-white/25 bg-white/10 text-white hover:bg-white/15"
+              >
                 {t.nav.features}
               </Button>
             </div>
           </div>
-          <div className="min-w-0 px-2 pb-6 pt-2 sm:px-4 sm:pb-8 sm:pt-4 lg:pt-12">
-            <AppPreview />
+          <div className="min-w-0 pb-8">
+            <WeighingHeroVisual />
           </div>
         </div>
       </section>
