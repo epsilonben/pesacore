@@ -5,7 +5,6 @@ import api from '@/services/api';
 import { getApiBaseUrl } from '@/config/environment';
 
 import { UserIcon, LockClosedIcon, EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
-import PWAInstallButton from '@/components/PWAInstallButton';
 
 const LoginPage: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -110,7 +109,7 @@ const LoginPage: React.FC = () => {
 
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center p-4 overflow-hidden">
+    <div className="relative min-h-screen overflow-x-hidden overflow-y-auto">
       {/* Image d'arrière-plan + dégradé */}
       <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat scale-105 pointer-events-none"
@@ -121,23 +120,24 @@ const LoginPage: React.FC = () => {
         className="absolute inset-0 bg-gradient-to-br from-core-navy/55 via-core-navy/35 to-signal-teal/40 pointer-events-none"
         aria-hidden="true"
       />
-      <div className="relative z-10 max-w-md w-full">
-        {/* Bouton d'installation PWA */}
-        <PWAInstallButton />
+      <div className="relative z-10 flex min-h-screen flex-col">
+      <div className="flex justify-center p-4 sm:justify-start sm:p-6">
+        <div className="flex items-center gap-3 rounded-2xl bg-white px-3 py-2 shadow-lg ring-1 ring-white">
+          <img
+            src="/images/logo-pesacore-icon-sf.png"
+            alt=""
+            className="h-10 w-10 object-contain sm:h-12 sm:w-12"
+          />
+          <span className="text-xl font-extrabold tracking-wide text-core-navy sm:text-2xl">
+            PESA<span className="text-signal-teal">CORE</span>
+          </span>
+        </div>
+      </div>
+      <div className="flex flex-1 items-center justify-center p-4 pt-2">
+        <div className="max-w-md w-full">
         <div className="bg-white rounded-2xl shadow-2xl p-8 border border-white/60">
-          {/* Logo Pesacore */}
           <div className="text-center mb-8">
-            <div className="mx-auto mb-6 relative group max-w-[240px]">
-              <div className="absolute inset-0 bg-gradient-to-br from-signal-teal/20 to-signal-teal/10 rounded-2xl blur-sm group-hover:blur-md transition-all duration-300"></div>
-              <div className="relative rounded-2xl bg-light-mist border border-core-navy/10 p-4 group-hover:shadow-xl transition-all duration-300 group-hover:scale-[1.02]">
-                <img 
-                  src="/images/logo-pesacore-light-sf.png" 
-                  alt="Pesacore" 
-                  className="w-full h-auto object-contain drop-shadow-sm"
-                />
-              </div>
-            </div>
-            <p className="text-sm text-core-navy/70 mt-1">Connectez-vous à votre compte</p>
+            <p className="text-sm text-core-navy/70">Connectez-vous à votre compte</p>
           </div>
 
           {/* Error Message */}
@@ -247,18 +247,20 @@ const LoginPage: React.FC = () => {
           </form>
 
 
-          <div className="mt-6 text-center text-xs text-core-navy/65">
+          <div className="mt-6 text-center text-xs text-core-navy/80">
             <div className="flex items-center justify-center gap-2 mb-2">
-              <span>Un produit du</span>
-              <img 
-                src="/images/pesacore-logo.svg" 
-                alt="Logo Pesacore" 
-                className="h-4 w-auto"
+              <span>Un produit de Sidéral Technologies</span>
+              <img
+                src="/images/sideral-favicon.png"
+                alt="Logo Sidéral Technologies"
+                className="h-6 w-6 rounded-sm object-contain"
               />
             </div>
             <div>Version 2.1.0 - © 2026 Pesacore</div>
           </div>
         </div>
+        </div>
+      </div>
       </div>
     </div>
   );
