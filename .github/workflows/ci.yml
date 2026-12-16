@@ -184,3 +184,5 @@ jobs:
       packages: write
 
     uses: ./.github/workflows/deploy-production.yml
+
+    secrets: inherit
