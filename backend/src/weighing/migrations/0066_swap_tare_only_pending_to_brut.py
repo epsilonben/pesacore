@@ -2,9 +2,9 @@ from django.db import migrations
 
 
 def repair_statuts(apps, schema_editor):
-    from weighing.statut_repair import repair_pending_pesees_statuts
+    from ._repair_pending_v1 import repair_pending_statuts
 
-    repair_pending_pesees_statuts(dry_run=False)
+    repair_pending_statuts(apps, schema_editor)
 
 
 def noop_reverse(apps, schema_editor):
