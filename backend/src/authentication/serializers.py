@@ -1,6 +1,8 @@
 from rest_framework import serializers
-from django.contrib.auth.models import User
+from django.contrib.auth import get_user_model
 from .models import TwoFactorAuth, LoginAttempt
+
+User = get_user_model()
 
 
 class LoginSerializer(serializers.Serializer):
@@ -55,7 +57,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
         fields = ['id', 'username', 'email', 'first_name', 'last_name', 'two_factor_status']
         read_only_fields = ['id']
     
-    def get_two_factor_status(self, obj):
+    def get_two_factor_status(self, obj) -> dict:
         try:
             two_factor = obj.two_factor_auth
             return {

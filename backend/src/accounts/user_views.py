@@ -8,6 +8,9 @@ from rest_framework.permissions import IsAuthenticated
 from django.contrib.auth import get_user_model
 from administration.models import AuditLog
 from django.core.exceptions import PermissionDenied
+from django.db.models import Q
+from core.tenant_context import assigned_tenant_ids, is_platform_operator
+from sitesmgmt.models import UserSiteAssignment
 from django.core.mail import send_mail
 from django.conf import settings
 from django.utils.crypto import get_random_string
@@ -16,16 +19,38 @@ import logging
 from .user_serializers import UserSerializer, UserCreateSerializer, UserUpdateSerializer
 # from weighing.permissions import PermissionManager, require_permission, Permissions
 
-# Classes temporaires pour éviter les erreurs d'import
+USER_ADMIN_ROLES = (
+    'SITE_ADMIN',
+    'TENANT_ADMIN',
+    'TENANT_OWNER',
+    'TENANT_MANAGER',
+    'ADMINISTRATEUR',
+)
+
+
 class PermissionManager:
     @staticmethod
+    def can_manage_users(user):
+        if not user or not user.is_authenticated:
+            return False
+        if is_platform_operator(user):
+            return True
+        return UserSiteAssignment.objects.filter(
+            user=user,
+            is_active=True,
+            role__name__in=USER_ADMIN_ROLES,
+        ).exists()
+
+    @staticmethod
     def has_permission(user, permission):
-        # Temporairement, permettre l'accès à tous les utilisateurs authentifiés
-        return user.is_authenticated
-    
+        if not user or not user.is_authenticated:
+            return False
+        if permission == Permissions.USER_MANAGEMENT_VIEW:
+            return True
+        return PermissionManager.can_manage_users(user)
+
     @staticmethod
     def log_action(user, action, details=None, **kwargs):
-        # Log temporaire (target_user et autres kwargs acceptés pour compatibilité)
         target = kwargs.get('target_user')
         target_label = getattr(target, 'username', target) if target else None
         logger.info(
@@ -34,6 +59,7 @@ class PermissionManager:
             user.username,
             f" on {target_label}" if target_label else "",
         )
+
 
 class Permissions:
     USER_MANAGEMENT_VIEW = "USER_MANAGEMENT_VIEW"
@@ -60,12 +86,20 @@ class UserViewSet(viewsets.ModelViewSet):
     
     def get_queryset(self):
         """Filtre les utilisateurs selon les permissions."""
+        if getattr(self, 'swagger_fake_view', False):
+            return User.objects.none()
         if not PermissionManager.has_permission(self.request.user, Permissions.USER_MANAGEMENT_VIEW):
             raise PermissionDenied("Vous n'avez pas la permission de voir les utilisateurs.")
         
         # Filtrer par recherche
         search = self.request.query_params.get('search', None)
         queryset = User.objects.all()
+        if not is_platform_operator(self.request.user):
+            tenant_ids = assigned_tenant_ids(self.request.user)
+            queryset = queryset.filter(
+                site_assignments__site__tenant_id__in=tenant_ids,
+                site_assignments__is_active=True,
+            ).distinct()
         
         if search:
             queryset = queryset.filter(
@@ -267,8 +301,9 @@ class UserViewSet(viewsets.ModelViewSet):
         from authentication.models import LoginAttempt
         from authentication.serializers import LoginAttemptSerializer
 
+        target = self.get_object()
         limit = min(int(request.query_params.get('limit', 100)), 500)
-        attempts = LoginAttempt.objects.filter(user_id=pk).order_by('-created_at')[:limit]
+        attempts = LoginAttempt.objects.filter(user_id=target.id).order_by('-created_at')[:limit]
         serializer = LoginAttemptSerializer(attempts, many=True)
         return Response(serializer.data)
 
@@ -281,13 +316,14 @@ class UserViewSet(viewsets.ModelViewSet):
         from django.db.models import Q
         from administration.serializers import AuditLogSerializer
 
+        target = self.get_object()
         try:
             page_size = min(int(request.query_params.get('page_size') or request.query_params.get('size') or 50), 200)
         except (TypeError, ValueError):
             page_size = 50
 
         logs = (
-            AuditLog.objects.filter(Q(user_id=pk) | Q(target_user_id=pk))
+            AuditLog.objects.filter(Q(user_id=target.id) | Q(target_user_id=target.id))
             .select_related('user', 'target_user', 'site', 'role')
             .order_by('-created_at')[:page_size]
         )

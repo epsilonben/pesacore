@@ -47,22 +47,18 @@ class RoleSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
     
-    def get_display_name(self, obj):
+    def get_display_name(self, obj) -> str:
         return obj.name.replace('_', ' ').title()
     
-    def get_is_system_role(self, obj):
-        system_roles = {
-            'PLATFORM_SUPER_ADMIN', 'PLATFORM_ADMIN', 'PLATFORM_SUPPORT',
-            'SITE_ADMIN', 'SITE_MANAGER', 'SITE_SUPERVISOR', 'OPERATOR',
-            'TENANT_ADMIN', 'TENANT_OWNER', 'ADMINISTRATEUR', 'SUPERVISEUR',
-        }
-        return obj.name in system_roles
+    def get_is_system_role(self, obj) -> bool:
+        from core.authorization_catalog import HISTORICAL_ROLES, STANDARD_ROLES
+        return obj.name in set(STANDARD_ROLES) | set(HISTORICAL_ROLES)
     
-    def get_permissions_count(self, obj):
+    def get_permissions_count(self, obj) -> int:
         """Compter le nombre de permissions associées au rôle."""
         return obj.permissions.count()
     
-    def get_users_count(self, obj):
+    def get_users_count(self, obj) -> int:
         """Compter le nombre d'utilisateurs ayant ce rôle."""
         return UserRole.objects.filter(role=obj, is_active=True).count()
 
@@ -125,7 +121,7 @@ class UserRoleSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'assigned_at']
     
-    def get_user_full_name(self, obj):
+    def get_user_full_name(self, obj) -> str:
         """Construire le nom complet de l'utilisateur."""
         user = obj.user
         if user.first_name and user.last_name:

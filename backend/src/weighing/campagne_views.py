@@ -11,6 +11,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 
 from core.utils.responses import success_response, error_response
 from core.utils.pagination import StandardResultsSetPagination
+from core.openapi import swagger_fake_queryset
 from sitesmgmt.models import Site, Tenant
 from weighing.models import Campagne, TypeEvenementCampagne
 from weighing.serializers import (
@@ -66,6 +67,9 @@ class CampagneViewSet(viewsets.ModelViewSet):
         qs = Campagne.objects.select_related('created_by', 'tenant').prefetch_related(
             'produits', 'sites', 'evenements', 'evenements__auteur'
         )
+        fake = swagger_fake_queryset(self, qs)
+        if fake is not None:
+            return fake
 
         # Filtre tenant : contexte actif, ou query param (admins plateforme)
         tenant = getattr(self.request, 'active_tenant', None)
@@ -74,6 +78,10 @@ class CampagneViewSet(viewsets.ModelViewSet):
             qs = qs.filter(tenant_id=tenant_param)
         elif tenant:
             qs = qs.filter(tenant=tenant)
+        elif not _is_platform_user(self.request.user):
+            from core.tenant_context import assigned_tenant_ids
+            tenant_ids = assigned_tenant_ids(self.request.user)
+            qs = qs.filter(tenant_id__in=tenant_ids) if tenant_ids else qs.none()
 
         site = getattr(self.request, 'active_site', None)
         scope = self.request.query_params.get('scope', 'current')

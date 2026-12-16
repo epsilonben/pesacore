@@ -1,10 +1,9 @@
-"""
-Commande Django pour assigner des rôles aux utilisateurs.
-"""
-from django.core.management.base import BaseCommand
+"""Assigne un rôle existant à un utilisateur, sans créer de permissions."""
 from django.contrib.auth import get_user_model
-from accounts.models import Role, UserRole
-from weighing.permissions import PermissionManager
+from django.core.management.base import BaseCommand
+
+from accounts.models import Role, RolePermission, UserRole
+from core.permissions import get_user_permissions, get_user_roles
 
 User = get_user_model()
 
@@ -13,26 +12,10 @@ class Command(BaseCommand):
     help = 'Assigne des rôles aux utilisateurs'
 
     def add_arguments(self, parser):
-        parser.add_argument(
-            '--username',
-            type=str,
-            help='Nom d\'utilisateur',
-        )
-        parser.add_argument(
-            '--role',
-            type=str,
-            help='Nom du rôle à assigner',
-        )
-        parser.add_argument(
-            '--list-roles',
-            action='store_true',
-            help='Lister tous les rôles disponibles',
-        )
-        parser.add_argument(
-            '--list-users',
-            action='store_true',
-            help='Lister tous les utilisateurs',
-        )
+        parser.add_argument('--username', type=str, help='Nom d\'utilisateur')
+        parser.add_argument('--role', type=str, help='Nom du rôle à assigner')
+        parser.add_argument('--list-roles', action='store_true', help='Lister tous les rôles disponibles')
+        parser.add_argument('--list-users', action='store_true', help='Lister tous les utilisateurs')
 
     def handle(self, *args, **options):
         if options['list_roles']:
@@ -45,60 +28,54 @@ class Command(BaseCommand):
 
         username = options.get('username')
         role_name = options.get('role')
-
         if not username or not role_name:
-            self.stdout.write(
-                self.style.ERROR('Veuillez spécifier --username et --role')
-            )
+            self.stdout.write(self.style.ERROR('Veuillez spécifier --username et --role'))
             return
 
         try:
             user = User.objects.get(username=username)
             role = Role.objects.get(name=role_name)
-            
-            # Assigner le rôle
-            user_role = PermissionManager.assign_role(user, role)
-            
+        except User.DoesNotExist:
+            self.stdout.write(self.style.ERROR(f'Utilisateur "{username}" non trouvé'))
+            return
+        except Role.DoesNotExist:
+            self.stdout.write(self.style.ERROR(f'Rôle "{role_name}" non trouvé'))
+            return
+
+        user_role, created = UserRole.objects.get_or_create(
+            user=user,
+            role=role,
+            defaults={'is_active': True},
+        )
+        if not created and not user_role.is_active:
             self.stdout.write(
-                self.style.SUCCESS(
-                    f'Rôle "{role.display_name}" assigné à l\'utilisateur "{user.username}"'
+                self.style.WARNING(
+                    f'Affectation existante désactivée conservée pour {username} / {role_name}'
                 )
             )
-            
-            # Afficher les permissions de l'utilisateur
-            permissions = PermissionManager.get_user_permissions(user)
-            self.stdout.write(f'Permissions de l\'utilisateur: {len(permissions)}')
-            for permission in permissions:
-                self.stdout.write(f'  - {permission.name} ({permission.code})')
-                
-        except User.DoesNotExist:
-            self.stdout.write(
-                self.style.ERROR(f'Utilisateur "{username}" non trouvé')
+            return
+
+        self.stdout.write(
+            self.style.SUCCESS(
+                f'Rôle "{role.name}" {"assigné" if created else "déjà présent"} pour "{user.username}"'
             )
-        except Role.DoesNotExist:
-            self.stdout.write(
-                self.style.ERROR(f'Rôle "{role_name}" non trouvé')
-            )
+        )
+        permissions = get_user_permissions(user)
+        self.stdout.write(f'Permissions de l\'utilisateur: {len(permissions)}')
+        for permission in permissions:
+            self.stdout.write(f'  - {permission.name}')
 
     def list_roles(self):
-        """Liste tous les rôles disponibles."""
-        roles = Role.objects.filter(is_active=True)
-        
         self.stdout.write('\nRôles disponibles:')
-        for role in roles:
-            permissions_count = role.permissions.count()
-            users_count = role.users.filter(is_active=True).count()
+        for role in Role.objects.filter(is_active=True):
+            permissions_count = RolePermission.objects.filter(role=role).count()
+            users_count = UserRole.objects.filter(role=role, is_active=True).count()
             self.stdout.write(
-                f'  - {role.name} ({role.display_name}) - {permissions_count} permissions, {users_count} utilisateurs'
+                f'  - {role.name} - {permissions_count} permissions, {users_count} utilisateurs'
             )
 
     def list_users(self):
-        """Liste tous les utilisateurs."""
-        users = User.objects.filter(is_active=True)
-        
         self.stdout.write('\nUtilisateurs disponibles:')
-        for user in users:
-            roles_count = PermissionManager.get_user_roles(user)
-            self.stdout.write(
-                f'  - {user.username} ({user.email}) - {len(roles_count)} rôles'
-            )
+        for user in User.objects.filter(is_active=True):
+            roles = get_user_roles(user)
+            self.stdout.write(f'  - {user.username} ({user.email}) - {len(roles)} rôles')

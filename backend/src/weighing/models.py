@@ -171,6 +171,22 @@ class Remorque(models.Model):
         help_text=_('Camion associé à cette remorque (optionnel)'),
         related_name='remorques_associees'
     )
+    tenant = models.ForeignKey(
+        'sitesmgmt.Tenant',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        verbose_name=_('Tenant'),
+        help_text=_('Tenant propriétaire de cette remorque')
+    )
+    site = models.ForeignKey(
+        'sitesmgmt.Site',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        verbose_name=_('Site'),
+        help_text=_('Site où cette remorque est utilisée')
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -648,6 +664,22 @@ class Conditionnement(models.Model):
         default='actif',
         help_text=_('Statut du conditionnement')
     )
+    tenant = models.ForeignKey(
+        'sitesmgmt.Tenant',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        verbose_name=_('Tenant'),
+        help_text=_('Tenant propriétaire de ce conditionnement')
+    )
+    site = models.ForeignKey(
+        'sitesmgmt.Site',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        verbose_name=_('Site'),
+        help_text=_('Site où ce conditionnement est utilisé')
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -842,6 +874,22 @@ class Client(models.Model):
         default='actif',
         help_text=_('Statut du client')
     )
+    tenant = models.ForeignKey(
+        'sitesmgmt.Tenant',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        verbose_name=_('Tenant'),
+        help_text=_('Tenant propriétaire de ce client')
+    )
+    site = models.ForeignKey(
+        'sitesmgmt.Site',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        verbose_name=_('Site'),
+        help_text=_('Site où ce client est utilisé')
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -911,6 +959,22 @@ class Exportateur(models.Model):
         default='actif',
         help_text=_('Statut de l\'exportateur')
     )
+    tenant = models.ForeignKey(
+        'sitesmgmt.Tenant',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        verbose_name=_('Tenant'),
+        help_text=_('Tenant propriétaire de cet exportateur')
+    )
+    site = models.ForeignKey(
+        'sitesmgmt.Site',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        verbose_name=_('Site'),
+        help_text=_('Site où cet exportateur est utilisé')
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -970,6 +1034,22 @@ class Transporteur(models.Model):
         default='actif',
         help_text=_('Statut du transporteur')
     )
+    tenant = models.ForeignKey(
+        'sitesmgmt.Tenant',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        verbose_name=_('Tenant'),
+        help_text=_('Tenant propriétaire de ce transporteur')
+    )
+    site = models.ForeignKey(
+        'sitesmgmt.Site',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        verbose_name=_('Site'),
+        help_text=_('Site où ce transporteur est utilisé')
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -1025,6 +1105,22 @@ class Fiche(models.Model):
         _('Description'),
         blank=True,
         help_text=_('Description de la fiche')
+    )
+    tenant = models.ForeignKey(
+        'sitesmgmt.Tenant',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        verbose_name=_('Tenant'),
+        help_text=_('Tenant propriétaire de cette fiche')
+    )
+    site = models.ForeignKey(
+        'sitesmgmt.Site',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        verbose_name=_('Site'),
+        help_text=_('Site associé à cette fiche')
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -3249,6 +3345,22 @@ class Convoyeur(models.Model):
     
     notes = models.TextField(_('Notes'), blank=True)
     observations_securite = models.TextField(_('Obs securite'), blank=True)
+    tenant = models.ForeignKey(
+        'sitesmgmt.Tenant',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        verbose_name=_('Tenant'),
+        help_text=_('Tenant propriétaire de ce convoyeur')
+    )
+    site = models.ForeignKey(
+        'sitesmgmt.Site',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        verbose_name=_('Site'),
+        help_text=_('Site où ce convoyeur intervient')
+    )
     
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

@@ -12,7 +12,12 @@ User = get_user_model()
 class PermissionSerializer(serializers.ModelSerializer):
     """Serializer pour les permissions."""
     category_display = serializers.CharField(source='get_category_display', read_only=True)
-    access_level_display = serializers.CharField(source='get_access_level_display', read_only=True)
+    access_level_display = serializers.CharField(
+        source='get_default_access_level_display', read_only=True
+    )
+    # Contrat API historique : Permission.name / default_access_level
+    code = serializers.CharField(source='name')
+    access_level = serializers.CharField(source='default_access_level', required=False)
     
     class Meta:
         model = Permission
@@ -25,6 +30,8 @@ class PermissionSerializer(serializers.ModelSerializer):
 
 class RoleSerializer(serializers.ModelSerializer):
     """Serializer pour les rôles."""
+    display_name = serializers.SerializerMethodField()
+    is_system_role = serializers.SerializerMethodField()
     permissions_count = serializers.SerializerMethodField()
     users_count = serializers.SerializerMethodField()
     
@@ -35,10 +42,16 @@ class RoleSerializer(serializers.ModelSerializer):
             'is_system_role', 'permissions_count', 'users_count', 'created_at', 'updated_at'
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
+
+    def get_display_name(self, obj) -> str:
+        return obj.name.replace('_', ' ').title()
+
+    def get_is_system_role(self, obj) -> bool:
+        from core.authorization_catalog import HISTORICAL_ROLES, STANDARD_ROLES
+        return obj.name in set(STANDARD_ROLES) | set(HISTORICAL_ROLES)
     
-    def get_permissions_count(self, obj):
+    def get_permissions_count(self, obj) -> int:
         """Retourne le nombre de permissions du rôle."""
-        from .models import RolePermission
         # Vérifier si l'objet Role a un ID (est sauvegardé en base)
         if hasattr(obj, 'id') and obj.id:
             return RolePermission.objects.filter(role=obj).count()
@@ -46,9 +59,8 @@ class RoleSerializer(serializers.ModelSerializer):
             # Pour les objets Role temporaires, retourner 0
             return 0
     
-    def get_users_count(self, obj):
+    def get_users_count(self, obj) -> int:
         """Retourne le nombre d'utilisateurs ayant ce rôle."""
-        from .models import UserRole
         # Vérifier si l'objet Role a un ID (est sauvegardé en base)
         if hasattr(obj, 'id') and obj.id:
             return UserRole.objects.filter(role=obj, is_active=True).count()
@@ -96,7 +108,7 @@ class PermissionLogSerializer(serializers.ModelSerializer):
     """Serializer pour les logs de permissions."""
     user_username = serializers.CharField(source='user.username', read_only=True)
     permission_name = serializers.CharField(source='permission.name', read_only=True)
-    role_name = serializers.CharField(source='role.display_name', read_only=True)
+    role_name = serializers.CharField(source='role.name', read_only=True)
     target_user_username = serializers.CharField(source='target_user.username', read_only=True)
     action_display = serializers.CharField(source='get_action_display', read_only=True)
     
@@ -126,23 +138,23 @@ class UserPermissionSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'date_joined']
     
-    def get_permissions(self, obj):
+    def get_permissions(self, obj) -> list:
         """Retourne les permissions de l'utilisateur."""
         from core.permissions import get_user_permissions
         user_permissions = get_user_permissions(obj)
         return PermissionSerializer(user_permissions, many=True).data
     
-    def get_roles(self, obj):
+    def get_roles(self, obj) -> list:
         """Retourne les rôles de l'utilisateur."""
         from core.permissions import get_user_roles
         user_roles = get_user_roles(obj)
         return RoleSerializer(user_roles, many=True).data
     
-    def get_permission_codes(self, obj):
+    def get_permission_codes(self, obj) -> list[str]:
         """Retourne les codes des permissions de l'utilisateur."""
         from core.permissions import get_user_permissions
         user_permissions = get_user_permissions(obj)
-        return [p.code for p in user_permissions]
+        return [p.name for p in user_permissions]
 
 
 class PermissionCheckSerializer(serializers.Serializer):

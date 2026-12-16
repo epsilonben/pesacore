@@ -39,12 +39,13 @@ class TenantSerializer(serializers.ModelSerializer):
             'admin_info', 'sites_info', 'users_info'
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
+        ref_name = 'PlatformTenant'
     
-    def get_sites_count(self, obj):
+    def get_sites_count(self, obj) -> int:
         """Compter le nombre de sites actifs du tenant."""
         return obj.sites.filter(is_active=True).count()
     
-    def get_users_count(self, obj):
+    def get_users_count(self, obj) -> int:
         """Compter le nombre d'utilisateurs actifs du tenant."""
         from sitesmgmt.models import UserSiteAssignment
         return UserSiteAssignment.objects.filter(
@@ -52,7 +53,7 @@ class TenantSerializer(serializers.ModelSerializer):
             is_active=True
         ).values_list('user', flat=True).distinct().count()
     
-    def get_admin_info(self, obj):
+    def get_admin_info(self, obj) -> dict | None:
         """Récupérer les informations de l'admin du tenant."""
         from sitesmgmt.models import UserSiteAssignment
         from accounts.models import Role
@@ -78,7 +79,7 @@ class TenantSerializer(serializers.ModelSerializer):
             }
         return None
     
-    def get_sites_info(self, obj):
+    def get_sites_info(self, obj) -> list[dict]:
         """Récupérer les informations des sites du tenant."""
         sites = obj.sites.filter(is_active=True).order_by('name')
         return [
@@ -95,7 +96,7 @@ class TenantSerializer(serializers.ModelSerializer):
             for site in sites
         ]
     
-    def get_users_info(self, obj):
+    def get_users_info(self, obj) -> list[dict]:
         """Récupérer les informations de tous les utilisateurs du tenant."""
         from sitesmgmt.models import UserSiteAssignment
         from accounts.models import Role
@@ -174,14 +175,15 @@ class TenantDetailSerializer(TenantSerializer):
     
     class Meta(TenantSerializer.Meta):
         fields = TenantSerializer.Meta.fields + ['sites', 'recent_logs']
+        ref_name = 'PlatformTenantDetail'
     
-    def get_sites(self, obj):
+    def get_sites(self, obj) -> list:
         """Récupérer les sites du tenant."""
         from sitesmgmt.serializers import SiteSerializer
         sites = obj.sites.filter(is_active=True).order_by('name')
         return SiteSerializer(sites, many=True).data
     
-    def get_recent_logs(self, obj):
+    def get_recent_logs(self, obj) -> list[dict]:
         """Récupérer les logs récents du tenant."""
         from .models import TenantCreationLog
         logs = TenantCreationLog.objects.filter(
@@ -275,7 +277,7 @@ class TenantInvitationSerializer(serializers.ModelSerializer):
             'created_at', 'updated_at'
         ]
     
-    def get_is_expired(self, obj):
+    def get_is_expired(self, obj) -> bool:
         """Vérifier si l'invitation a expiré."""
         return obj.is_expired()
 
@@ -384,7 +386,7 @@ class UserPlatformRoleSerializer(serializers.Serializer):
     platform_roles = PlatformRoleSerializer(many=True)
     tenant_assignments = serializers.SerializerMethodField()
     
-    def get_tenant_assignments(self, obj):
+    def get_tenant_assignments(self, obj) -> list[dict]:
         """Récupérer les assignations de tenant de l'utilisateur."""
         from sitesmgmt.models import UserSiteAssignment
         assignments = UserSiteAssignment.objects.filter(
@@ -400,7 +402,7 @@ class UserPlatformRoleSerializer(serializers.Serializer):
                 'tenant_name': assignment.site.tenant.name,
                 'tenant_code': assignment.site.tenant.code,
                 'role_name': assignment.role.name,
-                'role_display_name': assignment.role.display_name,
+                'role_display_name': assignment.role.name.replace('_', ' ').title(),
                 'is_default': assignment.is_default,
                 'assigned_at': assignment.created_at
             }

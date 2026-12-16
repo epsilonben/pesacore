@@ -4,6 +4,7 @@ Vues simples pour la création d'utilisateurs sans système de permissions compl
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
+from platformmgmt.permissions import IsPlatformAdmin
 from rest_framework.response import Response
 from django.contrib.auth import get_user_model
 from django.core.mail import send_mail
@@ -13,6 +14,8 @@ from django.utils.html import strip_tags
 import logging
 
 from .simple_user_serializer import SimpleUserCreateSerializer, SmartUserSerializer, UserUpdateSerializer, ChangePasswordSerializer
+from drf_spectacular.utils import extend_schema
+from core.openapi import ApiEnvelopeSerializer, EmptySerializer
 
 User = get_user_model()
 logger = logging.getLogger(__name__)
@@ -61,8 +64,9 @@ def send_welcome_email(user, temp_password=None, tenant=None, role=None):
         return False
 
 
+@extend_schema(request=SimpleUserCreateSerializer, responses={201: ApiEnvelopeSerializer})
 @api_view(['POST'])
-@permission_classes([IsAuthenticated])
+@permission_classes([IsAuthenticated, IsPlatformAdmin])
 def create_simple_user(request):
     """
     Crée un nouvel utilisateur avec un mot de passe temporaire.
@@ -123,8 +127,9 @@ def create_simple_user(request):
         )
 
 
+@extend_schema(request=SmartUserSerializer, responses={200: ApiEnvelopeSerializer})
 @api_view(['POST'])
-@permission_classes([IsAuthenticated])
+@permission_classes([IsAuthenticated, IsPlatformAdmin])
 def smart_user_handler(request):
     """
     Gère intelligemment la création ou la sélection d'utilisateurs.
@@ -186,8 +191,9 @@ def smart_user_handler(request):
         )
 
 
+@extend_schema(request=UserUpdateSerializer, responses={200: ApiEnvelopeSerializer})
 @api_view(['PUT', 'PATCH'])
-@permission_classes([IsAuthenticated])
+@permission_classes([IsAuthenticated, IsPlatformAdmin])
 def update_user(request, user_id):
     """
     Modifie les informations d'un utilisateur existant.
@@ -239,8 +245,9 @@ def update_user(request, user_id):
         )
 
 
+@extend_schema(request=ChangePasswordSerializer, responses={200: ApiEnvelopeSerializer})
 @api_view(['POST'])
-@permission_classes([IsAuthenticated])
+@permission_classes([IsAuthenticated, IsPlatformAdmin])
 def change_user_password(request, user_id):
     """
     Change le mot de passe d'un utilisateur.
@@ -304,8 +311,9 @@ def change_user_password(request, user_id):
         )
 
 
+@extend_schema(request=EmptySerializer, responses={200: ApiEnvelopeSerializer})
 @api_view(['POST'])
-@permission_classes([])  # Temporairement sans authentification pour le test
+@permission_classes([IsAuthenticated, IsPlatformAdmin])
 def test_email_sending(request):
     """
     Test d'envoi d'email simple pour vérifier la configuration.

@@ -38,7 +38,7 @@ THIRD_PARTY_APPS = [
 ]
 
 LOCAL_APPS = [
-    'core',
+    'core.apps.CoreConfig',
     'accounts',
     'sitesmgmt',
     'authentication',
@@ -164,11 +164,10 @@ SITE_ID = 1
 # Django REST Framework
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
-        'rest_framework_simplejwt.authentication.JWTAuthentication',
+        'core.authentication.TenantJWTAuthentication',
     ),
     'DEFAULT_PERMISSION_CLASSES': (
-        'rest_framework.permissions.AllowAny',
-        #'rest_framework.permissions.IsAuthenticated',
+        'rest_framework.permissions.IsAuthenticated',
     ),
     'DEFAULT_PAGINATION_CLASS': 'core.utils.pagination.StandardResultsSetPagination',
     'PAGE_SIZE': 20,
@@ -177,12 +176,17 @@ REST_FRAMEWORK = {
         'rest_framework.filters.SearchFilter',
         'rest_framework.filters.OrderingFilter',
     ),
+    'DEFAULT_THROTTLE_CLASSES': (
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle',
+    ),
     'DEFAULT_THROTTLE_RATES': {
         'anon': '60/minute',
         'user': '120/minute',
         'public_form': '10/hour',
+        'login': '10/minute',
     },
-    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    'DEFAULT_SCHEMA_CLASS': 'core.openapi.PesacoreAutoSchema',
 }
 
 # Destinataires des notifications de demandes site public (emails séparés par des virgules)
@@ -196,11 +200,11 @@ PUBLIC_SITE_CC_EMAILS = os.environ.get(
 )
 
 # JWT Settings
-# Désactivation de l'expiration automatique - les tokens n'expirent que lorsque l'utilisateur quitte la plateforme
-# Durée très longue (1 an) pour éviter l'expiration automatique
+# Les variables d'environnement SIMPLE_JWT_*_LIFETIME sont interprétées en JOURS.
+# Défaut commercial : access 1 jour, refresh 7 jours, rotation + blacklist.
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(days=int(os.environ.get('SIMPLE_JWT_ACCESS_TOKEN_LIFETIME', 365))),  # 1 an au lieu de 45 minutes
-    'REFRESH_TOKEN_LIFETIME': timedelta(days=int(os.environ.get('SIMPLE_JWT_REFRESH_TOKEN_LIFETIME', 365))),  # 1 an au lieu de 7 jours
+    'ACCESS_TOKEN_LIFETIME': timedelta(days=int(os.environ.get('SIMPLE_JWT_ACCESS_TOKEN_LIFETIME', 1))),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=int(os.environ.get('SIMPLE_JWT_REFRESH_TOKEN_LIFETIME', 7))),
     'ROTATE_REFRESH_TOKENS': True,
     'BLACKLIST_AFTER_ROTATION': True,
     'UPDATE_LAST_LOGIN': True,
@@ -236,15 +240,101 @@ SPECTACULAR_SETTINGS = {
         {'url': '/api', 'description': 'API Server'},
     ],
     'COMPONENT_SPLIT_REQUEST': True,
-    'SECURITY': [
-        {
-            'Bearer': {
-                'type': 'http',
-                'scheme': 'bearer',
-                'bearerFormat': 'JWT',
-            }
-        }
-    ],
+    # Les exigences de sécurité OpenAPI référencent un schéma, pas sa définition.
+    'SECURITY': [{'Bearer': []}],
+    'ENUM_NAME_OVERRIDES': {
+        'AccessLevelEnum': 'accounts.models.Permission.ACCESS_LEVEL_CHOICES',
+        'SitesmgmtSessionTypeEnum': 'sitesmgmt.models.UserSiteAssignment.SESSION_TYPE_CHOICES',
+        'AdministrationSessionTypeEnum': 'administration.models.UserSession.SESSION_TYPE_CHOICES',
+        'WeighingTicketStatusEnum': 'weighing.models.WeighingTicket.STATUS_CHOICES',
+        'WeighingStepStatusEnum': [
+            ('PENDING', 'En attente'),
+            ('IN_PROGRESS', 'En cours'),
+            ('COMPLETED', 'Terminee'),
+            ('ERROR', 'Erreur'),
+        ],
+        'EmailStatusEnum': 'weighing.models.Email.STATUT_CHOICES',
+        'PontBasculeStatusEnum': 'pont_bascule.models.PontBascule.STATUS_CHOICES',
+        'WelcomeEmailStatusEnum': 'administration.models.WelcomeEmail.STATUS_CHOICES',
+        'TenantInvitationStatusEnum': 'platformmgmt.models.TenantInvitation.STATUS_CHOICES',
+        'AccessRequestStatusEnum': 'public_site.models.AccessRequest.Status',
+        'ProduitTypeEnum': 'weighing.models.TypeProduit',
+        'ConditionnementTypeEnum': [
+            ('sac', 'Sac'),
+            ('carton', 'Carton'),
+            ('bidon', 'Bidon'),
+            ('palette', 'Palette'),
+            ('autre', 'Autre'),
+        ],
+        'ClientTypeEnum': [
+            ('agro-industrie', 'Agro-industrie'),
+            ('commerce-international', 'Commerce international'),
+            ('distribution-locale', 'Distribution locale'),
+            ('export-specialise', 'Export specialise'),
+            ('import-export', 'Import-Export'),
+            ('particulier', 'Particulier'),
+        ],
+        'ExportateurTypeEnum': [
+            ('entreprise-privee', 'Entreprise privee'),
+            ('cooperative', 'Cooperative'),
+            ('negociant', 'Negociant'),
+            ('grossiste', 'Grossiste'),
+            ('importateur', 'Importateur'),
+            ('autre', 'Autre'),
+        ],
+        'AutocompleteValueTypeEnum': 'weighing.models.AutocompleteValue.TYPE_CHOICES',
+        'RealTimeNotificationTypeEnum': 'notifications.models.RealTimeNotificationType',
+        'RemorqueStatutEnum': [
+            ('actif', 'Actif'),
+            ('maintenance', 'En maintenance'),
+            ('hors-service', 'Hors service'),
+        ],
+        'ReferentielStatutEnum': [
+            ('actif', 'Actif'),
+            ('inactif', 'Inactif'),
+        ],
+        'CampagneStatutEnum': 'weighing.models.StatutCampagne',
+        'PeseeStatutEnum': 'weighing.models.StatutPesee',
+        'TicketStatutEnum': [
+            ('GENERE', 'Genere'),
+            ('IMPRIME', 'Imprime'),
+            ('ENVOYE', 'Envoye par email'),
+            ('ERREUR', 'Erreur'),
+        ],
+        'MagasinStatutEnum': [
+            ('ACTIF', 'Actif'),
+            ('INACTIF', 'Inactif'),
+            ('MAINTENANCE', 'Maintenance'),
+            ('FERME', 'Fermé'),
+        ],
+        'ConvoyeurStatutEnum': [
+            ('ACTIF', 'Actif'),
+            ('INACTIF', 'Inactif'),
+            ('SUSPENDU', 'Suspendu'),
+            ('BLOQUE', 'Bloque'),
+        ],
+        'StockStatutEnum': [
+            ('ACTIF', 'Actif'),
+            ('INACTIF', 'Inactif'),
+            ('BLOQUE', 'Bloqué'),
+        ],
+        'LotStatutEnum': 'weighing.traceability_models.StatutLot',
+        'LotPathRunStatutEnum': 'weighing.traceability_models.StatutPathRun',
+        'StepRunStatutEnum': 'weighing.traceability_models.StatutStepRun',
+        'MagasinTransferStatutEnum': 'weighing.traceability_models.StatutTransfert',
+        'SalesDossierStatutEnum': 'weighing.traceability_models.StatutDossierCommercial',
+        'TypeOperationEnum': 'weighing.traceability_models.TypeOperation',
+        'SalesDossierTypeOperationEnum': 'weighing.traceability_models.TypeDossierCommercial',
+        'ModeTarificationEnum': 'weighing.traceability_models.ModeTarification',
+        'SmartUserModeEnum': [
+            ('create', 'create'),
+            ('select', 'select'),
+        ],
+        'SalesModeTarificationEnum': [
+            ('TONNAGE', 'TONNAGE'),
+            ('FORFAIT', 'FORFAIT'),
+        ],
+    },
     'TAGS': [
         {'name': 'auth', 'description': 'Authentification et gestion des utilisateurs'},
         {'name': 'sites', 'description': 'Gestion multi-site'},

@@ -5,6 +5,8 @@ from rest_framework import generics, status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from drf_spectacular.utils import extend_schema
+from core.openapi import PlatformEnvelopeSerializer, ReasonSerializer, EmptySerializer
 from django.shortcuts import get_object_or_404
 from django.db import transaction, models
 from django.utils import timezone
@@ -211,6 +213,7 @@ class TenantDetailView(generics.RetrieveUpdateDestroyAPIView):
 # ACTIONS SPÉCIFIQUES SUR LES TENANTS
 # ============================================================================
 
+@extend_schema(request=ReasonSerializer, responses={200: PlatformEnvelopeSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated, CanManageTenant])
 def deactivate_tenant(request, tenant_id):
@@ -223,6 +226,7 @@ def deactivate_tenant(request, tenant_id):
     return block_tenant(request, tenant_id)
 
 
+@extend_schema(request=ReasonSerializer, responses={200: PlatformEnvelopeSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated, CanManageTenant])
 def block_tenant(request, tenant_id):
@@ -285,6 +289,7 @@ def block_tenant(request, tenant_id):
         )
 
 
+@extend_schema(request=EmptySerializer, responses={200: PlatformEnvelopeSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated, CanManageTenant])
 def unblock_tenant(request, tenant_id):
@@ -340,6 +345,7 @@ def unblock_tenant(request, tenant_id):
         )
 
 
+@extend_schema(request=EmptySerializer, responses={200: PlatformEnvelopeSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated, IsPlatformSuperAdmin])
 def delete_tenant(request, tenant_id):
@@ -413,6 +419,7 @@ def delete_tenant(request, tenant_id):
         )
 
 
+@extend_schema(responses={200: PlatformEnvelopeSerializer})
 @api_view(['GET'])
 @permission_classes([IsAuthenticated, CanManageTenant])
 def tenant_dependencies(request, tenant_id):
@@ -501,6 +508,7 @@ def tenant_dependencies(request, tenant_id):
 # STATISTIQUES
 # ============================================================================
 
+@extend_schema(responses={200: PlatformEnvelopeSerializer})
 @api_view(['GET'])
 @permission_classes([IsAuthenticated, IsPlatformAdmin])
 def platform_statistics(request):
@@ -522,6 +530,7 @@ def platform_statistics(request):
         )
 
 
+@extend_schema(responses={200: PlatformEnvelopeSerializer})
 @api_view(['GET'])
 @permission_classes([IsAuthenticated, CanManageTenant])
 def tenant_statistics(request, tenant_id):
@@ -616,6 +625,7 @@ class TenantInvitationListView(generics.ListCreateAPIView):
             )
 
 
+@extend_schema(request=EmptySerializer, responses={200: PlatformEnvelopeSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def accept_invitation(request, token):
@@ -743,8 +753,9 @@ class PlatformRoleListView(generics.ListAPIView):
 # ENDPOINTS UTILITAIRES
 # ============================================================================
 
+@extend_schema(responses={200: PlatformEnvelopeSerializer})
 @api_view(['GET'])
-@permission_classes([IsAuthenticated])
+@permission_classes([IsAuthenticated, IsPlatformAdmin])
 def platform_health_check(request):
     """
     Vérification de l'état de santé de la plateforme.
@@ -777,6 +788,7 @@ def platform_health_check(request):
         )
 
 
+@extend_schema(responses={200: PlatformEnvelopeSerializer})
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def platform_version(request):
@@ -810,7 +822,7 @@ class UserListView(generics.ListAPIView):
     GET /api/v1/platform/users/?page=1&size=20&search=terme
     """
     serializer_class = UserListSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsPlatformAdmin]
     
     def get_queryset(self):
         """Récupérer les utilisateurs avec filtrage."""

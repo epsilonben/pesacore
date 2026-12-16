@@ -5,6 +5,8 @@ from rest_framework.permissions import IsAuthenticated
 from django.shortcuts import get_object_or_404
 from django.db.models import Q
 
+from core.tenant_context import scope_queryset, user_can_access_site
+from core.openapi import swagger_fake_queryset
 from .models import PontBascule
 from .serializers import (
     PontBasculeSerializer,
@@ -39,10 +41,21 @@ class PontBasculeViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         """Filtre le queryset selon les parametres de requete"""
         queryset = PontBascule.objects.select_related('tenant', 'site')
+        fake = swagger_fake_queryset(self, queryset)
+        if fake is not None:
+            return fake
+        queryset = scope_queryset(
+            queryset,
+            self.request,
+        )
         
         # Filtrage par site
         site_id = self.request.query_params.get('site_id')
         if site_id:
+            from sitesmgmt.models import Site
+            site = Site.objects.filter(id=site_id).first()
+            if site is None or not user_can_access_site(self.request.user, site):
+                return queryset.none()
             queryset = queryset.filter(site_id=site_id)
         
         # Filtrage par tenant
@@ -112,10 +125,11 @@ class PontBasculeViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['get'])
     def statistics(self, request):
         """Retourne des statistiques sur les ponts bascule"""
-        total = PontBascule.objects.count()
-        active = PontBascule.objects.filter(status='active').count()
-        maintenance = PontBascule.objects.filter(status='maintenance').count()
-        inactive = PontBascule.objects.filter(status='inactive').count()
+        scoped = self.get_queryset()
+        total = scoped.count()
+        active = scoped.filter(status='active').count()
+        maintenance = scoped.filter(status='maintenance').count()
+        inactive = scoped.filter(status='inactive').count()
         defaults = PontBascule.objects.filter(is_default=True).count()
         
         return Response({

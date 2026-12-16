@@ -11,6 +11,8 @@ from django.template.loader import render_to_string
 from django.conf import settings
 from .models import AuditLog, UserSession, WelcomeEmail
 from sitesmgmt.models import UserSiteAssignment, UserSiteSession
+from core.tenant_context import assigned_tenant_ids, is_platform_operator
+from core.openapi import swagger_fake_queryset
 from .serializers import (
     UserSiteAssignmentSerializer, UserSiteSessionSerializer,
     AuditLogSerializer, AssignSiteRequestSerializer, AssignSiteResponseSerializer,
@@ -18,8 +20,42 @@ from .serializers import (
     WelcomeEmailSendSerializer, SessionPermissionSerializer, SessionSummarySerializer,
     ResetPasswordSerializer
 )
+from drf_spectacular.utils import extend_schema
+from core.openapi import ApiEnvelopeSerializer, EmptySerializer
 
 User = get_user_model()
+
+
+def _can_read_user_scope(request, user_id):
+    if not request.user.is_authenticated:
+        return False
+    if is_platform_operator(request.user) or request.user.is_staff:
+        return True
+    if str(request.user.id) == str(user_id):
+        return True
+    target = User.objects.filter(id=user_id).first()
+    if target is None:
+        return False
+    actor_tenants = set(
+        UserSiteAssignment.objects.filter(
+            user=request.user, is_active=True, role__name='SITE_ADMIN'
+        ).values_list('site__tenant_id', flat=True)
+    )
+    return bool(actor_tenants.intersection(assigned_tenant_ids(target)))
+
+
+def _can_manage_site_assignment(request, site):
+    if is_platform_operator(request.user) or request.user.is_staff:
+        return True
+    if site is None:
+        return False
+    return UserSiteAssignment.objects.filter(
+        user=request.user,
+        site=site,
+        is_active=True,
+        role__name='SITE_ADMIN',
+    ).exists()
+
 
 class UserSiteAssignmentViewSet(viewsets.ModelViewSet):
     """ViewSet unifie pour la gestion des assignations utilisateur-site"""
@@ -28,12 +64,18 @@ class UserSiteAssignmentViewSet(viewsets.ModelViewSet):
     
     def get_queryset(self):
         """Recuperer les assignations de l'utilisateur specifie"""
+        fake = swagger_fake_queryset(self, UserSiteAssignment.objects.all())
+        if fake is not None:
+            return fake
         user_id = self.kwargs.get('user_id')
-        if user_id:
-            return UserSiteAssignment.objects.filter(
+        if user_id and _can_read_user_scope(self.request, user_id):
+            qs = UserSiteAssignment.objects.filter(
                 user_id=user_id, 
                 is_active=True
             ).select_related('site', 'role', 'user')
+            if not (is_platform_operator(self.request.user) or self.request.user.is_staff):
+                qs = qs.filter(site__tenant_id__in=assigned_tenant_ids(self.request.user))
+            return qs
         return UserSiteAssignment.objects.none()
     
     def create(self, request, *args, **kwargs):
@@ -56,6 +98,11 @@ class UserSiteAssignmentViewSet(viewsets.ModelViewSet):
                 }, status=status.HTTP_400_BAD_REQUEST)
             
             data = serializer.validated_data
+            if not _can_manage_site_assignment(request, data.get('site')):
+                return Response({
+                    'success': False,
+                    'message': 'Vous ne pouvez pas assigner cet utilisateur à ce site'
+                }, status=status.HTTP_403_FORBIDDEN)
             
             # Verifier si l'assignation existe deja
             existing_assignment = UserSiteAssignment.objects.filter(
@@ -136,6 +183,11 @@ class UserSiteAssignmentViewSet(viewsets.ModelViewSet):
         """Supprimer une assignation (remplace remove_assignment)"""
         try:
             assignment = self.get_object()
+            if not _can_manage_site_assignment(request, assignment.site):
+                return Response({
+                    'success': False,
+                    'message': 'Accès refusé'
+                }, status=status.HTTP_403_FORBIDDEN)
             
             # Desactiver l'assignation
             assignment.is_active = False
@@ -254,8 +306,11 @@ class UserSiteSessionViewSet(viewsets.ReadOnlyModelViewSet):
     
     def get_queryset(self):
         """Recuperer les sessions de l'utilisateur specifie"""
+        fake = swagger_fake_queryset(self, UserSiteSession.objects.all())
+        if fake is not None:
+            return fake
         user_id = self.kwargs.get('user_id')
-        if user_id:
+        if user_id and _can_read_user_scope(self.request, user_id):
             return UserSiteSession.objects.filter(
                 user_id=user_id, 
                 is_active=True
@@ -269,8 +324,11 @@ class AuditLogViewSet(viewsets.ReadOnlyModelViewSet):
     
     def get_queryset(self):
         """Recuperer les logs d'audit lies a l'utilisateur (auteur ou cible)."""
+        fake = swagger_fake_queryset(self, AuditLog.objects.all())
+        if fake is not None:
+            return fake
         user_id = self.kwargs.get('user_id')
-        if user_id:
+        if user_id and _can_read_user_scope(self.request, user_id):
             return AuditLog.objects.filter(
                 models.Q(user_id=user_id) | models.Q(target_user_id=user_id)
             ).select_related('user', 'target_user', 'site', 'role').order_by('-created_at')
@@ -287,7 +345,12 @@ class UserSessionViewSet(viewsets.ModelViewSet):
     
     def get_queryset(self):
         """Filtre les sessions selon les parametres."""
+        fake = swagger_fake_queryset(self, UserSession.objects.all())
+        if fake is not None:
+            return fake
         queryset = UserSession.objects.select_related('user', 'site', 'created_by')
+        if not (is_platform_operator(self.request.user) or self.request.user.is_staff):
+            queryset = queryset.filter(user=self.request.user)
         
         # Filtres
         user_id = self.request.query_params.get('user_id')
@@ -432,6 +495,7 @@ class UserSessionViewSet(viewsets.ModelViewSet):
         })
 
 
+@extend_schema(request=WelcomeEmailSendSerializer, responses={200: ApiEnvelopeSerializer})
 @api_view(['POST'])
 @permission_classes([IsAdminUser])
 def send_welcome_email(request):
@@ -600,6 +664,7 @@ L'equipe Pesacore
     return body
 
 
+@extend_schema(responses={200: UserSessionSerializer(many=True)})
 @api_view(['GET'])
 @permission_classes([IsAdminUser])
 def get_user_sessions(request, user_id):
@@ -619,6 +684,7 @@ def get_user_sessions(request, user_id):
         }, status=status.HTTP_404_NOT_FOUND)
 
 
+@extend_schema(request=EmptySerializer, responses={200: ApiEnvelopeSerializer})
 @api_view(['POST'])
 @permission_classes([IsAdminUser])
 def bulk_create_sessions(request, user_id):
@@ -709,6 +775,7 @@ def bulk_create_sessions(request, user_id):
         }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
+@extend_schema(request=ResetPasswordSerializer, responses={200: ApiEnvelopeSerializer})
 @api_view(['POST'])
 @permission_classes([IsAdminUser])
 def reset_password(request):

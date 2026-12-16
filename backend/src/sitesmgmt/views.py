@@ -10,10 +10,23 @@ from django.shortcuts import get_object_or_404
 from django.db import transaction
 from django.utils import timezone
 from rest_framework.decorators import action
+from core.openapi import (
+    ApiEnvelopeSerializer,
+    EmptySerializer,
+    ReasonSerializer,
+    SiteCodeSerializer,
+    swagger_fake_queryset,
+)
 from rest_framework.response import Response
 from rest_framework import status
 
 from core.permissions import HasPermission
+from core.tenant_context import (
+    assigned_tenant_ids,
+    attach_tenant_context,
+    is_platform_operator,
+    user_can_access_tenant,
+)
 
 from .models import Site, Tenant, SiteSwitchLog
 from .adapters import UserSiteAdapter
@@ -22,6 +35,7 @@ from .serializers import (
     SiteSerializer, SiteCreateSerializer, MySitesSerializer, SiteAssignmentSerializer,
     TenantSerializer, SiteSwitchSerializer, SiteCreateAdminSerializer
 )
+from drf_spectacular.utils import extend_schema
 # from .permissions import (
 #     HasSiteContext, IsSiteAdmin, CanManageSite, CanSwitchSite,
 #     SiteScopedQuerySetMixin
@@ -139,12 +153,17 @@ class MySitesView(generics.ListAPIView):
     """
     serializer_class = MySitesSerializer
     permission_classes = [IsAuthenticated]
+    queryset = UserSiteAssignment.objects.none()
     
     def get_queryset(self):
         """
         Get user's sites with tenant information using UserSiteAssignment.
         """
         from .models import UserSiteAssignment
+
+        fake = swagger_fake_queryset(self, UserSiteAssignment.objects.all())
+        if fake is not None:
+            return fake
         
         # Récupérer les assignations actives de l'utilisateur
         assignments = UserSiteAssignment.objects.filter(
@@ -183,6 +202,7 @@ class ActiveSiteView(generics.RetrieveAPIView):
         """
         Return the active site from request context.
         """
+        attach_tenant_context(self.request)
         active_site = getattr(self.request, 'active_site', None)
         if active_site is None:
             from rest_framework.exceptions import NotFound
@@ -190,6 +210,7 @@ class ActiveSiteView(generics.RetrieveAPIView):
         return active_site
 
 
+@extend_schema(request=SiteSwitchSerializer, responses={200: ApiEnvelopeSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def switch_site(request):
@@ -247,6 +268,7 @@ def switch_site(request):
         )
 
 
+@extend_schema(request=ReasonSerializer, responses={200: ApiEnvelopeSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated, HasPermission('site.update')])
 def block_site(request, site_id):
@@ -290,6 +312,7 @@ def block_site(request, site_id):
         )
 
 
+@extend_schema(request=EmptySerializer, responses={200: ApiEnvelopeSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated, HasPermission('site.update')])
 def unblock_site(request, site_id):
@@ -325,6 +348,7 @@ def unblock_site(request, site_id):
         )
 
 
+@extend_schema(request=SiteCreateAdminSerializer, responses={201: ApiEnvelopeSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated, IsAdminUser])
 def create_site(request):
@@ -361,6 +385,7 @@ def create_site(request):
         )
 
 
+@extend_schema(request=SiteCodeSerializer, responses={200: ApiEnvelopeSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def set_default_site(request):
@@ -412,12 +437,14 @@ def set_default_site(request):
         )
 
 
+@extend_schema(responses={200: ApiEnvelopeSerializer})
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def site_statistics(request):
     """
     Get statistics for the active site.
     """
+    attach_tenant_context(request)
     active_site = getattr(request, 'active_site', None)
     if active_site is None:
         return APIResponse.error(
@@ -488,22 +515,32 @@ def _get_client_ip(request):
 
 
 # Tenant management
+@extend_schema(responses={200: TenantSerializer(many=True)})
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def get_tenants(request):
     """
-    Get all tenants.
+    Get tenants visible to the connected user.
     """
     tenants = Tenant.objects.all()
+    if not is_platform_operator(request.user):
+        tenants = tenants.filter(id__in=assigned_tenant_ids(request.user))
     serializer = TenantSerializer(tenants, many=True)
     return APIResponse.success(data=serializer.data)
 
+@extend_schema(request=TenantSerializer, responses={201: ApiEnvelopeSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def create_tenant(request):
     """
     Create a new tenant.
     """
+    if not is_platform_operator(request.user):
+        return APIResponse.error(
+            message="Accès plateforme requis",
+            code="ACCESS_DENIED",
+            status_code=403,
+        )
     serializer = TenantSerializer(data=request.data)
     if serializer.is_valid():
         tenant = serializer.save()
@@ -517,6 +554,7 @@ def create_tenant(request):
         status_code=400
     )
 
+@extend_schema(request=TenantSerializer, responses={200: ApiEnvelopeSerializer})
 @api_view(['PUT', 'PATCH'])
 @permission_classes([IsAuthenticated])
 def update_tenant(request, tenant_id):
@@ -527,6 +565,19 @@ def update_tenant(request, tenant_id):
         tenant = Tenant.objects.get(id=tenant_id)
     except Tenant.DoesNotExist:
         return APIResponse.not_found("Tenant non trouve")
+
+    if not is_platform_operator(request.user) and not user_can_access_tenant(request.user, tenant):
+        return APIResponse.error(
+            message="Accès au tenant refusé",
+            code="ACCESS_DENIED",
+            status_code=403,
+        )
+    if not is_platform_operator(request.user):
+        return APIResponse.error(
+            message="Accès plateforme requis",
+            code="ACCESS_DENIED",
+            status_code=403,
+        )
     
     serializer = TenantSerializer(tenant, data=request.data, partial=True)
     if serializer.is_valid():
@@ -541,6 +592,7 @@ def update_tenant(request, tenant_id):
         status_code=400
     )
 
+@extend_schema(request=EmptySerializer, responses={200: ApiEnvelopeSerializer})
 @api_view(['DELETE'])
 @permission_classes([IsAuthenticated])
 def delete_tenant(request, tenant_id):
@@ -551,10 +603,18 @@ def delete_tenant(request, tenant_id):
         tenant = Tenant.objects.get(id=tenant_id)
     except Tenant.DoesNotExist:
         return APIResponse.not_found("Tenant non trouve")
+
+    if not is_platform_operator(request.user):
+        return APIResponse.error(
+            message="Accès plateforme requis",
+            code="ACCESS_DENIED",
+            status_code=403,
+        )
     
     tenant.delete()
     return APIResponse.deleted("Tenant supprime avec succes")
 
+@extend_schema(request=ReasonSerializer, responses={200: ApiEnvelopeSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def block_tenant(request, tenant_id):
@@ -564,6 +624,12 @@ def block_tenant(request, tenant_id):
     """
     try:
         tenant = Tenant.objects.get(id=tenant_id)
+        if not is_platform_operator(request.user):
+            return APIResponse.error(
+                message="Accès plateforme requis",
+                code="ACCESS_DENIED",
+                status_code=403,
+            )
         reason = request.data.get('reason', '')
         
         if not reason:
@@ -598,6 +664,7 @@ def block_tenant(request, tenant_id):
         )
 
 
+@extend_schema(request=EmptySerializer, responses={200: ApiEnvelopeSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated, HasPermission('tenant.update')])
 def unblock_tenant(request, tenant_id):
@@ -607,6 +674,12 @@ def unblock_tenant(request, tenant_id):
     """
     try:
         tenant = Tenant.objects.get(id=tenant_id)
+        if not is_platform_operator(request.user):
+            return APIResponse.error(
+                message="Accès plateforme requis",
+                code="ACCESS_DENIED",
+                status_code=403,
+            )
         
         tenant.is_blocked = False
         tenant.blocked_at = None

@@ -240,7 +240,7 @@ class UserRole(models.Model):
         ordering = ['user', 'role']
     
     def __str__(self):
-        return f"{self.user.username} - {self.role.display_name}"
+        return f"{self.user.username} - {self.role.name}"
     
     @property
     def is_expired(self):

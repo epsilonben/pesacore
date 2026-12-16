@@ -4,7 +4,11 @@ Vues pour la gestion des utilisateurs de tenant.
 from rest_framework import viewsets, status
 from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.permissions import IsAuthenticated
+from core.tenant_context import assigned_tenant_ids, is_platform_operator, user_can_access_tenant
+from core.openapi import swagger_fake_queryset
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from django.shortcuts import get_object_or_404
 from django.db import transaction
 
@@ -13,6 +17,8 @@ from .serializers import TenantUserSerializer, CreateTenantUserSerializer
 from sitesmgmt.models import Tenant
 from accounts.models import User
 from .simple_user_views import send_welcome_email
+from drf_spectacular.utils import extend_schema
+from core.openapi import ApiEnvelopeSerializer, EmptySerializer
 
 
 class TenantUserViewSet(viewsets.ModelViewSet):
@@ -21,16 +27,28 @@ class TenantUserViewSet(viewsets.ModelViewSet):
     """
     serializer_class = TenantUserSerializer
     permission_classes = [IsAuthenticated]
+
+    def get_permissions(self):
+        if self.action in ('create', 'update', 'partial_update', 'destroy', 'add_user_to_tenant'):
+            from platformmgmt.permissions import IsPlatformAdmin
+            return [IsAuthenticated(), IsPlatformAdmin()]
+        return [IsAuthenticated()]
     
     def get_queryset(self):
         """Récupérer les utilisateurs de tenant selon le contexte."""
+        qs = TenantUser.objects.filter(is_active=True).select_related('user', 'tenant', 'assigned_by')
+        fake = swagger_fake_queryset(self, qs)
+        if fake is not None:
+            return fake
         tenant_id = self.request.query_params.get('tenant_id')
+        if not is_platform_operator(self.request.user):
+            qs = qs.filter(tenant_id__in=assigned_tenant_ids(self.request.user))
         if tenant_id:
-            return TenantUser.objects.filter(
-                tenant_id=tenant_id,
-                is_active=True
-            ).select_related('user', 'tenant', 'assigned_by')
-        return TenantUser.objects.filter(is_active=True).select_related('user', 'tenant', 'assigned_by')
+            tenant = Tenant.objects.filter(id=tenant_id).first()
+            if tenant is None or not user_can_access_tenant(self.request.user, tenant):
+                return qs.none()
+            qs = qs.filter(tenant_id=tenant_id)
+        return qs
     
     def perform_create(self, serializer):
         """Créer un utilisateur de tenant."""
@@ -239,7 +257,7 @@ class TenantUserViewSet(viewsets.ModelViewSet):
         POST /api/v1/platform/tenant-users/sync-roles/
         """
         from sitesmgmt.models import UserSiteAssignment
-        from weighing.models import Role
+        from accounts.models import Role
         from sitesmgmt.models import Site
         
         try:
@@ -347,16 +365,19 @@ class TenantUserViewSet(viewsets.ModelViewSet):
             )
 
 
+@extend_schema(request=EmptySerializer, responses={200: ApiEnvelopeSerializer})
 @api_view(['POST'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def sync_tenant_users_to_roles_public(request):
+    if not is_platform_operator(request.user):
+        return Response({'error': 'Accès plateforme requis'}, status=status.HTTP_403_FORBIDDEN)
     """
     Endpoint public pour synchroniser tous les TenantUser avec la table UserSiteAssignment.
     
     POST /api/v1/platform/sync-roles/
     """
     from sitesmgmt.models import UserSiteAssignment
-    from weighing.models import Role
+    from accounts.models import Role
     from sitesmgmt.models import Site
     
     try:
@@ -463,6 +484,12 @@ def sync_tenant_users_to_roles_public(request):
             status=status.HTTP_500_INTERNAL_SERVER_ERROR
         )
 
+    @extend_schema(
+        parameters=[
+            OpenApiParameter('tenant_id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+        responses={200: TenantUserSerializer(many=True)},
+    )
     @action(detail=False, methods=['get'], url_path='(?P<tenant_id>[^/.]+)')
     def get_tenant_users(self, request, tenant_id=None):
         """

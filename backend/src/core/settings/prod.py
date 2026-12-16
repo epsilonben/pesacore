@@ -35,8 +35,10 @@ CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.environ.get('CSRF_TRUSTED_ORIGINS'
 
 # DRF throttling strict
 REST_FRAMEWORK['DEFAULT_THROTTLE_RATES'] = {
-    'anon': '50/hour',
-    'user': '500/hour'
+    'anon': '60/minute',
+    'user': '180/minute',
+    'public_form': '10/hour',
+    'login': '10/minute',
 }
 
 # Database connection pooling

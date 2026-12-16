@@ -19,6 +19,7 @@ class TenantSerializer(serializers.ModelSerializer):
             'blocked_by', 'blocked_by_name', 'block_reason', 'created_at', 'updated_at'
         ]
         read_only_fields = ['id', 'created_at', 'updated_at', 'blocked_at', 'blocked_by', 'blocked_by_name']
+        ref_name = 'SitesmgmtTenant'
 
 
 class SiteSerializer(serializers.ModelSerializer):

@@ -1,12 +1,29 @@
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from .models import PbSettings
+from core.openapi import VillesResponseSerializer
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 import json
 
 
+@extend_schema_view(
+    get_villes=extend_schema(
+        parameters=[
+            OpenApiParameter('region', str, OpenApiParameter.QUERY),
+            OpenApiParameter('type', str, OpenApiParameter.QUERY),
+            OpenApiParameter('search', str, OpenApiParameter.QUERY),
+        ],
+        responses=VillesResponseSerializer,
+    ),
+    get_regions=extend_schema(responses=VillesResponseSerializer),
+    get_villes_stats=extend_schema(responses=VillesResponseSerializer),
+)
 class VillesViewSet(viewsets.ViewSet):
     """ViewSet pour les villes de la Côte d'Ivoire."""
+    permission_classes = [IsAuthenticated]
+    serializer_class = VillesResponseSerializer
 
     @action(detail=False, methods=['get'], url_path='')
     def get_villes(self, request):

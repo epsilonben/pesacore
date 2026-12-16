@@ -458,6 +458,12 @@ class PeseeActionsTestCase(TestCase):
             code='TESTSITE',
             tenant=self.tenant,
             )
+        from accounts.models import Role
+        from sitesmgmt.models import UserSiteAssignment
+        role, _ = Role.objects.get_or_create(name='OPERATOR', defaults={'is_active': True})
+        UserSiteAssignment.objects.create(
+            user=self.user, site=self.site, role=role, is_active=True, is_default=True
+        )
         
         self.pont_bascule = PontBascule.objects.create(
             name='Pont Test',

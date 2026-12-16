@@ -1,4 +1,5 @@
 from rest_framework import viewsets, status
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from django.http import JsonResponse
@@ -12,6 +13,7 @@ class PbSettingsViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = PbSettings.objects.all()
     serializer_class = PbSettingsSerializer
     lookup_field = 'setting_name'
+    permission_classes = [IsAuthenticated]
     
     @action(detail=False, methods=['get'], url_path='motif_refoulee')
     def get_motifs_refoulement(self, request):

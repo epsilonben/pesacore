@@ -46,7 +46,7 @@ class LotEventSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
-    def get_auteur_nom(self, obj):
+    def get_auteur_nom(self, obj) -> str | None:
         if obj.auteur_id:
             return getattr(obj.auteur, 'get_full_name', lambda: '')() or str(obj.auteur)
         return None
@@ -109,7 +109,7 @@ class LotSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['code', 'created_by', 'created_at', 'updated_at']
 
-    def get_path_runs(self, obj):
+    def get_path_runs(self, obj) -> list:
         runs = obj.path_runs.select_related(
             'path_version', 'path_version__path'
         ).prefetch_related(
@@ -176,7 +176,7 @@ class WeighingPathDefinitionSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['created_at', 'updated_at']
 
-    def get_latest_version(self, obj):
+    def get_latest_version(self, obj) -> dict | None:
         v = obj.versions.order_by('-version_number').first()
         return WeighingPathVersionSerializer(v).data if v else None
 

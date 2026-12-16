@@ -6,7 +6,10 @@ import logging
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.viewsets import ViewSet
+from core.tenant_context import scope_queryset
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from django.db.models import Count, Sum, Avg, Q, F
 from django.utils import timezone
 from datetime import datetime, timedelta, date
@@ -22,8 +25,41 @@ from .serializers import (
 logger = logging.getLogger(__name__)
 
 
+STATS_QUERY_PARAMS = [
+    OpenApiParameter('start_date', str, OpenApiParameter.QUERY),
+    OpenApiParameter('end_date', str, OpenApiParameter.QUERY),
+    OpenApiParameter('type_pesee', str, OpenApiParameter.QUERY),
+    OpenApiParameter('status', str, OpenApiParameter.QUERY),
+    OpenApiParameter('statut', str, OpenApiParameter.QUERY),
+    OpenApiParameter('product_id', int, OpenApiParameter.QUERY),
+    OpenApiParameter('produit', int, OpenApiParameter.QUERY),
+]
+
+
+@extend_schema_view(
+    general_stats=extend_schema(parameters=STATS_QUERY_PARAMS, responses=StatisticsSerializer),
+    time_series=extend_schema(parameters=STATS_QUERY_PARAMS, responses=TimeSeriesDataSerializer(many=True)),
+    product_stats=extend_schema(parameters=STATS_QUERY_PARAMS, responses=ProductStatisticsSerializer(many=True)),
+    client_stats=extend_schema(parameters=STATS_QUERY_PARAMS, responses=ClientStatisticsSerializer(many=True)),
+    driver_stats=extend_schema(parameters=STATS_QUERY_PARAMS, responses=DriverStatisticsSerializer(many=True)),
+    vehicle_stats=extend_schema(parameters=STATS_QUERY_PARAMS, responses=VehicleStatisticsSerializer(many=True)),
+    supplier_stats=extend_schema(parameters=STATS_QUERY_PARAMS, responses=SupplierStatisticsSerializer(many=True)),
+    transporter_stats=extend_schema(parameters=STATS_QUERY_PARAMS, responses=TransporterStatisticsSerializer(many=True)),
+    exporter_stats=extend_schema(parameters=STATS_QUERY_PARAMS, responses=ExporterStatisticsSerializer(many=True)),
+    predefined_reports=extend_schema(responses=PredefinedReportSerializer(many=True)),
+    custom_report=extend_schema(request=ReportDataSerializer, responses=ReportDataSerializer),
+    export_report=extend_schema(request=ReportDataSerializer, responses=ReportDataSerializer),
+)
 class StatisticsViewSet(ViewSet):
     """ViewSet pour les statistiques des pesées."""
+    permission_classes = [IsAuthenticated]
+    serializer_class = StatisticsSerializer
+
+    def _scoped_pesees(self, request):
+        queryset = Pesee.objects.all()
+        if getattr(self, 'swagger_fake_view', False):
+            return queryset.none()
+        return scope_queryset(queryset, request)
 
     def _apply_common_filters(self, queryset, request):
         """Applique les filtres communs (période + acteurs + type)."""
@@ -64,7 +100,7 @@ class StatisticsViewSet(ViewSet):
     def general_stats(self, request):
         """Récupère les statistiques générales des pesées."""
         try:
-            queryset = self._apply_common_filters(Pesee.objects.all(), request)
+            queryset = self._apply_common_filters(self._scoped_pesees(request), request)
             
             # Calculer les statistiques
             total_pesées = queryset.count()
@@ -177,7 +213,7 @@ class StatisticsViewSet(ViewSet):
             time_series_data = []
             print(f"🔍 Génération de {len(dates)} dates pour la période {start_date_obj} à {end_date_obj}")
             
-            base_qs = self._apply_common_filters(Pesee.objects.all(), request)
+            base_qs = self._apply_common_filters(self._scoped_pesees(request), request)
 
             for date_obj in dates:
                 pesées_du_jour = base_qs.filter(date_heure__date=date_obj)
@@ -230,7 +266,7 @@ class StatisticsViewSet(ViewSet):
     def product_stats(self, request):
         """Récupère les statistiques par produit."""
         try:
-            queryset = self._apply_common_filters(Pesee.objects.select_related('produit'), request)
+            queryset = self._apply_common_filters(self._scoped_pesees(request).select_related('produit'), request)
             
             # Grouper par produit
             product_stats = queryset.values(
@@ -272,7 +308,7 @@ class StatisticsViewSet(ViewSet):
     def client_stats(self, request):
         """Récupère les statistiques par client."""
         try:
-            queryset = self._apply_common_filters(Pesee.objects.select_related('client'), request)
+            queryset = self._apply_common_filters(self._scoped_pesees(request).select_related('client'), request)
             
             client_stats = queryset.values('client__nom').annotate(
                 total_pesées=Count('id'),
@@ -312,7 +348,7 @@ class StatisticsViewSet(ViewSet):
             start_date = request.query_params.get('start_date')
             end_date = request.query_params.get('end_date')
             
-            queryset = Pesee.objects.select_related('chauffeur')
+            queryset = self._scoped_pesees(request).select_related('chauffeur')
             if start_date:
                 queryset = queryset.filter(date_heure__date__gte=start_date)
             if end_date:
@@ -359,7 +395,7 @@ class StatisticsViewSet(ViewSet):
             start_date = request.query_params.get('start_date')
             end_date = request.query_params.get('end_date')
             
-            queryset = Pesee.objects.select_related('camion')
+            queryset = self._scoped_pesees(request).select_related('camion')
             if start_date:
                 queryset = queryset.filter(date_heure__date__gte=start_date)
             if end_date:
@@ -404,7 +440,7 @@ class StatisticsViewSet(ViewSet):
     def supplier_stats(self, request):
         """Récupère les statistiques par fournisseur."""
         try:
-            queryset = self._apply_common_filters(Pesee.objects.select_related('fournisseur'), request)
+            queryset = self._apply_common_filters(self._scoped_pesees(request).select_related('fournisseur'), request)
             
             supplier_stats = queryset.values('fournisseur__nom').annotate(
                 total_pesées=Count('id'),
@@ -444,7 +480,7 @@ class StatisticsViewSet(ViewSet):
             start_date = request.query_params.get('start_date')
             end_date = request.query_params.get('end_date')
             
-            queryset = Pesee.objects.select_related('transporteur')
+            queryset = self._scoped_pesees(request).select_related('transporteur')
             if start_date:
                 queryset = queryset.filter(date_heure__date__gte=start_date)
             if end_date:
@@ -488,7 +524,7 @@ class StatisticsViewSet(ViewSet):
             start_date = request.query_params.get('start_date')
             end_date = request.query_params.get('end_date')
             
-            queryset = Pesee.objects.select_related('exportateur')
+            queryset = self._scoped_pesees(request).select_related('exportateur')
             if start_date:
                 queryset = queryset.filter(date_heure__date__gte=start_date)
             if end_date:
@@ -537,7 +573,7 @@ class StatisticsViewSet(ViewSet):
             chart_type = request.data.get('chart_type', 'bar')
             
             # Construire le queryset de base
-            queryset = Pesee.objects.all()
+            queryset = self._scoped_pesees(request)
             
             # Appliquer les filtres
             if 'start_date' in filters:

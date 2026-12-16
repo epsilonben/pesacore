@@ -17,6 +17,7 @@ from .serializers import (
     UserSessionCreateSerializer, 
     UserSessionUpdateSerializer
 )
+from core.openapi import swagger_fake_queryset
 
 User = get_user_model()
 
@@ -24,9 +25,13 @@ User = get_user_model()
 class UserSessionViewSet(viewsets.ModelViewSet):
     """ViewSet pour la gestion des sessions utilisateur"""
     permission_classes = [IsAuthenticated]
+    queryset = UserSession.objects.all()
     
     def get_queryset(self):
         """Retourne les sessions actives non expirées de l'utilisateur connecté."""
+        fake = swagger_fake_queryset(self, UserSession.objects.all())
+        if fake is not None:
+            return fake
         return UserSession.objects.filter(
             user=self.request.user,
             is_active=True,

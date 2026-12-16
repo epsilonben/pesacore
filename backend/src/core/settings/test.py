@@ -27,3 +27,9 @@ CORS_ALLOW_ALL_ORIGINS = True
 
 # Disable CSRF for tests
 CSRF_TRUSTED_ORIGINS = ['http://testserver']
+
+# Les tests d'isolation ne doivent pas être bloqués par le rate-limit global.
+REST_FRAMEWORK = {
+    **REST_FRAMEWORK,
+    'DEFAULT_THROTTLE_CLASSES': (),
+}

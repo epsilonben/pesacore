@@ -155,6 +155,12 @@ class LotApiSmokeTests(TestCase):
         self.tenant = Tenant.objects.create(name='T2', code='T2')
         self.site = Site.objects.create(name='S2', code='S2', tenant=self.tenant)
         self.user = User.objects.create_user(username='api', password='x', email='api@test.local')
+        from accounts.models import Role
+        from sitesmgmt.models import UserSiteAssignment
+        role, _ = Role.objects.get_or_create(name='OPERATOR', defaults={'is_active': True})
+        UserSiteAssignment.objects.create(
+            user=self.user, site=self.site, role=role, is_active=True, is_default=True
+        )
         self.client = APIClient()
         self.client.force_authenticate(user=self.user)
         self.produit = Produit.objects.create(nom='Cafe', code='CAF-TEST-2')

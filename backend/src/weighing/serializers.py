@@ -55,7 +55,7 @@ class ConditionnementSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
     
-    def get_volume_calcule(self, obj):
+    def get_volume_calcule(self, obj) -> float | None:
         """Retourner le volume calcule du conditionnement."""
         return obj.calculer_volume()
 
@@ -76,7 +76,7 @@ class ConditionnementListSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
     
-    def get_volume_calcule(self, obj):
+    def get_volume_calcule(self, obj) -> float | None:
         """Retourner le volume calcule du conditionnement."""
         return obj.calculer_volume()
 
@@ -133,15 +133,15 @@ class RemorqueSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'volume', 'created_at', 'updated_at']
     
-    def get_capacite(self, obj):
+    def get_capacite(self, obj) -> float | None:
         """Convertir la capacité en float."""
         return float(obj.capacite) if obj.capacite is not None else None
     
-    def get_tare_theorique(self, obj):
+    def get_tare_theorique(self, obj) -> float | None:
         """Convertir la tare théorique en float."""
         return float(obj.tare_theorique) if obj.tare_theorique is not None else None
     
-    def get_camion_associe_info(self, obj):
+    def get_camion_associe_info(self, obj) -> dict | None:
         """Retourner les informations du camion associe."""
         if obj.camion_associe:
             return {
@@ -152,7 +152,7 @@ class RemorqueSerializer(serializers.ModelSerializer):
             }
         return None
     
-    def get_volume_calcule(self, obj):
+    def get_volume_calcule(self, obj) -> float | None:
         """Calculer le volume si pas encore calcule."""
         if not obj.volume and obj.longueur and obj.largeur and obj.hauteur:
             return float(obj.longueur * obj.largeur * obj.hauteur)
@@ -167,11 +167,11 @@ class RemorqueListSerializer(serializers.ModelSerializer):
     capacite = serializers.SerializerMethodField()
     tare_theorique = serializers.SerializerMethodField()
     
-    def get_capacite(self, obj):
+    def get_capacite(self, obj) -> float | None:
         """Convertir la capacité en float."""
         return float(obj.capacite) if obj.capacite is not None else None
     
-    def get_tare_theorique(self, obj):
+    def get_tare_theorique(self, obj) -> float | None:
         """Convertir la tare théorique en float."""
         return float(obj.tare_theorique) if obj.tare_theorique is not None else None
     
@@ -206,13 +206,13 @@ class CamionSerializer(serializers.ModelSerializer):
     tare_theorique = serializers.SerializerMethodField()
     poids_tare_moyen = serializers.SerializerMethodField()
     
-    def get_capacite(self, obj):
+    def get_capacite(self, obj) -> float | None:
         return float(obj.capacite) if obj.capacite is not None else None
     
-    def get_tare_theorique(self, obj):
+    def get_tare_theorique(self, obj) -> float | None:
         return float(obj.tare_theorique) if obj.tare_theorique is not None else None
     
-    def get_poids_tare_moyen(self, obj):
+    def get_poids_tare_moyen(self, obj) -> float | None:
         return float(obj.poids_tare_moyen) if obj.poids_tare_moyen is not None else None
     
     class Meta:
@@ -337,13 +337,13 @@ class CamionListSerializer(serializers.ModelSerializer):
     tare_theorique = serializers.SerializerMethodField()
     poids_tare_moyen = serializers.SerializerMethodField()
     
-    def get_capacite(self, obj):
+    def get_capacite(self, obj) -> float | None:
         return float(obj.capacite) if obj.capacite is not None else None
     
-    def get_tare_theorique(self, obj):
+    def get_tare_theorique(self, obj) -> float | None:
         return float(obj.tare_theorique) if obj.tare_theorique is not None else None
     
-    def get_poids_tare_moyen(self, obj):
+    def get_poids_tare_moyen(self, obj) -> float | None:
         return float(obj.poids_tare_moyen) if obj.poids_tare_moyen is not None else None
     
     class Meta:
@@ -359,7 +359,7 @@ class ChauffeurSerializer(serializers.ModelSerializer):
     """Serialiseur pour le modele Chauffeur."""
     camions_info = serializers.SerializerMethodField()
     
-    def get_camions_info(self, obj):
+    def get_camions_info(self, obj) -> list[dict]:
         """Retourner les informations des camions associés."""
         return [
             {
@@ -385,11 +385,11 @@ class ChauffeurListSerializer(serializers.ModelSerializer):
     camions_count = serializers.SerializerMethodField()
     camions_info = serializers.SerializerMethodField()
     
-    def get_camions_count(self, obj):
+    def get_camions_count(self, obj) -> int:
         """Retourner le nombre de camions associés."""
         return obj.camions.count()
     
-    def get_camions_info(self, obj):
+    def get_camions_info(self, obj) -> list[dict]:
         """Retourner les informations des camions associés."""
         return [
             {
@@ -503,7 +503,7 @@ class FicheSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'taille', 'created_at', 'updated_at']
     
-    def get_taille_mb(self, obj):
+    def get_taille_mb(self, obj) -> float:
         return obj.get_taille_mb()
 
 
@@ -572,18 +572,18 @@ class MagasinSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
     
-    def get_adresse_complete(self, obj):
+    def get_adresse_complete(self, obj) -> str:
         """Retourne l'adresse complete du magasin."""
         parts = [obj.adresse, obj.ville, obj.region, obj.pays]
         return ', '.join(filter(None, parts))
     
-    def get_coordonnees_gps(self, obj):
+    def get_coordonnees_gps(self, obj) -> str | None:
         """Retourne les coordonnees GPS si disponibles."""
         if obj.latitude and obj.longitude:
             return f"{obj.latitude}, {obj.longitude}"
         return None
     
-    def get_produits_acceptes_noms(self, obj):
+    def get_produits_acceptes_noms(self, obj) -> list[str]:
         """Retourne la liste des noms des produits acceptes."""
         return [produit.nom for produit in obj.produits_acceptes.all()]
 
@@ -620,7 +620,7 @@ class ConvoyeurSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'nombre_accompagnements', 'date_dernier_accompagnement', 'created_at', 'updated_at']
     
-    def get_camion_attache_info(self, obj):
+    def get_camion_attache_info(self, obj) -> dict | None:
         """Retourne les informations du camion attache."""
         if obj.camion_attache:
             return {
@@ -631,11 +631,11 @@ class ConvoyeurSerializer(serializers.ModelSerializer):
             }
         return None
     
-    def get_nom_complet_display(self, obj):
+    def get_nom_complet_display(self, obj) -> str:
         """Retourne le nom complet formate."""
         return obj.nom_complet or f"{obj.prenom} {obj.nom}"
     
-    def get_est_disponible(self, obj):
+    def get_est_disponible(self, obj) -> bool:
         """Verifie si le convoyeur est disponible."""
         return obj.statut == 'ACTIF' and obj.est_autorise
 
@@ -1642,13 +1642,28 @@ class WeighingTicketFilterSerializer(serializers.Serializer):
         
         return attrs
 
+def _apply_workflow_lot_alias(validated_data):
+    """Mappe le champ historique `lot` vers `numero_lot` sans changer le modèle."""
+    lot = validated_data.pop('lot', None)
+    if lot not in (None, '') and not validated_data.get('numero_lot'):
+        validated_data['numero_lot'] = str(lot)
+    return validated_data
+
+
 # Nouveaux serialiseurs pour le workflow de pesee
 class WeighingWorkflowSerializer(serializers.ModelSerializer):
     """Serialiseur pour le modele WeighingWorkflow."""
     workflow_status_display = serializers.CharField(source='get_workflow_status_display', read_only=True)
     type_pesee_display = serializers.CharField(source='get_type_pesee_display', read_only=True)
-    processus_display = serializers.CharField(source='get_processus_display', read_only=True)
+    processus_display = serializers.SerializerMethodField()
     current_step_display = serializers.CharField(source='get_current_step_display', read_only=True)
+    # Alias de contrat API : le modèle expose `numero_lot`, pas `lot`.
+    lot = serializers.CharField(
+        source='numero_lot',
+        required=False,
+        allow_blank=True,
+        allow_null=True,
+    )
     
     # Calculs automatiques
     net_weight_calculated = serializers.SerializerMethodField()
@@ -1663,6 +1678,7 @@ class WeighingWorkflowSerializer(serializers.ModelSerializer):
             'destination', 'magasin', 'numero_lot', 'lot', 'client', 'fournisseur', 'exportateur',
             'numero_transfert', 'sticker', 'produit', 'gross_weight', 'tare_weight', 'net_weight',
             'current_step', 'current_step_display', 'workflow_status', 'workflow_status_display',
+            'processus_display',
             'observations', 'gross_weight_at', 'gross_weight_user', 'quality_analysis_at',
             'quality_analysis_user', 'tare_weight_at', 'tare_weight_user', 'archived_at',
             'archived_by', 'created_at', 'updated_at', 'net_weight_calculated', 'step_statuses',
@@ -1670,13 +1686,20 @@ class WeighingWorkflowSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'code', 'created_at', 'updated_at', 'net_weight_calculated']
     
-    def get_net_weight_calculated(self, obj):
+    def get_processus_display(self, obj) -> str:
+        """Libellé de processus pour le contrat API existant."""
+        getter = getattr(obj, 'get_processus_display', None)
+        if callable(getter):
+            return getter()
+        return 'Standard'
+
+    def get_net_weight_calculated(self, obj) -> float | None:
         """Calculer le poids net si brut et tare sont disponibles."""
         if obj.gross_weight and obj.tare_weight:
             return obj.gross_weight - obj.tare_weight
         return None
     
-    def get_step_statuses(self, obj):
+    def get_step_statuses(self, obj) -> dict:
         """Obtenir le statut de chaque etape."""
         return {
             'step_1': obj.get_step_status(1),
@@ -1685,7 +1708,7 @@ class WeighingWorkflowSerializer(serializers.ModelSerializer):
             'step_4': obj.get_step_status(4),
         }
     
-    def get_can_proceed_to_next(self, obj):
+    def get_can_proceed_to_next(self, obj) -> bool:
         """Verifier si on peut passer a l'etape suivante."""
         next_step = obj.current_step + 1
         if next_step <= 4:
@@ -1695,6 +1718,7 @@ class WeighingWorkflowSerializer(serializers.ModelSerializer):
 
 class WeighingWorkflowCreateSerializer(serializers.ModelSerializer):
     """Serialiseur pour la creation d'un workflow de pesee."""
+    lot = serializers.CharField(required=False, allow_blank=True, allow_null=True)
     
     class Meta:
         model = WeighingWorkflow
@@ -1707,9 +1731,10 @@ class WeighingWorkflowCreateSerializer(serializers.ModelSerializer):
     
     def create(self, validated_data):
         """Creer un nouveau workflow avec un code unique."""
-        import uuid
         import random
         import string
+        
+        validated_data = _apply_workflow_lot_alias(validated_data)
         
         # Generer un code unique
         while True:
@@ -1726,6 +1751,7 @@ class WeighingWorkflowCreateSerializer(serializers.ModelSerializer):
 
 class WeighingWorkflowUpdateSerializer(serializers.ModelSerializer):
     """Serialiseur pour la mise a jour d'un workflow de pesee."""
+    lot = serializers.CharField(required=False, allow_blank=True, allow_null=True)
     
     class Meta:
         model = WeighingWorkflow
@@ -1735,20 +1761,32 @@ class WeighingWorkflowUpdateSerializer(serializers.ModelSerializer):
             'exportateur', 'numero_transfert', 'sticker', 'produit', 'observations'
         ]
 
+    def update(self, instance, validated_data):
+        validated_data = _apply_workflow_lot_alias(validated_data)
+        return super().update(instance, validated_data)
+
 
 class WeighingWorkflowListSerializer(serializers.ModelSerializer):
     """Serialiseur pour lister les workflows de pesee."""
     workflow_status_display = serializers.CharField(source='get_workflow_status_display', read_only=True)
     type_pesee_display = serializers.CharField(source='get_type_pesee_display', read_only=True)
-    processus_display = serializers.CharField(source='get_processus_display', read_only=True)
+    processus_display = serializers.SerializerMethodField()
     
     class Meta:
         model = WeighingWorkflow
         fields = [
-            'id', 'code', 'type_pesee', 'type_pesee_display', 'vehicule', 'produit',
+            'id', 'code', 'type_pesee', 'type_pesee_display', 'processus_display',
+            'vehicule', 'produit',
             'workflow_status', 'workflow_status_display', 'current_step', 'gross_weight',
             'tare_weight', 'net_weight', 'created_at'
         ]
+
+    def get_processus_display(self, obj) -> str:
+        """Libellé de processus pour le contrat API existant."""
+        getter = getattr(obj, 'get_processus_display', None)
+        if callable(getter):
+            return getter()
+        return 'Standard'
 
 
 class WeighingAnalysisSerializer(serializers.ModelSerializer):
@@ -1812,7 +1850,7 @@ class WeighingStepSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'workflow', 'workflow_code', 'created_at', 'updated_at']
     
-    def get_user_name(self, obj):
+    def get_user_name(self, obj) -> str | None:
         """Obtenir le nom de l'utilisateur."""
         if obj.user:
             return f"{obj.user.first_name} {obj.user.last_name}".strip() or obj.user.username
@@ -1838,7 +1876,7 @@ class WeighingWorkflowStepSerializer(serializers.ModelSerializer):
             'id', 'code', 'current_step', 'workflow_status', 'steps', 'current_step_info'
         ]
     
-    def get_current_step_info(self, obj):
+    def get_current_step_info(self, obj) -> dict | None:
         """Obtenir les informations de l'etape actuelle."""
         try:
             current_step = obj.steps.get(step_number=obj.current_step)
@@ -1969,18 +2007,18 @@ class MagasinListSerializer(serializers.ModelSerializer):
             'notes', 'created_at', 'updated_at'
         ]
     
-    def get_adresse_complete(self, obj):
+    def get_adresse_complete(self, obj) -> str:
         """Retourne l'adresse complete du magasin."""
         parts = [obj.adresse, obj.ville, obj.region, obj.pays]
         return ', '.join(filter(None, parts))
     
-    def get_coordonnees_gps(self, obj):
+    def get_coordonnees_gps(self, obj) -> str | None:
         """Retourne les coordonnees GPS si disponibles."""
         if obj.latitude and obj.longitude:
             return f"{obj.latitude}, {obj.longitude}"
         return None
     
-    def get_produits_acceptes_noms(self, obj):
+    def get_produits_acceptes_noms(self, obj) -> list[str]:
         """Retourne la liste des noms des produits acceptes."""
         return [produit.nom for produit in obj.produits_acceptes.all()]
 
@@ -2010,11 +2048,11 @@ class ConvoyeurListSerializer(serializers.ModelSerializer):
             'created_at', 'updated_at'
         ]
     
-    def get_nom_complet_display(self, obj):
+    def get_nom_complet_display(self, obj) -> str:
         """Retourne le nom complet formate."""
         return obj.nom_complet or f"{obj.prenom} {obj.nom}"
     
-    def get_camion_attache_info(self, obj):
+    def get_camion_attache_info(self, obj) -> dict | None:
         """Retourne les informations du camion attache."""
         if obj.camion_attache:
             return {
@@ -2080,8 +2118,8 @@ class AnalyseQualiteCreateSerializer(serializers.ModelSerializer):
 
 
 class EmailSerializer(serializers.ModelSerializer):
-    status_display = serializers.ReadOnlyField()
-    recipients_count = serializers.ReadOnlyField()
+    status_display = serializers.CharField(read_only=True)
+    recipients_count = serializers.IntegerField(read_only=True)
     pesee_code = serializers.CharField(source='pesee.code', read_only=True)
     
     class Meta:
@@ -2344,13 +2382,13 @@ class RefoulementSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'numero_refoulement', 'date_refoulement', 'created_at', 'updated_at']
     
-    def get_date_refoulement_display(self, obj):
+    def get_date_refoulement_display(self, obj) -> str | None:
         """Retourne la date de refoulement formatée."""
         if obj.date_refoulement:
             return obj.date_refoulement.strftime('%d/%m/%Y %H:%M')
         return None
     
-    def get_motifs(self, obj):
+    def get_motifs(self, obj) -> list:
         """Enrichit les motifs avec leurs informations complètes."""
         if not obj.motifs:
             return []
@@ -2507,7 +2545,7 @@ class RefoulementListSerializer(serializers.ModelSerializer):
             'motifs_display', 'agent_refoulement_nom', 'date_refoulement_display'
         ]
     
-    def get_date_refoulement_display(self, obj):
+    def get_date_refoulement_display(self, obj) -> str | None:
         """Retourne la date de refoulement formatée."""
         if obj.date_refoulement:
             return obj.date_refoulement.strftime('%d/%m/%Y %H:%M')
@@ -2533,7 +2571,7 @@ class CampagneEvenementSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
-    def get_auteur_nom(self, obj):
+    def get_auteur_nom(self, obj) -> str | None:
         if not obj.auteur:
             return None
         full = obj.auteur.get_full_name()
@@ -2565,16 +2603,16 @@ class CampagneListSerializer(serializers.ModelSerializer):
             'created_at', 'updated_at',
         ]
 
-    def get_produits_count(self, obj):
+    def get_produits_count(self, obj) -> int:
         return obj.produits.count()
 
-    def get_pesees_count(self, obj):
+    def get_pesees_count(self, obj) -> int:
         return obj.pesees.count()
 
-    def get_perimetre(self, obj):
+    def get_perimetre(self, obj) -> str:
         return obj.perimetre_label()
 
-    def get_sites_noms(self, obj):
+    def get_sites_noms(self, obj) -> list[str]:
         if obj.tous_les_sites:
             return []
         return list(obj.sites.values_list('name', flat=True))
@@ -2634,20 +2672,20 @@ class CampagneSerializer(serializers.ModelSerializer):
             'motif_cloture', 'tenant', 'created_by', 'created_at', 'updated_at',
         ]
 
-    def get_stats(self, obj):
+    def get_stats(self, obj) -> dict:
         from weighing.services.campagne_service import stats_campagne
         return stats_campagne(obj)
 
-    def get_created_by_nom(self, obj):
+    def get_created_by_nom(self, obj) -> str | None:
         if not obj.created_by:
             return None
         full = obj.created_by.get_full_name()
         return full or obj.created_by.email
 
-    def get_perimetre(self, obj):
+    def get_perimetre(self, obj) -> str:
         return obj.perimetre_label()
 
-    def get_sites_detail(self, obj):
+    def get_sites_detail(self, obj) -> list[dict]:
         if obj.tous_les_sites:
             return []
         return [

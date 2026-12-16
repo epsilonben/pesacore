@@ -16,6 +16,9 @@ def debug_tenant_users(request, tenant_id):
     """
     Endpoint de diagnostic pour vérifier les utilisateurs d'un tenant
     """
+    user = getattr(request, 'user', None)
+    if not user or not user.is_authenticated or not (user.is_staff or user.is_superuser):
+        return JsonResponse({'error': 'Authentification plateforme requise'}, status=403)
     try:
         # Vérifier que le tenant existe
         try:
@@ -87,6 +90,9 @@ def debug_all_tenant_users(request):
     """
     Endpoint de diagnostic pour voir tous les TenantUser
     """
+    user = getattr(request, 'user', None)
+    if not user or not user.is_authenticated or not (user.is_staff or user.is_superuser):
+        return JsonResponse({'error': 'Authentification plateforme requise'}, status=403)
     try:
         # Récupérer tous les TenantUser
         all_tenant_users = TenantUser.objects.all().select_related('user', 'tenant', 'assigned_by')

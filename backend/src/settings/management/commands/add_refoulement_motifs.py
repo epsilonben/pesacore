@@ -6,12 +6,9 @@ from settings.models import PbSettings
 import json
 
 
-class Command(BaseCommand):
-    help = 'Ajoute les motifs de refoulement dans PbSettings'
-
-    def handle(self, *args, **options):
-        # Liste complète des motifs de refoulement pour le secteur agricole/agroalimentaire
-        motifs_refoulement = [
+def get_motifs_refoulement():
+    """Référentiel validé des motifs de refoulement."""
+    return [
             {
                 "id": "qualite_humidite",
                 "libelle": "Taux d'humidité trop élevé",
@@ -300,9 +297,16 @@ class Command(BaseCommand):
                 "criticite": "Faible",
                 "code": "AFM036"
             }
-        ]
+    ]
 
-        # Créer ou mettre à jour le setting
+
+class Command(BaseCommand):
+    help = 'Ajoute les motifs de refoulement dans PbSettings'
+
+    def handle(self, *args, **options):
+        motifs_refoulement = get_motifs_refoulement()
+
+        # Créer uniquement si absent, sans écraser une personnalisation.
         setting, created = PbSettings.objects.get_or_create(
             setting_name='motif_refoulee',
             defaults={
@@ -312,10 +316,8 @@ class Command(BaseCommand):
         )
 
         if not created:
-            # Mettre à jour si le setting existe déjà
-            setting.set_json_value(motifs_refoulement)
-            setting.autoload = True
-            setting.save()
+            self.stdout.write('Motifs de refoulement déjà présents: personnalisation conservée.')
+            return
 
         self.stdout.write(
             self.style.SUCCESS(

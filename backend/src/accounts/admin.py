@@ -69,7 +69,7 @@ class UserAdmin(BaseUserAdmin):
         """
         if obj.pk:
             user_roles = UserRole.objects.filter(user=obj, is_active=True).select_related('role')
-            roles = [f"{ur.role.name} ({ur.role.display_name or ur.role.description})" for ur in user_roles]
+            roles = [f"{ur.role.name} ({ur.role.description})" for ur in user_roles]
             return ", ".join(roles) if roles else "Aucun rôle assigné"
         return "Sauvegardez d'abord l'utilisateur"
     user_roles_display.short_description = _('Rôles personnalisés')

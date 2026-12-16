@@ -1,5 +1,7 @@
 # Déploiement PESACORE (production)
 
+Audit multi-tenant et matrice des permissions : [AUDIT_MULTITENANT.md](AUDIT_MULTITENANT.md), [PERMISSIONS_MATRIX.md](PERMISSIONS_MATRIX.md).
+
 ## Domaines
 
 | Domaine | Service |

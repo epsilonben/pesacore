@@ -5,6 +5,10 @@ from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
+from core.tenant_context import scope_mouvement_queryset, scope_queryset, user_can_access_site
+from core.openapi import swagger_fake_queryset, StockReportSerializer
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
+
 from django.db import transaction
 from django.utils import timezone
 from django.contrib.auth import get_user_model
@@ -46,10 +50,17 @@ class StockViewSet(StockGenerationMixin, viewsets.ModelViewSet):
     def get_queryset(self):
         """Filtrer les stocks selon les permissions utilisateur."""
         queryset = super().get_queryset()
-        
-        # Filtrer par site si nécessaire
+        fake = swagger_fake_queryset(self, queryset)
+        if fake is not None:
+            return fake
+        queryset = scope_queryset(queryset, self.request, tenant_field=None, site_field='magasin__site')
+
         site_id = self.request.query_params.get('site_id')
         if site_id:
+            from sitesmgmt.models import Site
+            site = Site.objects.filter(id=site_id).first()
+            if site is None or not user_can_access_site(self.request.user, site):
+                return queryset.none()
             queryset = queryset.filter(magasin__site_id=site_id)
         
         return queryset
@@ -122,7 +133,7 @@ class StockViewSet(StockGenerationMixin, viewsets.ModelViewSet):
                 date_fin = datetime(annee + 1, 1, 1) - timedelta(days=1)
             
             # Récupérer les mouvements de la période
-            mouvements = MouvementStock.objects.filter(
+            mouvements = scope_mouvement_queryset(MouvementStock.objects.all(), request).filter(
                 date_mouvement__date__range=[date_debut.date(), date_fin.date()]
             )
             
@@ -211,6 +222,10 @@ class MouvementStockViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         """Filtrer les mouvements selon les permissions utilisateur."""
         queryset = super().get_queryset()
+        fake = swagger_fake_queryset(self, queryset)
+        if fake is not None:
+            return fake
+        queryset = scope_mouvement_queryset(queryset, self.request)
         
         # Optimiser les requêtes avec select_related pour éviter les requêtes N+1
         queryset = queryset.select_related(
@@ -499,10 +514,17 @@ class PeseeCompleteViewSet(viewsets.ReadOnlyModelViewSet):
     def get_queryset(self):
         """Filtrer les pesées complètes non mises en stock."""
         queryset = super().get_queryset()
-        
-        # Filtrer par site si nécessaire
+        fake = swagger_fake_queryset(self, queryset)
+        if fake is not None:
+            return fake
+        queryset = scope_queryset(queryset, self.request)
+
         site_id = self.request.query_params.get('site_id')
         if site_id:
+            from sitesmgmt.models import Site
+            site = Site.objects.filter(id=site_id).first()
+            if site is None or not user_can_access_site(self.request.user, site):
+                return queryset.none()
             queryset = queryset.filter(magasin__site_id=site_id)
         
         return queryset
@@ -525,7 +547,7 @@ class PeseeCompleteViewSet(viewsets.ReadOnlyModelViewSet):
         try:
             with transaction.atomic():
                 # Récupérer les pesées
-                pesees = Pesee.objects.filter(id__in=pesees_ids)
+                pesees = scope_queryset(Pesee.objects.filter(id__in=pesees_ids), request)
                 
                 # Créer les mouvements de stock
                 mouvements_crees = []
@@ -663,10 +685,22 @@ class PeseeCompleteViewSet(viewsets.ReadOnlyModelViewSet):
         return Response(stats)
 
 
+@extend_schema_view(
+    mouvements_quotidiens=extend_schema(
+        parameters=[
+            OpenApiParameter('date_debut', str, OpenApiParameter.QUERY, required=True),
+            OpenApiParameter('date_fin', str, OpenApiParameter.QUERY, required=True),
+        ],
+        responses=StockReportSerializer,
+    ),
+    rapport_mensuel=extend_schema(responses=StockReportSerializer),
+    enregistrements_detailles=extend_schema(responses=StockReportSerializer),
+)
 class StockReportsViewSet(viewsets.ViewSet):
     """ViewSet pour les rapports de stock avec toutes les relations."""
     
     permission_classes = [IsAuthenticated]
+    serializer_class = StockReportSerializer
     
     @action(detail=False, methods=['get'], url_path='mouvements-quotidiens')
     def mouvements_quotidiens(self, request):
@@ -683,7 +717,7 @@ class StockReportsViewSet(viewsets.ViewSet):
             date_fin = datetime.strptime(date_fin, '%Y-%m-%d').date()
             
             # Récupérer les mouvements avec toutes les relations (exclure les quantités nulles)
-            mouvements = MouvementStock.objects.filter(
+            mouvements = scope_mouvement_queryset(MouvementStock.objects.all(), request).filter(
                 date_mouvement__date__range=[date_debut, date_fin]
             ).exclude(
                 quantite=0  # Exclure les mouvements avec quantité = 0 (inclure positifs et négatifs)
@@ -774,7 +808,7 @@ class StockReportsViewSet(viewsets.ViewSet):
                 logger.info(f"Traitement date {date_str}: entrées={data['total_entrees']}, sorties={data['total_sorties']}")
                 # Calculer le stock initial (mouvements avant cette date)
                 date_obj = datetime.strptime(date_str, '%Y-%m-%d').date()
-                stock_initial = MouvementStock.objects.filter(
+                stock_initial = scope_mouvement_queryset(MouvementStock.objects.all(), request).filter(
                     date_mouvement__date__lt=date_obj
                 ).aggregate(
                     total_entrees=Sum('quantite', filter=Q(sens='ENTREE')),
@@ -837,7 +871,7 @@ class StockReportsViewSet(viewsets.ViewSet):
             annee = request.query_params.get('annee', datetime.now().year)
             
             # Récupérer les mouvements de l'année avec toutes les relations (exclure les quantités nulles)
-            mouvements = MouvementStock.objects.filter(
+            mouvements = scope_mouvement_queryset(MouvementStock.objects.all(), request).filter(
                 date_mouvement__year=annee
             ).exclude(
                 quantite=0  # Exclure les mouvements avec quantité = 0 (inclure positifs et négatifs)
@@ -868,7 +902,7 @@ class StockReportsViewSet(viewsets.ViewSet):
                     produits_data[produit_key]['magasin_nom'] = mouvement.magasin_destination.nom if mouvement.magasin_destination else 'Magasin inconnu'
                     
                     # Calculer le stock initial (mouvements avant l'année courante)
-                    stock_initial = MouvementStock.objects.filter(
+                    stock_initial = scope_mouvement_queryset(MouvementStock.objects.all(), request).filter(
                         produit=mouvement.produit,
                         magasin_destination=mouvement.magasin_destination,
                         date_mouvement__year__lt=annee
@@ -924,7 +958,7 @@ class StockReportsViewSet(viewsets.ViewSet):
             date_fin = datetime.strptime(date_fin, '%Y-%m-%d').date()
             
             # Récupérer les mouvements avec toutes les relations (exclure les quantités nulles)
-            mouvements = MouvementStock.objects.filter(
+            mouvements = scope_mouvement_queryset(MouvementStock.objects.all(), request).filter(
                 date_mouvement__date__range=[date_debut, date_fin]
             ).exclude(
                 quantite=0  # Exclure les mouvements avec quantité = 0 (inclure positifs et négatifs)

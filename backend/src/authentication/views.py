@@ -1,6 +1,7 @@
 from rest_framework import status
-from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.decorators import api_view, permission_classes, throttle_classes
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.throttling import AnonRateThrottle
 from rest_framework.response import Response
 from django.contrib.auth import authenticate, login
 from django.utils import timezone
@@ -22,9 +23,24 @@ from .services import (
 from .models import TwoFactorAuth, EmailVerificationCode
 from django.contrib.auth import get_user_model
 from core.utils.responses import success_response, error_response
+from drf_spectacular.utils import extend_schema
+from core.openapi import (
+    ApiEnvelopeSerializer,
+    LogoutRequestSerializer,
+    RefreshTokenRequestSerializer,
+    TotpCodeSerializer,
+    EmptySerializer,
+)
 
 
+class LoginRateThrottle(AnonRateThrottle):
+    scope = 'login'
+
+
+@extend_schema(request=LoginSerializer, responses={200: ApiEnvelopeSerializer, 401: ApiEnvelopeSerializer}, auth=[])
 @api_view(['POST'])
+@permission_classes([AllowAny])
+@throttle_classes([LoginRateThrottle])
 def login_view(request):
     """Vue de connexion avec support 2FA"""
     User = get_user_model()
@@ -51,6 +67,9 @@ def login_view(request):
 
     if not user:
         return error_response("Identifiants invalides", status_code=status.HTTP_401_UNAUTHORIZED)
+
+    if not user.is_active:
+        return error_response("Compte désactivé", status_code=status.HTTP_403_FORBIDDEN)
     
     # IMPORTANT: Recharger l'utilisateur depuis la base pour avoir la dernière version
     user.refresh_from_db()
@@ -150,7 +169,10 @@ def login_view(request):
     )
 
 
+@extend_schema(request=TwoFactorVerifySerializer, responses={200: ApiEnvelopeSerializer}, auth=[])
 @api_view(['POST'])
+@permission_classes([AllowAny])
+@throttle_classes([LoginRateThrottle])
 def verify_two_factor(request):
     """Verification du code 2FA"""
     User = get_user_model()
@@ -166,6 +188,9 @@ def verify_two_factor(request):
         user = User.objects.get(id=user_id)
     except User.DoesNotExist:
         return error_response("Utilisateur non trouve")
+
+    if not user.is_active:
+        return error_response("Compte désactivé", status_code=status.HTTP_403_FORBIDDEN)
     
     # Verifie le code
     is_valid, message = EmailVerificationService.verify_code(user, code, user.email)
@@ -215,7 +240,10 @@ def verify_two_factor(request):
     )
 
 
+@extend_schema(request=EmailVerificationSerializer, responses={200: ApiEnvelopeSerializer}, auth=[])
 @api_view(['POST'])
+@permission_classes([AllowAny])
+@throttle_classes([LoginRateThrottle])
 def resend_verification_code(request):
     """Renvoie un nouveau code de verification"""
     User = get_user_model()
@@ -250,6 +278,7 @@ def resend_verification_code(request):
         return error_response(message)
 
 
+@extend_schema(request=TwoFactorSetupSerializer, responses={200: ApiEnvelopeSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def setup_two_factor(request):
@@ -304,6 +333,7 @@ def setup_two_factor(request):
     return error_response("Type d'authentification non supporté")
 
 
+@extend_schema(request=TotpCodeSerializer, responses={200: ApiEnvelopeSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def verify_totp_code(request):
@@ -327,6 +357,7 @@ def verify_totp_code(request):
         return error_response("Authentification a deux facteurs non configuree")
 
 
+@extend_schema(request=BackupCodeSerializer, responses={200: ApiEnvelopeSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def verify_backup_code(request):
@@ -356,6 +387,7 @@ def verify_backup_code(request):
         return error_response("Authentification a deux facteurs non configuree")
 
 
+@extend_schema(request=EmptySerializer, responses={200: ApiEnvelopeSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def disable_two_factor(request):
@@ -373,6 +405,7 @@ def disable_two_factor(request):
         return error_response("Authentification à deux facteurs non configurée")
 
 
+@extend_schema(responses={200: ApiEnvelopeSerializer})
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def two_factor_status(request):
@@ -401,6 +434,7 @@ def two_factor_status(request):
         )
 
 
+@extend_schema(responses={200: ApiEnvelopeSerializer})
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def user_profile(request):
@@ -563,6 +597,7 @@ def user_profile(request):
         return error_response(f"Erreur: {str(e)}", status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
+@extend_schema(request=LogoutRequestSerializer, responses={200: ApiEnvelopeSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def logout_view(request):
@@ -580,7 +615,10 @@ def logout_view(request):
         return error_response(f"Erreur lors de la déconnexion: {str(e)}", status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
+@extend_schema(request=RefreshTokenRequestSerializer, responses={200: ApiEnvelopeSerializer}, auth=[])
 @api_view(['POST'])
+@permission_classes([AllowAny])
+@throttle_classes([LoginRateThrottle])
 def refresh_token_view(request):
     """Vue de rafraîchissement du token d'accès"""
     try:
@@ -588,17 +626,40 @@ def refresh_token_view(request):
         if not refresh_token:
             return error_response("Token de rafraîchissement requis", status_code=status.HTTP_400_BAD_REQUEST)
         
-        # Créer un nouveau token à partir du refresh token
         token = RefreshToken(refresh_token)
-        
-        # Générer un nouveau access token
+        user_id = token.get('user_id')
+        User = get_user_model()
+        try:
+            user = User.objects.get(id=user_id)
+        except User.DoesNotExist:
+            return error_response("Utilisateur introuvable", status_code=status.HTTP_401_UNAUTHORIZED)
+        if not user.is_active:
+            try:
+                token.blacklist()
+            except Exception:
+                pass
+            return error_response("Compte désactivé", status_code=status.HTTP_403_FORBIDDEN)
+
+        from rest_framework_simplejwt.settings import api_settings as jwt_settings
+
         new_access_token = token.access_token
-        
+        refresh_out = str(token)
+        if jwt_settings.ROTATE_REFRESH_TOKENS:
+            if jwt_settings.BLACKLIST_AFTER_ROTATION:
+                try:
+                    token.blacklist()
+                except Exception:
+                    pass
+            token.set_jti()
+            token.set_exp()
+            token.set_iat()
+            refresh_out = str(token)
+
         return success_response(
             "Token rafraîchi avec succès",
             {
                 'access': str(new_access_token),
-                'refresh': str(token)
+                'refresh': refresh_out
             }
         )
         

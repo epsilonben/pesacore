@@ -12,15 +12,20 @@ from .serializers import (
     NotificationSerializer, NotificationCreateSerializer,
     NotificationTemplateSerializer, NotificationPreferenceSerializer
 )
+from core.openapi import swagger_fake_queryset
 
 class NotificationViewSet(viewsets.ModelViewSet):
     """ViewSet pour les notifications."""
     
+    queryset = RealTimeNotification.objects.all()
     serializer_class = NotificationSerializer
     permission_classes = [IsAuthenticated]
     
     def get_queryset(self):
         """Retourne les notifications de l'utilisateur connecté."""
+        fake = swagger_fake_queryset(self, RealTimeNotification.objects.all())
+        if fake is not None:
+            return fake
         queryset = RealTimeNotification.objects.filter(user=self.request.user)
         
         # Filtres
@@ -88,11 +93,15 @@ class NotificationTemplateViewSet(viewsets.ReadOnlyModelViewSet):
 class NotificationPreferenceViewSet(viewsets.ModelViewSet):
     """ViewSet pour les préférences de notification."""
     
+    queryset = NotificationPreference.objects.all()
     serializer_class = NotificationPreferenceSerializer
     permission_classes = [IsAuthenticated]
     
     def get_queryset(self):
         """Retourne les préférences de l'utilisateur connecté."""
+        fake = swagger_fake_queryset(self, NotificationPreference.objects.all())
+        if fake is not None:
+            return fake
         return NotificationPreference.objects.filter(user=self.request.user)
     
     def perform_create(self, serializer):

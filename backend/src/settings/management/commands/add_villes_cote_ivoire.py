@@ -3,12 +3,9 @@ from settings.models import PbSettings
 import json
 
 
-class Command(BaseCommand):
-    help = 'Ajouter les villes et communes de la Côte d\'Ivoire à la base de données'
-
-    def handle(self, *args, **options):
-        # Liste complète des villes et communes de la Côte d'Ivoire
-        villes_cote_ivoire = [
+def get_villes_cote_ivoire():
+    """Référentiel validé des villes et communes de Côte d'Ivoire."""
+    return [
             # Région d'Abidjan
             {"nom": "Abidjan", "region": "Lagunes", "type": "Ville", "population": "4,395,000"},
             {"nom": "Cocody", "region": "Lagunes", "type": "Commune", "population": "1,200,000"},
@@ -274,12 +271,21 @@ class Command(BaseCommand):
             {"nom": "M'Batto", "region": "Lagunes", "type": "Commune", "population": "50,000"},
             {"nom": "Oumé", "region": "Lagunes", "type": "Commune", "population": "50,000"},
             {"nom": "Toumodi", "region": "Lagunes", "type": "Commune", "population": "50,000"},
-        ]
+    ]
 
-        # Supprimer l'ancien setting s'il existe
-        PbSettings.objects.filter(setting_name='villes').delete()
-        
-        # Créer le nouveau setting avec toutes les villes
+
+class Command(BaseCommand):
+    help = 'Ajouter les villes et communes de la Côte d\'Ivoire à la base de données'
+
+    def handle(self, *args, **options):
+        villes_cote_ivoire = get_villes_cote_ivoire()
+
+        # Préserver une personnalisation existante.
+        existing = PbSettings.objects.filter(setting_name='villes').first()
+        if existing is not None:
+            self.stdout.write('Référentiel villes déjà présent: personnalisation conservée.')
+            return
+
         setting = PbSettings.objects.create(
             setting_name='villes',
             setting_value=json.dumps(villes_cote_ivoire, ensure_ascii=False, indent=2)

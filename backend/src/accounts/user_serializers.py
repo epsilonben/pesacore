@@ -25,25 +25,25 @@ class UserSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'date_joined', 'last_login']
     
-    def get_full_name(self, obj):
+    def get_full_name(self, obj) -> str:
         """Retourne le nom complet de l'utilisateur."""
         if obj.first_name and obj.last_name:
             return f"{obj.first_name} {obj.last_name}"
         return obj.username
     
-    def get_is_online(self, obj):
+    def get_is_online(self, obj) -> bool:
         """Vérifie si l'utilisateur est en ligne."""
         # Ici, vous pourriez implémenter une logique pour vérifier
         # si l'utilisateur est actuellement connecté
         return False
     
-    def get_last_login_formatted(self, obj):
+    def get_last_login_formatted(self, obj) -> str:
         """Retourne la dernière connexion formatée."""
         if obj.last_login:
             return obj.last_login.strftime('%d/%m/%Y %H:%M')
         return 'Jamais connecté'
     
-    def get_date_joined_formatted(self, obj):
+    def get_date_joined_formatted(self, obj) -> str:
         """Retourne la date d'inscription formatée."""
         return obj.date_joined.strftime('%d/%m/%Y %H:%M')
 
@@ -99,6 +99,7 @@ class UserUpdateSerializer(serializers.ModelSerializer):
             'username', 'email', 'first_name', 'last_name', 'password', 'password_confirm',
             'is_active', 'is_staff'
         ]
+        ref_name = 'AccountsUserUpdate'
     
     def validate(self, attrs):
         """Valide les données de mise à jour."""

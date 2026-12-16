@@ -24,15 +24,15 @@ def validate_platform_role(sender, instance, **kwargs):
     """
     Valider les données du rôle de plateforme avant sauvegarde.
     """
-    # Vérifier que le niveau est cohérent avec le type de rôle
-    if instance.role_type == 'PLATFORM' and instance.level > 2:
-        raise ValueError("Les rôles de plateforme ne peuvent pas avoir un niveau supérieur à 2")
-    
-    if instance.role_type == 'TENANT' and instance.level > 2:
-        raise ValueError("Les rôles de tenant ne peuvent pas avoir un niveau supérieur à 2")
-    
-    if instance.role_type == 'SITE' and instance.level > 2:
-        raise ValueError("Les rôles de site ne peuvent pas avoir un niveau supérieur à 2")
-    
-    if instance.role_type == 'OPERATIONAL' and instance.level > 2:
-        raise ValueError("Les rôles opérationnels ne peuvent pas avoir un niveau supérieur à 2")
+    # Hiérarchie documentée: plateforme 0-2, tenant 3-5, site 6-8, opérationnel 9-11.
+    allowed_levels = {
+        'PLATFORM': range(0, 3),
+        'TENANT': range(3, 6),
+        'SITE': range(6, 9),
+        'OPERATIONAL': range(9, 12),
+    }
+    allowed = allowed_levels.get(instance.role_type)
+    if allowed is not None and instance.level not in allowed:
+        raise ValueError(
+            f"Niveau {instance.level} incompatible avec le type de rôle {instance.role_type}"
+        )

@@ -23,7 +23,7 @@ class PeseeCompleteSerializer(serializers.ModelSerializer):
             'fournisseur', 'magasin'
         ]
     
-    def get_produit(self, obj):
+    def get_produit(self, obj) -> dict | None:
         if obj.produit:
             return {
                 'id': obj.produit.id,
@@ -32,7 +32,7 @@ class PeseeCompleteSerializer(serializers.ModelSerializer):
             }
         return None
     
-    def get_camion(self, obj):
+    def get_camion(self, obj) -> dict | None:
         if obj.camion:
             return {
                 'id': obj.camion.id,
@@ -40,7 +40,7 @@ class PeseeCompleteSerializer(serializers.ModelSerializer):
             }
         return None
     
-    def get_fournisseur(self, obj):
+    def get_fournisseur(self, obj) -> dict | None:
         if obj.fournisseur:
             return {
                 'id': obj.fournisseur.id,
@@ -48,7 +48,7 @@ class PeseeCompleteSerializer(serializers.ModelSerializer):
             }
         return None
     
-    def get_magasin(self, obj):
+    def get_magasin(self, obj) -> dict | None:
         if obj.magasin:
             return {
                 'id': obj.magasin.id,
@@ -212,7 +212,7 @@ class MouvementStockSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'reference', 'date_mouvement', 'created_at', 'updated_at']
     
-    def get_operateur_nom(self, obj):
+    def get_operateur_nom(self, obj) -> str | None:
         """Retourne le nom de l'opérateur de manière sécurisée."""
         if obj.operateur:
             # Essayer d'abord get_full_name, puis username si pas de nom complet
@@ -222,7 +222,7 @@ class MouvementStockSerializer(serializers.ModelSerializer):
             return obj.operateur.username
         return None
     
-    def get_date_mouvement_display(self, obj):
+    def get_date_mouvement_display(self, obj) -> str | None:
         """Retourne la date du mouvement formatée."""
         if obj.date_mouvement:
             return obj.date_mouvement.strftime('%d/%m/%Y %H:%M')
@@ -264,7 +264,7 @@ class MouvementStockListSerializer(serializers.ModelSerializer):
             'date_mouvement_display', 'operateur_nom'
         ]
     
-    def get_operateur_nom(self, obj):
+    def get_operateur_nom(self, obj) -> str | None:
         """Retourne le nom de l'opérateur de manière sécurisée."""
         if obj.operateur:
             # Essayer d'abord get_full_name, puis username si pas de nom complet
@@ -274,7 +274,7 @@ class MouvementStockListSerializer(serializers.ModelSerializer):
             return obj.operateur.username
         return None
     
-    def get_date_mouvement_display(self, obj):
+    def get_date_mouvement_display(self, obj) -> str | None:
         """Retourne la date du mouvement formatée."""
         if obj.date_mouvement:
             return obj.date_mouvement.strftime('%d/%m/%Y %H:%M')
@@ -371,7 +371,7 @@ class PeseeCompleteSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'reference', 'statut', 'en_stock', 'date_mise_en_stock']
     
-    def get_date_heure_display(self, obj):
+    def get_date_heure_display(self, obj) -> str | None:
         """Retourne la date et heure formatées."""
         if obj.date_heure:
             return obj.date_heure.strftime('%d/%m/%Y %H:%M')

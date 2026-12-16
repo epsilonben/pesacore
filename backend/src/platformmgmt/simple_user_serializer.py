@@ -141,6 +141,7 @@ class UserUpdateSerializer(serializers.ModelSerializer):
         fields = [
             'username', 'email', 'first_name', 'last_name', 'is_active'
         ]
+        ref_name = 'PlatformUserUpdate'
     
     def validate_email(self, value):
         """Valide l'email unique (sauf pour l'utilisateur actuel)."""
@@ -222,7 +223,7 @@ class UserListSerializer(serializers.ModelSerializer):
         
         return representation
     
-    def get_full_name(self, obj):
+    def get_full_name(self, obj) -> str:
         """Retourne le nom complet de l'utilisateur."""
         if obj.first_name and obj.last_name:
             return f"{obj.first_name} {obj.last_name}"
@@ -233,13 +234,13 @@ class UserListSerializer(serializers.ModelSerializer):
         else:
             return obj.username.title()
     
-    def get_role_name(self, obj):
+    def get_role_name(self, obj) -> str | None:
         """Retourne le nom du rôle de l'utilisateur."""
         # Pour l'instant, retourner None car il n'y a pas de relation directe
         # TODO: Implémenter la logique de récupération du rôle
         return None
     
-    def get_status(self, obj):
+    def get_status(self, obj) -> str:
         """Retourne le statut de l'utilisateur."""
         if obj.is_active:
             return 'ACTIVE'

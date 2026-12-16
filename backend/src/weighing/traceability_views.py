@@ -13,6 +13,9 @@ from django_filters.rest_framework import DjangoFilterBackend
 
 from core.utils.responses import success_response, error_response
 from core.utils.pagination import StandardResultsSetPagination
+from core.openapi import swagger_fake_queryset, TraceabilityDashboardSerializer
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from weighing.models import (
     Client,
     CodeSequenceConfig,
@@ -136,6 +139,8 @@ def _tenant_site(request):
     site = getattr(request, 'active_site', None)
     if not tenant and site is not None:
         tenant = getattr(site, 'tenant', None)
+    if getattr(request, 'tenant_context_denied', False) and not _is_platform_user(getattr(request, 'user', None)):
+        return None, None
     if (not tenant or not site) and getattr(request, 'user', None) and request.user.is_authenticated:
         from sitesmgmt.models import UserSiteAssignment
 
@@ -149,6 +154,17 @@ def _tenant_site(request):
             site = site or assignment.site
             tenant = tenant or getattr(assignment.site, 'tenant', None)
     return tenant, site
+
+
+def _fail_closed_qs(qs, request, tenant_lookup='tenant', site_lookup='site', apply_site=True):
+    tenant, site = _tenant_site(request)
+    if tenant:
+        qs = qs.filter(**{tenant_lookup: tenant})
+    elif not _is_platform_user(getattr(request, 'user', None)):
+        return qs.none()
+    if apply_site and site and request.query_params.get('scope') != 'all' and site_lookup:
+        qs = qs.filter(**{site_lookup: site})
+    return qs
 
 
 class LotViewSet(viewsets.ModelViewSet):
@@ -183,9 +199,14 @@ class LotViewSet(viewsets.ModelViewSet):
             'path_runs__step_runs__step_def',
             'path_runs__step_runs__step_def__fields',
         )
+        fake = swagger_fake_queryset(self, qs)
+        if fake is not None:
+            return fake
         tenant, site = _tenant_site(self.request)
         if tenant:
             qs = qs.filter(tenant=tenant)
+        elif not (self.request.user.is_staff or self.request.user.is_superuser):
+            return qs.none()
         if site and self.request.query_params.get('scope') != 'all':
             qs = qs.filter(site=site)
         return qs
@@ -317,12 +338,17 @@ class WeighingPathViewSet(viewsets.ModelViewSet):
         qs = WeighingPathDefinition.objects.prefetch_related(
             'versions', 'versions__steps', 'versions__steps__fields'
         )
+        fake = swagger_fake_queryset(self, qs)
+        if fake is not None:
+            return fake
         tenant, _ = _tenant_site(self.request)
         tenant_param = self.request.query_params.get('tenant')
         if tenant_param and _is_platform_user(self.request.user):
             qs = qs.filter(tenant_id=tenant_param)
         elif tenant:
             qs = qs.filter(tenant=tenant)
+        elif not _is_platform_user(self.request.user):
+            return qs.none()
         site_param = self.request.query_params.get('site')
         if site_param:
             qs = qs.filter(site_id=site_param)
@@ -381,6 +407,13 @@ class WeighingPathViewSet(viewsets.ModelViewSet):
             _create_step_fields(step_obj, step.get('fields') or [])
         return success_response('Version créée', WeighingPathVersionSerializer(version).data)
 
+    @extend_schema(
+        parameters=[
+            OpenApiParameter('version_id', OpenApiTypes.UUID, OpenApiParameter.PATH),
+        ],
+        request=None,
+        responses={200: WeighingPathVersionSerializer},
+    )
     @action(detail=True, methods=['post'], url_path=r'versions/(?P<version_id>[^/.]+)/publish')
     def publish(self, request, pk=None, version_id=None):
         path = self.get_object()
@@ -416,14 +449,25 @@ class LotPathRunViewSet(viewsets.ReadOnlyModelViewSet):
     filterset_fields = ['lot', 'statut']
 
     def get_queryset(self):
-        return LotPathRun.objects.select_related(
+        qs = LotPathRun.objects.select_related(
             'lot', 'path_version', 'path_version__path'
         ).prefetch_related(
             'step_runs',
             'step_runs__step_def',
             'step_runs__step_def__fields',
         )
+        fake = swagger_fake_queryset(self, qs)
+        if fake is not None:
+            return fake
+        return _fail_closed_qs(qs, self.request, tenant_lookup='lot__tenant', site_lookup='lot__site')
 
+    @extend_schema(
+        parameters=[
+            OpenApiParameter('step_id', OpenApiTypes.UUID, OpenApiParameter.PATH),
+        ],
+        request=CompleteStepSerializer,
+        responses={200: LotPathRunSerializer},
+    )
     @action(detail=False, methods=['post'], url_path=r'steps/(?P<step_id>[^/.]+)/complete')
     def complete_step_action(self, request, step_id=None):
         step = LotPathStepRun.objects.select_related('run', 'step_def', 'run__lot').filter(pk=step_id).first()
@@ -435,7 +479,8 @@ class LotPathRunViewSet(viewsets.ReadOnlyModelViewSet):
         data = ser.validated_data
         pesee = None
         if data.get('pesee_id'):
-            pesee = Pesee.objects.filter(pk=data['pesee_id']).first()
+            from core.tenant_context import scope_queryset
+            pesee = scope_queryset(Pesee.objects.filter(pk=data['pesee_id']), request).first()
         try:
             complete_step(
                 step,
@@ -467,12 +512,12 @@ class StockLotMagasinViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         qs = StockLotMagasin.objects.select_related('lot', 'lot__produit', 'magasin')
-        tenant, site = _tenant_site(self.request)
-        if tenant:
-            qs = qs.filter(lot__tenant=tenant)
-        if site and self.request.query_params.get('scope') != 'all':
-            qs = qs.filter(lot__site=site)
-        return qs
+        fake = swagger_fake_queryset(self, qs)
+        if fake is not None:
+            return fake
+        return _fail_closed_qs(
+            qs, self.request, tenant_lookup='lot__tenant', site_lookup='lot__site'
+        )
 
     @action(detail=False, methods=['get'])
     def summary(self, request):
@@ -510,10 +555,10 @@ class MagasinTransferViewSet(viewsets.ModelViewSet):
         qs = MagasinTransfer.objects.select_related(
             'magasin_source', 'magasin_destination', 'tenant'
         ).prefetch_related('lignes', 'lignes__lot')
-        tenant, _ = _tenant_site(self.request)
-        if tenant:
-            qs = qs.filter(tenant=tenant)
-        return qs
+        fake = swagger_fake_queryset(self, qs)
+        if fake is not None:
+            return fake
+        return _fail_closed_qs(qs, self.request, apply_site=False)
 
     def create(self, request, *args, **kwargs):
         ser = TransferCreateSerializer(data=request.data)
@@ -598,12 +643,10 @@ class SalesDossierViewSet(viewsets.ModelViewSet):
         qs = SalesDossier.objects.select_related(
             'client', 'produit', 'site', 'tenant'
         ).prefetch_related('lignes', 'lignes__lot', 'lignes__magasin', 'etapes', 'factures')
-        tenant, site = _tenant_site(self.request)
-        if tenant:
-            qs = qs.filter(tenant=tenant)
-        if site and self.request.query_params.get('scope') != 'all':
-            qs = qs.filter(site=site)
-        return qs
+        fake = swagger_fake_queryset(self, qs)
+        if fake is not None:
+            return fake
+        return _fail_closed_qs(qs, self.request)
 
     def create(self, request, *args, **kwargs):
         ser = SalesDossierCreateSerializer(data=request.data)
@@ -703,6 +746,13 @@ class SalesDossierViewSet(viewsets.ModelViewSet):
         except SalesError as e:
             return error_response(str(e))
 
+    @extend_schema(
+        parameters=[
+            OpenApiParameter('step_id', OpenApiTypes.UUID, OpenApiParameter.PATH),
+        ],
+        request=None,
+        responses={200: SalesDossierSerializer},
+    )
     @action(detail=True, methods=['post'], url_path=r'etapes/(?P<step_id>[^/.]+)/complete')
     def complete_etape(self, request, pk=None, step_id=None):
         dossier = self.get_object()
@@ -723,10 +773,10 @@ class TariffConfigViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         qs = TariffConfig.objects.select_related('produit', 'tenant')
-        tenant, _ = _tenant_site(self.request)
-        if tenant:
-            qs = qs.filter(tenant=tenant)
-        return qs
+        fake = swagger_fake_queryset(self, qs)
+        if fake is not None:
+            return fake
+        return _fail_closed_qs(qs, self.request, apply_site=False)
 
     def perform_create(self, serializer):
         tenant, _ = _tenant_site(self.request)
@@ -741,10 +791,10 @@ class CodeSequenceConfigViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         qs = CodeSequenceConfig.objects.all()
-        tenant, _ = _tenant_site(self.request)
-        if tenant:
-            qs = qs.filter(tenant=tenant)
-        return qs
+        fake = swagger_fake_queryset(self, qs)
+        if fake is not None:
+            return fake
+        return _fail_closed_qs(qs, self.request, apply_site=False)
 
 
 class TraceabilityDocumentViewSet(viewsets.ModelViewSet):
@@ -753,6 +803,13 @@ class TraceabilityDocumentViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
     parser_classes = [MultiPartParser, FormParser, JSONParser]
     filterset_fields = ['owner_type', 'lot', 'type_document']
+
+    def get_queryset(self):
+        qs = TraceabilityDocument.objects.select_related('lot', 'uploaded_by')
+        fake = swagger_fake_queryset(self, qs)
+        if fake is not None:
+            return fake
+        return _fail_closed_qs(qs, self.request, tenant_lookup='lot__tenant', site_lookup='lot__site')
 
     def perform_create(self, serializer):
         serializer.save(uploaded_by=self.request.user)
@@ -768,16 +825,18 @@ class InvoiceViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         qs = Invoice.objects.select_related('dossier', 'tenant')
-        tenant, _ = _tenant_site(self.request)
-        if tenant:
-            qs = qs.filter(tenant=tenant)
-        return qs
+        fake = swagger_fake_queryset(self, qs)
+        if fake is not None:
+            return fake
+        return _fail_closed_qs(qs, self.request, apply_site=False)
 
 
 class TraceabilityDashboardViewSet(viewsets.ViewSet):
     """Pilotage agrégé lots / stocks / transferts / ventes."""
     permission_classes = [IsAuthenticated]
+    serializer_class = TraceabilityDashboardSerializer
 
+    @extend_schema(responses={200: TraceabilityDashboardSerializer})
     def list(self, request):
         tenant, site = _tenant_site(request)
         lots = Lot.objects.all()
@@ -789,6 +848,11 @@ class TraceabilityDashboardViewSet(viewsets.ViewSet):
             transfers = transfers.filter(tenant=tenant)
             dossiers = dossiers.filter(tenant=tenant)
             stocks = stocks.filter(lot__tenant=tenant)
+        elif not _is_platform_user(request.user):
+            lots = lots.none()
+            transfers = transfers.none()
+            dossiers = dossiers.none()
+            stocks = stocks.none()
         if site:
             lots = lots.filter(site=site)
             dossiers = dossiers.filter(site=site)

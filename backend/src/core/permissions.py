@@ -5,6 +5,7 @@ from rest_framework.permissions import BasePermission
 from django.contrib.auth.models import Group
 from django.core.exceptions import ObjectDoesNotExist
 from accounts.models import Role, Permission, RolePermission, UserRole
+from core.authorization_catalog import role_name_from_django_group
 from platformmgmt.models import PlatformRole
 import logging
 
@@ -576,8 +577,7 @@ def get_user_permissions(user, tenant_id=None, site_id=None):
         # 2. Permissions via les rôles de plateforme (Groupes Django)
         for group in user.groups.all():
             if group.name.startswith('platform_'):
-                # Le groupe s'appelle 'platform_platform_super_admin' -> 'PLATFORM_SUPER_ADMIN'
-                role_name = group.name.replace('platform_platform_', 'PLATFORM_').upper()
+                role_name = role_name_from_django_group(group.name)
                 try:
                     platform_role = PlatformRole.objects.get(name=role_name, is_active=True)
                     
@@ -688,7 +688,16 @@ def get_user_permissions(user, tenant_id=None, site_id=None):
         }
         
         for assignment in assignments:
-            role_name = assignment.role_on_site
+            role_name = getattr(getattr(assignment, 'role', None), 'name', None)
+            if role_name:
+                role_permissions = RolePermission.objects.filter(
+                    role=assignment.role,
+                    role__is_active=True,
+                    permission__is_active=True,
+                ).select_related('permission')
+                for rp in role_permissions:
+                    if rp.permission not in permissions:
+                        permissions.append(rp.permission)
             if role_name in operational_role_permissions:
                 # Récupérer les objets Permission correspondants
                 for perm_code in operational_role_permissions[role_name]:
@@ -736,16 +745,14 @@ def get_user_roles(user, tenant_id=None, site_id=None):
         # Rôles de plateforme (Groupes Django)
         for group in user.groups.all():
             if group.name.startswith('platform_'):
-                role_name = group.name.replace('platform_', '').upper()
+                role_name = role_name_from_django_group(group.name)
                 try:
                     platform_role = PlatformRole.objects.get(name=role_name, is_active=True)
                     # Créer un objet Role temporaire pour la compatibilité
                     temp_role = Role(
                         name=platform_role.name,
-                        display_name=platform_role.display_name,
                         description=f"Rôle de plateforme: {platform_role.name}",
                         is_active=True,
-                        is_system_role=True
                     )
                     roles.append(temp_role)
                 except PlatformRole.DoesNotExist:
@@ -765,12 +772,13 @@ def get_user_roles(user, tenant_id=None, site_id=None):
         
         for assignment in assignments:
             # Créer un objet Role temporaire pour les rôles opérationnels
+            role_name = getattr(getattr(assignment, 'role', None), 'name', None) or getattr(
+                assignment, 'role_on_site', 'UNKNOWN'
+            )
             temp_role = Role(
-                name=assignment.role_on_site,
-                display_name=assignment.get_role_on_site_display(),
+                name=role_name,
                 description=f"Rôle opérationnel sur {assignment.site.name}",
                 is_active=True,
-                is_system_role=False
             )
             roles.append(temp_role)
         
@@ -807,7 +815,7 @@ def get_user_primary_role(user):
                 role = platform_roles.first()
                 return {
                     'name': role.name,
-                    'display_name': role.display_name,
+                    'display_name': getattr(role, 'display_name', None) or role.name,
                     'level': role.level,
                     'type': 'PLATFORM'
                 }

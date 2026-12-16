@@ -1,6 +1,7 @@
 name: Deploy production
 
 on:
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -134,7 +135,7 @@ jobs:
       packages: read
 
     concurrency:
-      group: pesacore-production
+      group: pesacore-production-release
       cancel-in-progress: false
 
     steps:

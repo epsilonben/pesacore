@@ -14,8 +14,16 @@ from .permissions import CanModifyWeighing
 from django_filters.rest_framework import DjangoFilterBackend
 from django_filters import rest_framework as django_filters_module
 from core.utils.responses import success_response, error_response
+from drf_spectacular.utils import extend_schema
+from core.openapi import WorkflowActionResponseSerializer, swagger_fake_queryset
 from core.utils.pagination import StandardResultsSetPagination
 from core.utils.mixins import TenantScopedMixin
+from core.tenant_context import (
+    is_platform_operator,
+    scope_queryset,
+    scope_workflow_queryset,
+    user_can_access_site,
+)
 from .models import (
     WeighingTicket, Camion, Chauffeur, Produit, Fournisseur, 
           Pesee, Ticket, StatutPesee, TypeProduit, 
@@ -191,7 +199,7 @@ class TransporteurViewSet(TenantScopedMixin, viewsets.ModelViewSet):
         )
 
 
-class FicheViewSet(viewsets.ModelViewSet):
+class FicheViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     """ViewSet pour la gestion des fiches de transfert."""
     queryset = Fiche.objects.all()
     serializer_class = FicheSerializer
@@ -203,9 +211,26 @@ class FicheViewSet(viewsets.ModelViewSet):
     ordering_fields = ['numero', 'created_at', 'taille']
     ordering = ['-created_at']
 
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        fake = swagger_fake_queryset(self, queryset)
+        if fake is not None:
+            return fake
+        if getattr(self.request, 'tenant_context_denied', False):
+            return queryset.none()
+        user = self.request.user
+        if is_platform_operator(user) and getattr(self.request, 'active_tenant', None) is None:
+            return queryset
+        scoped_pesees = scope_queryset(Pesee.objects.all(), self.request)
+        return queryset.filter(
+            Q(fiche_pesees__in=scoped_pesees)
+            | Q(fiche_pesees__isnull=True)
+        ).distinct()
+
     def perform_create(self, serializer):
-        """Sauvegarder la fiche avec la taille du fichier."""
-        fiche = serializer.save()
+        """Sauvegarder la fiche avec la taille du fichier et le contexte tenant."""
+        super().perform_create(serializer)
+        fiche = serializer.instance
         if fiche.fichier:
             fiche.taille = fiche.fichier.size
             fiche.save(update_fields=['taille'])
@@ -303,7 +328,7 @@ class CamionViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     def historique_pesees(self, request, pk=None):
         """Obtenir l'historique des pesees d'un camion."""
         camion = self.get_object()
-        pesees = Pesee.objects.filter(camion=camion).order_by('-date_heure')
+        pesees = scope_queryset(Pesee.objects.filter(camion=camion), request).order_by('-date_heure')
         serializer = PeseeListSerializer(pesees, many=True)
         return success_response(
             f"Historique des pesees pour le camion {camion.immatriculation}",
@@ -332,7 +357,7 @@ class ChauffeurViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     def historique_livraisons(self, request, pk=None):
         """Obtenir l'historique des livraisons d'un chauffeur."""
         chauffeur = self.get_object()
-        pesees = Pesee.objects.filter(chauffeur=chauffeur).order_by('-date_heure')
+        pesees = scope_queryset(Pesee.objects.filter(chauffeur=chauffeur), request).order_by('-date_heure')
         serializer = PeseeListSerializer(pesees, many=True)
         return success_response(
             f"Historique des livraisons pour {chauffeur.prenom} {chauffeur.nom}",
@@ -574,6 +599,9 @@ class PeseeViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     def get_queryset(self):
         """Optimiser les requetes avec les relations selon les parametres."""
         queryset = Pesee.objects.all()
+        fake = swagger_fake_queryset(self, queryset)
+        if fake is not None:
+            return fake
         
         # Verifier si les relations doivent etre incluses
         include_relations = self.request.query_params.get('include_relations', 'false').lower() == 'true'
@@ -618,8 +646,8 @@ class PeseeViewSet(TenantScopedMixin, viewsets.ModelViewSet):
             queryset = queryset.select_related(*select_related_fields)
         if prefetch_related_fields:
             queryset = queryset.prefetch_related(*prefetch_related_fields)
-        
-        return queryset
+
+        return scope_queryset(queryset, self.request)
 
     def get_serializer_class(self):
         if self.action == 'create':
@@ -632,10 +660,15 @@ class PeseeViewSet(TenantScopedMixin, viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         """Creer une nouvelle pesee avec l'agent connecte + rattachement lot hybride."""
-        pesee = serializer.save(
-            agent=self.request.user,
-            agent_premiere_pesee=self.request.user  # Agent première pesée (brut)
-        )
+        extra = {
+            'agent': self.request.user,
+            'agent_premiere_pesee': self.request.user,
+        }
+        if getattr(self.request, 'active_tenant', None):
+            extra['tenant'] = self.request.active_tenant
+        if getattr(self.request, 'active_site', None):
+            extra['site'] = self.request.active_site
+        pesee = serializer.save(**extra)
         try:
             from weighing.traceability_views import attach_lot_after_pesee_create
             attach_lot_after_pesee_create(pesee, self.request.data, self.request.user)
@@ -645,7 +678,7 @@ class PeseeViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     def destroy(self, request, *args, **kwargs):
         """Supprimer une pesée quel que soit son statut, avec ses dépendances."""
         pk = kwargs.get('pk')
-        instance = Pesee.objects.filter(pk=pk).first()
+        instance = self.get_queryset().filter(pk=pk).first()
         if instance is None:
             return error_response(
                 "Pesée introuvable",
@@ -927,11 +960,12 @@ class PeseeViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     @action(detail=False, methods=['get'])
     def statistiques(self, request):
         """Obtenir des statistiques sur les pesees."""
-        total_pesees = Pesee.objects.count()
-        pesees_en_cours = Pesee.objects.filter(statut=StatutPesee.EN_COURS).count()
-        pesees_en_attente = Pesee.objects.filter(statut=StatutPesee.EN_ATTENTE_TARE).count()
-        pesees_complétées = Pesee.objects.filter(statut=StatutPesee.COMPLETEE).count()
-        pesees_refoulées = Pesee.objects.filter(statut=StatutPesee.REFOULEE).count()
+        scoped = self.get_queryset()
+        total_pesees = scoped.count()
+        pesees_en_cours = scoped.filter(statut=StatutPesee.EN_COURS).count()
+        pesees_en_attente = scoped.filter(statut=StatutPesee.EN_ATTENTE_TARE).count()
+        pesees_complétées = scoped.filter(statut=StatutPesee.COMPLETEE).count()
+        pesees_refoulées = scoped.filter(statut=StatutPesee.REFOULEE).count()
 
         stats = {
             'total_pesees': total_pesees,
@@ -956,7 +990,7 @@ class PeseeViewSet(TenantScopedMixin, viewsets.ModelViewSet):
             
             # Recuperer la pesee
             try:
-                pesee = Pesee.objects.get(id=weighing_id)
+                pesee = self.get_queryset().get(id=weighing_id)
             except Pesee.DoesNotExist:
                 return error_response(f"Pesée avec l'ID {weighing_id} non trouvée")
 
@@ -1127,6 +1161,14 @@ class TicketViewSet(viewsets.ModelViewSet):
             return TicketCreateSerializer
         return TicketSerializer
 
+    def get_queryset(self):
+        queryset = Ticket.objects.select_related('pesee')
+        fake = swagger_fake_queryset(self, queryset)
+        if fake is not None:
+            return fake
+        scoped_pesees = scope_queryset(Pesee.objects.all(), self.request)
+        return queryset.filter(pesee__in=scoped_pesees)
+
     @action(detail=True, methods=['post'])
     def imprimer(self, request, pk=None):
         """Imprimer un ticket."""
@@ -1165,11 +1207,13 @@ class TicketViewSet(viewsets.ModelViewSet):
 
 
 # ViewSets existants (gardes pour la compatibilite)
-class WeighingTicketViewSet(viewsets.ModelViewSet):
+class WeighingTicketViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     """
     ViewSet for WeighingTicket model.
     """
     queryset = WeighingTicket.objects.all()
+    tenant_field = None
+    site_field = 'site'
     serializer_class = WeighingTicketSerializer
     permission_classes = [IsAuthenticated]
     pagination_class = StandardResultsSetPagination
@@ -1293,8 +1337,12 @@ class WeighingWorkflowViewSet(viewsets.ModelViewSet):
         return WeighingWorkflowSerializer
     
     def get_queryset(self):
-        """Filtrer le queryset selon les parametres."""
+        """Filtrer le queryset selon le contexte tenant/site validé."""
         queryset = super().get_queryset()
+        fake = swagger_fake_queryset(self, queryset)
+        if fake is not None:
+            return fake
+        queryset = scope_workflow_queryset(queryset, self.request)
         
         # Filtrer par tenant et site si specifies
         tenant_id = self.request.query_params.get('tenant_id')
@@ -1647,6 +1695,13 @@ class WeighingAnalysisViewSet(viewsets.ModelViewSet):
     search_fields = ['workflow__code', 'observations']
     ordering_fields = ['created_at', 'quality_score']
     ordering = ['-created_at']
+
+    def get_queryset(self):
+        fake = swagger_fake_queryset(self, WeighingAnalysis.objects.all())
+        if fake is not None:
+            return fake
+        scoped_workflows = scope_workflow_queryset(WeighingWorkflow.objects.all(), self.request)
+        return WeighingAnalysis.objects.filter(workflow__in=scoped_workflows)
     
     def get_serializer_class(self):
         """Retourner le serialiseur approprie selon l'action."""
@@ -1666,6 +1721,13 @@ class WeighingStepViewSet(viewsets.ModelViewSet):
     search_fields = ['workflow__code', 'step_name']
     ordering_fields = ['created_at', 'step_number']
     ordering = ['workflow', 'step_number']
+
+    def get_queryset(self):
+        fake = swagger_fake_queryset(self, WeighingStep.objects.all())
+        if fake is not None:
+            return fake
+        scoped_workflows = scope_workflow_queryset(WeighingWorkflow.objects.all(), self.request)
+        return WeighingStep.objects.filter(workflow__in=scoped_workflows)
     
     def get_serializer_class(self):
         """Retourner le serialiseur approprie selon l'action."""
@@ -1675,12 +1737,13 @@ class WeighingStepViewSet(viewsets.ModelViewSet):
 
 
 # Vues d'API pour les actions specifiques
+@extend_schema(request=GrossWeightSaveSerializer, responses={200: WorkflowActionResponseSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def save_gross_weight_api(request, workflow_id):
     """API pour sauvegarder le poids brut."""
     try:
-        workflow = WeighingWorkflow.objects.get(id=workflow_id)
+        workflow = scope_workflow_queryset(WeighingWorkflow.objects.all(), request).get(id=workflow_id)
     except WeighingWorkflow.DoesNotExist:
         return error_response("Workflow de pesee non trouve.")
     
@@ -1714,12 +1777,13 @@ def save_gross_weight_api(request, workflow_id):
     return error_response("Donnees invalides.", serializer.errors)
 
 
+@extend_schema(request=QualityAnalysisSaveSerializer, responses={200: WorkflowActionResponseSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def save_quality_analysis_api(request, workflow_id):
     """API pour sauvegarder l'analyse qualite."""
     try:
-        workflow = WeighingWorkflow.objects.get(id=workflow_id)
+        workflow = scope_workflow_queryset(WeighingWorkflow.objects.all(), request).get(id=workflow_id)
     except WeighingWorkflow.DoesNotExist:
         return error_response("Workflow de pesee non trouvé.")
     
@@ -1768,12 +1832,13 @@ def save_quality_analysis_api(request, workflow_id):
     return error_response("Donnees invalides.", serializer.errors)
 
 
+@extend_schema(request=TareWeightSaveSerializer, responses={200: WorkflowActionResponseSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def save_tare_weight_api(request, workflow_id):
     """API pour sauvegarder le poids tare."""
     try:
-        workflow = WeighingWorkflow.objects.get(id=workflow_id)
+        workflow = scope_workflow_queryset(WeighingWorkflow.objects.all(), request).get(id=workflow_id)
     except WeighingWorkflow.DoesNotExist:
         return error_response("Workflow de pesee non trouve.")
     
@@ -1823,12 +1888,13 @@ def save_tare_weight_api(request, workflow_id):
     return error_response("Donnees invalides.", serializer.errors)
 
 
+@extend_schema(request=WorkflowArchiveSerializer, responses={200: WorkflowActionResponseSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def archive_workflow_api(request, workflow_id):
     """API pour archiver un workflow."""
     try:
-        workflow = WeighingWorkflow.objects.get(id=workflow_id)
+        workflow = scope_workflow_queryset(WeighingWorkflow.objects.all(), request).get(id=workflow_id)
     except WeighingWorkflow.DoesNotExist:
         return error_response("Workflow de pesee non trouve.")
     
@@ -1867,6 +1933,7 @@ def archive_workflow_api(request, workflow_id):
     return error_response("Donnees invalides.", serializer.errors)
 
 
+@extend_schema(responses={200: WeighingWorkflowListSerializer(many=True)})
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def get_pending_weighings_api(request):
@@ -1874,7 +1941,7 @@ def get_pending_weighings_api(request):
     tenant_id = request.query_params.get('tenant_id')
     site_id = request.query_params.get('site_id')
     
-    queryset = WeighingWorkflow.objects.filter(
+    queryset = scope_workflow_queryset(WeighingWorkflow.objects.all(), request).filter(
         workflow_status__in=['DRAFT', 'GROSS_WEIGHT_SAVED', 'QUALITY_ANALYSIS_SAVED']
     )
     
@@ -1898,9 +1965,11 @@ def get_pending_weighings_api(request):
     )
 
 
-class MagasinViewSet(viewsets.ModelViewSet):
+class MagasinViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     """ViewSet pour la gestion des magasins."""
     queryset = Magasin.objects.all()
+    tenant_field = None
+    site_field = 'site'
     serializer_class = MagasinSerializer
     permission_classes = [IsAuthenticated]
     pagination_class = StandardResultsSetPagination
@@ -1921,9 +1990,14 @@ class MagasinViewSet(viewsets.ModelViewSet):
         site_id = request.query_params.get('site_id')
         if not site_id:
             return error_response("Le parametre site_id est requis")
+
+        from sitesmgmt.models import Site
+        site = Site.objects.filter(id=site_id).first()
+        if site is None or not user_can_access_site(request.user, site):
+            return error_response("Accès au site refusé", status.HTTP_403_FORBIDDEN)
         
         try:
-            magasins = self.queryset.filter(site_id=site_id)
+            magasins = self.get_queryset().filter(site_id=site_id)
             serializer = MagasinListSerializer(magasins, many=True)
             return success_response(f"Magasins du site {site_id}", serializer.data)
         except Exception as e:
@@ -1988,7 +2062,7 @@ class MagasinViewSet(viewsets.ModelViewSet):
             return error_response(f"Erreur lors du retrait du produit: {str(e)}")
 
 
-class ConvoyeurViewSet(viewsets.ModelViewSet):
+class ConvoyeurViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     """ViewSet pour la gestion des convoyeurs."""
     queryset = Convoyeur.objects.all()
     serializer_class = ConvoyeurSerializer
@@ -2008,7 +2082,7 @@ class ConvoyeurViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['get'])
     def disponibles(self, request):
         """Obtenir les convoyeurs disponibles."""
-        convoyeurs = self.queryset.filter(statut='ACTIF', est_autorise=True)
+        convoyeurs = self.get_queryset().filter(statut='ACTIF', est_autorise=True)
         serializer = ConvoyeurListSerializer(convoyeurs, many=True)
         return success_response("Convoyeurs disponibles", serializer.data)
     
@@ -2020,7 +2094,7 @@ class ConvoyeurViewSet(viewsets.ModelViewSet):
             return error_response("Le parametre entreprise est requis")
         
         try:
-            convoyeurs = self.queryset.filter(entreprise__icontains=entreprise)
+            convoyeurs = self.get_queryset().filter(entreprise__icontains=entreprise)
             serializer = ConvoyeurListSerializer(convoyeurs, many=True)
             return success_response(f"Convoyeurs de l'entreprise {entreprise}", serializer.data)
         except Exception as e:
@@ -2034,7 +2108,7 @@ class ConvoyeurViewSet(viewsets.ModelViewSet):
             return error_response("Le parametre camion_id est requis")
         
         try:
-            convoyeurs = self.queryset.filter(camion_attache_id=camion_id)
+            convoyeurs = self.get_queryset().filter(camion_attache_id=camion_id)
             serializer = ConvoyeurListSerializer(convoyeurs, many=True)
             return success_response(f"Convoyeurs du camion {camion_id}", serializer.data)
         except Exception as e:
@@ -2093,6 +2167,14 @@ class AnalyseQualiteViewSet(viewsets.ModelViewSet):
     queryset = AnalyseQualite.objects.select_related('pesee', 'analysed_by').all()
     serializer_class = AnalyseQualiteSerializer
     permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        queryset = AnalyseQualite.objects.select_related('pesee', 'analysed_by')
+        fake = swagger_fake_queryset(self, queryset)
+        if fake is not None:
+            return fake
+        scoped_pesees = scope_queryset(Pesee.objects.all(), self.request)
+        return queryset.filter(pesee__in=scoped_pesees)
     pagination_class = StandardResultsSetPagination
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['quality_decision', 'pesee__statut']
@@ -2189,7 +2271,9 @@ class AnalyseQualiteViewSet(viewsets.ModelViewSet):
             return error_response("ID de la pesee requis")
         
         try:
-            pesee = get_object_or_404(Pesee, id=pesee_id)
+            pesee = scope_queryset(Pesee.objects.all(), request).filter(id=pesee_id).first()
+            if pesee is None:
+                return error_response("Pesée introuvable", status_code=status.HTTP_404_NOT_FOUND)
             
             # Verifier qu'il n'y a pas deja une analyse pour cette pesee
             if hasattr(pesee, 'analyse_qualite'):
@@ -2243,6 +2327,14 @@ class EmailViewSet(viewsets.ModelViewSet):
     queryset = Email.objects.all()
     serializer_class = EmailSerializer
     permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        queryset = Email.objects.all()
+        fake = swagger_fake_queryset(self, queryset)
+        if fake is not None:
+            return fake
+        scoped_pesees = scope_queryset(Pesee.objects.all(), self.request)
+        return queryset.filter(pesee__in=scoped_pesees)
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['pesee', 'status', 'created_at']
     search_fields = ['subject', 'message', 'recipients']
@@ -2265,7 +2357,9 @@ class EmailViewSet(viewsets.ModelViewSet):
             data = serializer.validated_data
             
             # Recuperer la pesee
-            pesee = get_object_or_404(Pesee, id=data['weighing_id'])
+            pesee = scope_queryset(Pesee.objects.all(), request).filter(id=data['weighing_id']).first()
+            if pesee is None:
+                return error_response("Pesée introuvable", status_code=status.HTTP_404_NOT_FOUND)
             
             # Creer l'enregistrement email
             email = Email.objects.create(
@@ -2328,6 +2422,9 @@ class EmailViewSet(viewsets.ModelViewSet):
             return error_response("weighing_id requis")
         
         try:
+            scoped = scope_queryset(Pesee.objects.all(), request).filter(id=weighing_id)
+            if not scoped.exists():
+                return error_response("Pesée introuvable", status_code=status.HTTP_404_NOT_FOUND)
             emails = Email.objects.filter(pesee_id=weighing_id)
             serializer = EmailSerializer(emails, many=True)
             return success_response("Emails recuperes", serializer.data)
@@ -2357,8 +2454,13 @@ class RefoulementViewSet(viewsets.ModelViewSet):
         return RefoulementSerializer
 
     def get_queryset(self):
-        """Filtrer les refoulements selon les permissions."""
+        """Filtrer les refoulements selon les permissions et le tenant."""
         queryset = super().get_queryset()
+        fake = swagger_fake_queryset(self, queryset)
+        if fake is not None:
+            return fake
+        scoped_pesees = scope_queryset(Pesee.objects.all(), self.request)
+        queryset = queryset.filter(pesee__in=scoped_pesees)
         
         # Si l'utilisateur est authentifié et n'est pas admin, ne montrer que ses refoulements
         if self.request.user.is_authenticated and not self.request.user.is_staff:
@@ -2375,7 +2477,9 @@ class RefoulementViewSet(viewsets.ModelViewSet):
                 return error_response("ID de la pesée requis")
             
             # Vérifier que la pesée existe et n'est pas déjà refoulée
-            pesee = get_object_or_404(Pesee, id=pesee_id)
+            pesee = scope_queryset(Pesee.objects.all(), request).filter(id=pesee_id).first()
+            if pesee is None:
+                return error_response("Pesée introuvable", status_code=status.HTTP_404_NOT_FOUND)
             
             if pesee.statut == StatutPesee.REFOULEE:
                 return error_response("Cette pesée est déjà refoulée")
@@ -2459,6 +2563,9 @@ class AutocompleteValueViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     def get_queryset(self):
         """Filtrer les valeurs selon le tenant et le site actifs."""
         queryset = super().get_queryset()
+        fake = swagger_fake_queryset(self, queryset)
+        if fake is not None:
+            return fake
         
         # Filtrer par type si fourni
         type_filter = self.request.query_params.get('type')

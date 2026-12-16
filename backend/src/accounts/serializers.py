@@ -24,8 +24,9 @@ class UserSessionSerializer(serializers.ModelSerializer):
             'is_current_session', 'is_expired'
         ]
         read_only_fields = ['id', 'created_at', 'last_activity']
+        ref_name = 'AccountsUserSession'
 
-    def get_device_display_name(self, obj):
+    def get_device_display_name(self, obj) -> str:
         """Genere un nom d'affichage pour l'appareil"""
         if obj.device_name:
             return obj.device_name
@@ -42,7 +43,7 @@ class UserSessionSerializer(serializers.ModelSerializer):
             return f"{base_name} ({obj.browser})"
         return base_name
 
-    def get_time_since_activity(self, obj):
+    def get_time_since_activity(self, obj) -> str:
         """Calcule le temps ecoule depuis la derniere activite"""
         now = timezone.now()
         diff = now - obj.last_activity
@@ -58,7 +59,7 @@ class UserSessionSerializer(serializers.ModelSerializer):
         else:
             return "A l'instant"
 
-    def get_is_current_session(self, obj):
+    def get_is_current_session(self, obj) -> bool:
         """Determine si c'est la session actuelle"""
         request = self.context.get('request')
         if not request:
@@ -66,7 +67,7 @@ class UserSessionSerializer(serializers.ModelSerializer):
         current_key = get_client_session_key(request)
         return bool(current_key and obj.session_key == current_key)
 
-    def get_is_expired(self, obj):
+    def get_is_expired(self, obj) -> bool:
         """Verifie si la session est expiree"""
         return obj.is_expired()
 
@@ -125,3 +126,4 @@ class UserSessionUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = UserSession
         fields = ['device_name', 'location']
+        ref_name = 'AccountsUserSessionUpdate'

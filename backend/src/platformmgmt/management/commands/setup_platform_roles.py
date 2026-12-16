@@ -28,25 +28,14 @@ class Command(BaseCommand):
             with transaction.atomic():
                 # Vérifier si les rôles existent déjà
                 existing_roles = PlatformRole.objects.count()
-                
-                if existing_roles > 0 and not options['force']:
+                if existing_roles > 0:
                     self.stdout.write(
                         self.style.WARNING(
-                            f'⚠️  {existing_roles} rôles existent déjà. '
-                            'Utilisez --force pour les réinitialiser.'
+                            f'{existing_roles} rôle(s) déjà présents: création uniquement des manquants.'
                         )
                     )
-                    return
 
-                if options['force'] and existing_roles > 0:
-                    self.stdout.write(
-                        self.style.WARNING('🔄 Suppression des rôles existants...')
-                    )
-                    PlatformRole.objects.all().delete()
-                    # Supprimer aussi les groupes Django correspondants
-                    Group.objects.filter(name__startswith='platform_').delete()
-
-                # Initialiser les permissions et rôles
+                # Initialiser uniquement les permissions et rôles manquants
                 setup_platform_permissions()
 
                 # Vérifier le résultat

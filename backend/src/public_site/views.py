@@ -2,6 +2,8 @@ from rest_framework import generics, status, viewsets
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from drf_spectacular.utils import extend_schema
+from core.openapi import PublicFormResponseSerializer
 
 from platformmgmt.permissions import IsPlatformAdmin
 
@@ -25,7 +27,13 @@ def _client_ip(request):
 class AccessRequestCreateView(APIView):
     permission_classes = [AllowAny]
     throttle_classes = [PublicFormThrottle]
+    serializer_class = AccessRequestCreateSerializer
 
+    @extend_schema(
+        request=AccessRequestCreateSerializer,
+        responses={201: PublicFormResponseSerializer},
+        auth=[],
+    )
     def post(self, request):
         # Honeypot short-circuit: pretend success without persisting
         if str(request.data.get('website_url') or '').strip():
@@ -59,7 +67,13 @@ class AccessRequestCreateView(APIView):
 class ContactCreateView(APIView):
     permission_classes = [AllowAny]
     throttle_classes = [PublicFormThrottle]
+    serializer_class = ContactCreateSerializer
 
+    @extend_schema(
+        request=ContactCreateSerializer,
+        responses={201: PublicFormResponseSerializer},
+        auth=[],
+    )
     def post(self, request):
         if str(request.data.get('website_url') or '').strip():
             return Response(

@@ -18,7 +18,7 @@ class NotificationSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'created_at', 'read_at']
     
-    def get_time_ago(self, obj):
+    def get_time_ago(self, obj) -> str:
         """Retourne le temps écoulé depuis la création."""
         from django.utils import timezone
         from django.utils.timesince import timesince

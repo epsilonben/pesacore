@@ -16,45 +16,16 @@ from .permission_serializers import (
     PermissionSerializer, RoleSerializer, RolePermissionSerializer,
     UserRoleSerializer, PermissionLogSerializer, UserPermissionSerializer
 )
+from core.authorization_catalog import FRONTEND_PERMISSION_CODES
 from core.permissions import get_user_permissions, get_user_roles
+from core.tenant_context import is_platform_operator
+from core.openapi import swagger_fake_queryset
+from rest_framework.permissions import IsAdminUser
 
 User = get_user_model()
 
 # Codes alignés sur frontend/src/types/permissions.ts (PERMISSIONS)
-ALL_FRONTEND_PERMISSION_CODES = [
-    'access.application',
-    'user_management.view', 'user_management.create', 'user_management.edit',
-    'user_management.delete', 'user_management.assign_roles',
-    'system_config.view', 'system_config.edit', 'system_config.manage_sites',
-    'system_config.manage_tenants',
-    'settings.view', 'settings.edit',
-    'weighing.view', 'weighing.create', 'weighing.edit', 'weighing.delete',
-    'weighing.cancel', 'weighing.complete',
-    'quality_analysis.view', 'quality_analysis.create', 'quality_analysis.edit',
-    'quality_analysis.approve', 'quality_analysis.reject',
-    'ticket_generation.view', 'ticket_generation.create', 'ticket_generation.print',
-    'ticket_generation.email',
-    'rejection.view', 'rejection.create', 'rejection.approve',
-    'stock.view', 'stock.create', 'stock.edit', 'stock.delete',
-    'stock.manage_movements', 'stock.manage_warehouses',
-    'store.view', 'store.create',
-    'permission_management.view', 'permission_management.create',
-    'permission_management.edit', 'permission_management.delete',
-    'permission_management.assign',
-    'statistics.view', 'statistics.export', 'statistics.advanced',
-    'export.excel', 'export.pdf', 'export.csv',
-    'multi_site.view', 'multi_site.manage', 'multi_site.switch',
-    'tenant_management.view', 'tenant_management.create', 'tenant_management.edit',
-    'tenant_management.delete', 'tenant_management.block', 'tenant_management.unblock',
-    'site_management.view', 'site_management.create', 'site_management.edit',
-    'site_management.delete', 'site_management.switch',
-    'user_tenant_management.view', 'user_tenant_management.create',
-    'user_tenant_management.edit', 'user_tenant_management.delete',
-    'user_tenant_management.assign_roles',
-    'tenant_invitation.view', 'tenant_invitation.create',
-    'tenant_invitation.accept', 'tenant_invitation.cancel',
-    'audit.view', 'audit.logs', 'audit.reports',
-]
+ALL_FRONTEND_PERMISSION_CODES = list(FRONTEND_PERMISSION_CODES)
 
 
 class PermissionViewSet(viewsets.ModelViewSet):
@@ -62,9 +33,17 @@ class PermissionViewSet(viewsets.ModelViewSet):
     queryset = Permission.objects.all()
     serializer_class = PermissionSerializer
     permission_classes = [IsAuthenticated]
+
+    def get_permissions(self):
+        if self.request.method not in ('GET', 'HEAD', 'OPTIONS'):
+            return [IsAuthenticated(), IsAdminUser()]
+        return [IsAuthenticated()]
     
     def get_queryset(self):
         """Filtrer les permissions selon les droits de l'utilisateur."""
+        fake = swagger_fake_queryset(self, Permission.objects.all())
+        if fake is not None:
+            return fake
         user = self.request.user
         user_permissions = get_user_permissions(user)
         
@@ -103,11 +82,8 @@ class PermissionViewSet(viewsets.ModelViewSet):
         inactive_roles = total_roles - active_roles
         total_role_permissions = RolePermission.objects.count()
 
-        system_role_names = {
-            'PLATFORM_SUPER_ADMIN', 'PLATFORM_ADMIN', 'PLATFORM_SUPPORT',
-            'SITE_ADMIN', 'SITE_MANAGER', 'SITE_SUPERVISOR', 'OPERATOR',
-            'TENANT_ADMIN', 'TENANT_OWNER', 'ADMINISTRATEUR', 'SUPERVISEUR',
-        }
+        from core.authorization_catalog import HISTORICAL_ROLES, STANDARD_ROLES
+        system_role_names = set(STANDARD_ROLES) | set(HISTORICAL_ROLES)
         system_roles = Role.objects.filter(name__in=system_role_names).count()
 
         permissions_by_category = {
@@ -172,9 +148,17 @@ class RoleViewSet(viewsets.ModelViewSet):
     queryset = Role.objects.all()
     serializer_class = RoleSerializer
     permission_classes = [IsAuthenticated]
+
+    def get_permissions(self):
+        if self.request.method not in ('GET', 'HEAD', 'OPTIONS'):
+            return [IsAuthenticated(), IsAdminUser()]
+        return [IsAuthenticated()]
     
     def get_queryset(self):
         """Filtrer les rôles selon les droits de l'utilisateur."""
+        fake = swagger_fake_queryset(self, Role.objects.all())
+        if fake is not None:
+            return fake
         user = self.request.user
         user_permissions = get_user_permissions(user)
         
@@ -240,9 +224,17 @@ class RolePermissionViewSet(viewsets.ModelViewSet):
     queryset = RolePermission.objects.all()
     serializer_class = RolePermissionSerializer
     permission_classes = [IsAuthenticated]
+
+    def get_permissions(self):
+        if self.request.method not in ('GET', 'HEAD', 'OPTIONS'):
+            return [IsAuthenticated(), IsAdminUser()]
+        return [IsAuthenticated()]
     
     def get_queryset(self):
         """Filtrer les permissions de rôles selon les droits de l'utilisateur."""
+        fake = swagger_fake_queryset(self, RolePermission.objects.all())
+        if fake is not None:
+            return fake
         user = self.request.user
         user_permissions = get_user_permissions(user)
         
@@ -287,9 +279,17 @@ class UserRoleViewSet(viewsets.ModelViewSet):
     queryset = UserRole.objects.all()
     serializer_class = UserRoleSerializer
     permission_classes = [IsAuthenticated]
+
+    def get_permissions(self):
+        if self.request.method not in ('GET', 'HEAD', 'OPTIONS'):
+            return [IsAuthenticated(), IsAdminUser()]
+        return [IsAuthenticated()]
     
     def get_queryset(self):
         """Filtrer les rôles utilisateurs selon les droits de l'utilisateur."""
+        fake = swagger_fake_queryset(self, UserRole.objects.all())
+        if fake is not None:
+            return fake
         user = self.request.user
         user_permissions = get_user_permissions(user)
 
@@ -299,13 +299,13 @@ class UserRoleViewSet(viewsets.ModelViewSet):
         user_id = self.request.query_params.get('user_id')
         if user_id:
             queryset = queryset.filter(user_id=user_id)
-        
-        # Si l'utilisateur a la permission de voir tous les rôles utilisateurs
-        if 'permission_management.view' in user_permissions:
+
+        if is_platform_operator(user) or 'permission_management.view' in [
+            getattr(p, 'name', p) for p in user_permissions
+        ]:
             return queryset
-        
-        # Sinon, retourner seulement les rôles actifs
-        return queryset.filter(is_active=True)
+
+        return queryset.filter(user=user, is_active=True)
     
     @action(detail=False, methods=['get'])
     def my_roles(self, request):
@@ -326,6 +326,9 @@ class PermissionLogViewSet(viewsets.ReadOnlyModelViewSet):
     
     def get_queryset(self):
         """Filtrer les logs selon les droits de l'utilisateur."""
+        fake = swagger_fake_queryset(self, PermissionLog.objects.all())
+        if fake is not None:
+            return fake
         user = self.request.user
         user_permissions = get_user_permissions(user)
         
@@ -341,9 +344,13 @@ class UserPermissionViewSet(viewsets.ReadOnlyModelViewSet):
     """ViewSet pour consulter les permissions d'un utilisateur."""
     serializer_class = UserPermissionSerializer
     permission_classes = [IsAuthenticated]
+    queryset = User.objects.none()
     
     def get_queryset(self):
         """Retourner les permissions de l'utilisateur connecté."""
+        fake = swagger_fake_queryset(self, User.objects.all())
+        if fake is not None:
+            return fake
         return [self.request.user]
     
     def list(self, request):
@@ -398,25 +405,36 @@ class UserPermissionViewSet(viewsets.ReadOnlyModelViewSet):
         # Récupérer toutes les permissions des rôles de l'utilisateur
         permissions = []
         permission_codes = []
-        
-        for user_role in user_roles:
+        seen = set()
+
+        def _append_role_permissions(role, role_name):
             role_permissions = RolePermission.objects.filter(
-                role=user_role.role,
+                role=role,
                 permission__is_active=True
             ).select_related('permission')
-            
             for role_permission in role_permissions:
-                permission_data = {
+                code = role_permission.permission.name
+                if code in seen:
+                    continue
+                seen.add(code)
+                permissions.append({
                     'id': role_permission.permission.id,
-                    'name': role_permission.permission.name,
+                    'name': code,
                     'display_name': role_permission.permission.display_name,
                     'description': role_permission.permission.description,
                     'category': role_permission.permission.category,
                     'access_level': role_permission.access_level,
-                    'role_name': user_role.role.name
-                }
-                permissions.append(permission_data)
-                permission_codes.append(role_permission.permission.name)
+                    'role_name': role_name,
+                })
+                permission_codes.append(code)
+
+        for user_role in user_roles:
+            _append_role_permissions(user_role.role, user_role.role.name)
+
+        # Compatibilité: les affectations de site portent aussi un rôle métier.
+        from sitesmgmt.models import UserSiteAssignment
+        for assignment in UserSiteAssignment.objects.filter(user=user, is_active=True).select_related('role'):
+            _append_role_permissions(assignment.role, assignment.role.name)
         
         return Response({
             'permissions': permissions,

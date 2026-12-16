@@ -154,8 +154,9 @@ class UserSessionSerializer(serializers.ModelSerializer):
             'user_username', 'user_full_name', 'site_name', 'site_code', 'role_name'
         ]
         read_only_fields = ['id', 'created_by', 'created_at', 'updated_at']
+        ref_name = 'AdministrationUserSession'
     
-    def get_role_name(self, obj):
+    def get_role_name(self, obj) -> str | None:
         """Obtient le nom du role de l'utilisateur sur ce site."""
         try:
             assignment = obj.user.usersiteassignment_set.filter(site=obj.site).first()
@@ -208,6 +209,7 @@ class UserSessionUpdateSerializer(serializers.ModelSerializer):
             'can_delete', 'can_admin', 'device_limit', 'concurrent_sessions',
             'ip_whitelist', 'is_active'
         ]
+        ref_name = 'AdministrationUserSessionUpdate'
     
     def validate_session_timeout(self, value):
         """Valide le timeout de session selon le type."""
